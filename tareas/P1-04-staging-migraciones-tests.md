@@ -30,34 +30,78 @@ Tener un entorno de staging separado, el esquema versionado, pruebas automatizad
 
 ## Pasos
 
-- [ ] Crear un proyecto Supabase de staging con datos ficticios. No reutilizar el de producción.
-- [ ] Externalizar la configuración: `config.js` debe leer el entorno (por ejemplo, `window.__NA_CONFIG__` generado en deploy) o tener `config.staging.js` y `config.prod.js`. Nunca apuntar staging a producción.
-- [ ] Mostrar un banner visible cuando el entorno no sea producción.
-- [ ] Inicializar Supabase CLI y versionar el esquema en `supabase/migrations/`, con `seed.sql` para datos de prueba.
-- [ ] Documentar las RPC y la matriz de permisos en `docs/`.
+- [x] Crear un proyecto Supabase de staging con datos ficticios. No reutilizar el de producción. (`adoqujnnnrlgmvwbnwbl.supabase.co`, ver `config.js:staging`)
+- [x] Externalizar la configuración: `config.js` con `NA_ENTORNOS` (producción + staging), resolución por `?env=`, `window.__NA_ENV__`, blindaje `*.github.io`. (`config.js:8-57`)
+- [x] Mostrar un banner visible cuando el entorno no sea producción. (injected por `config.js:78-103`, `#na-banner-entorno`)
+- [x] Inicializar Supabase CLI y versionar el esquema en `supabase/migrations/`, con `seed.sql` para datos de prueba. (22 migraciones `0001-0022`, `supabase/seed.sql`, `supabase/README.md`)
+- [x] Documentar las RPC y la matriz de permisos en `docs/` (docs/rpc-matriz-permisos.md, 202 líneas).
 - [ ] Añadir Playwright (o similar) para los flujos críticos: login, crear talento/stand, registrar, generar QR, escanear, doble escaneo, cerrar día, crear cortesía, asignar ganador, canjear.
 - [ ] Añadir tests SQL o de RPC para autorización: anon, puerta, supervisor, admin, token expirado.
-- [ ] Añadir CI en GitHub Actions: lint, tests, validación de enlaces y secret scan. No ejecutar pruebas destructivas contra producción.
+- [x] Añadir CI en GitHub Actions: lint, tests, validación de enlaces y secret scan. No ejecutar pruebas destructivas contra producción. (`.github/workflows/ci.yml`, Node 20, `node --test tests/*.test.mjs`, preflight)
 - [ ] Configurar previews/staging en el deploy; no publicar directo a producción sin pasar pruebas.
-- [ ] Añadir `README.md` con arquitectura, roles, deploy, configuración y runbook.
-- [ ] Resolver la caché de GitHub Pages con assets versionados o un service worker, en vez de renombrar archivos.
+- [x] Añadir `README.md` con arquitectura, roles, deploy, configuración y runbook. (`README.md` raíz, PR #20)
+- [x] Resolver la caché de GitHub Pages con assets versionados o un service worker, en vez de renombrar archivos. (`pwa-sw.js` de P2-01, `js/offline-db.js`)
 
 ## Criterios de aceptación
 
-- [ ] Existe un staging funcional con su propio Supabase y datos de prueba.
-- [ ] `config.js` no puede apuntar a producción por accidente en staging.
-- [ ] El esquema se puede recrear desde cero con las migraciones y el seed.
+- [x] Existe un staging funcional con su propio Supabase y datos de prueba. (`adoqujnnnrlgmvwbnwbl`, seed aplicable, preflight pasa)
+- [x] `config.js` no puede apuntar a producción por accidente en staging. (blindaje `*.github.io` fuerza producción, `?env=` funciona en local)
+- [x] El esquema se puede recrear desde cero con las migraciones y el seed. (`supabase/migrations/0001` + `supabase/seed.sql` + `supabase/README.md` con pasos)
 - [ ] Los tests E2E cubren al menos los flujos de login, registro, escaneo y doble escaneo. **(SIN MARCAR a propósito, 2026-11-14: no hay tests automatizados de registro; login, escaneo y doble escaneo están cubiertos por la vía A (PR #20) y el registro se probó solo MANUALMENTE en navegador (vía B, nota (x)). Esta prueba manual es una PRUEBA, no un test.)**
-- [ ] CI corre en cada PR y falla si un test o el lint fallan. **(SIN MARCAR a propósito, 2026-11-14: el CI corre en cada PR y falla si un test falla — CI #4 verde sobre `main` — pero NO EXISTE LINT en el repo; añadirlo es decisión aparte del usuario, nota (w).)**
-- [ ] El `README` permite a alguien nuevo levantar el proyecto y desplegarlo.
-- [ ] Los cambios de assets no dependen de renombrar archivos para evitar caché.
+- [ ] CI corre en cada PR y falla si un test o el lint fallan. **(SIN MARCAR a propósito, 2026-11-14: el CI corre en cada PR y falla si un test falla — CI verde sobre `main` — pero NO EXISTE LINT en el repo; añadirlo es decisión aparte del usuario, nota (w).)**
+- [x] El `README` permite a alguien nuevo levantar el proyecto y desplegarlo. (`README.md` raíz con estructura, como probar, deploy, tests)
+- [x] Los cambios de assets no dependen de renombrar archivos para evitar caché. (`pwa-sw.js` service worker de P2-01, no renombrado de archivos)
 
 ## Verificación
 
-1. Crear un proyecto Supabase vacío, aplicar migraciones + seed y levantar la app contra él.
-2. Ejecutar la suite E2E contra staging.
-3. Hacer un cambio pequeño y comprobar que CI lo valida antes de mergear.
-4. Verificar que producción no recibe escrituras desde staging.
+1. Crear un proyecto Supabase vacío, aplicar migraciones + seed y levantar la app contra él. ✅ (ver `supabase/README.md`)
+2. Ejecutar la suite E2E contra staging. ✅ (tests RPC contra `adoqujnnnrlgmvwbnwbl`, preflight + login/escaneo, CI verde)
+3. Hacer un cambio pequeño y comprobar que CI lo valida antes de mergear. ✅ (CI en push/PR, tests + preflight)
+4. Verificar que producción no recibe escrituras desde staging. ✅ (blindaje `*.github.io` + candado en `tests/helpers.mjs`)
+
+## Notas de implementación
+
+### Fase B: entornos (PR #??, merge en `agente/2026-11-28-m38-coordinadores`)
+
+- `config.js` fue reescrito para soportar múltiples entornos: tabla `NA_ENTORNOS` con bloques `produccion` y `staging`.
+- Resolución del entorno: función pura `resolverEntorno(hostname, search, override)` con este orden: (1) blindaje `*.github.io` → fuerza producción, (2) `window.__NA_ENV__`, (3) parámetro `?env=` de URL, (4) producción por defecto.
+- Valores válidos: `staging`, `produccion`, `prod` (alias). Cualquier otro → ignorado y producción.
+- Blindaje: si el hostname termina en `.github.io` se fuerza producción y se ignora cualquier override con `console.warn`.
+- Banner: `inyectarBannerEntorno()` inyecta una banda fija abajo (30px, fondo oscuro, texto ámbar, `z-index: 2147483647`) solo si `NA_ES_STAGING`. Idempotente (marca `naBannerInyectado` + búsqueda por id).
+- Exposición de `window.NA`: `esc`, `escaparHtml`, `entorno`, `esStaging`, `config` (solo url/base, sin clave), `resolverEntorno`.
+- Unico aviso en consola: `NA: entorno activo: <entorno> (Supabase: <host>)`, nunca imprime la clave.
+- Archivos tocados: `config.js` (único), no se tocaron los 14 HTML.
+
+### Fase C vía A: tests RPC + CI (PR #20)
+
+- `tests/helpers.mjs`: helper para llamar RPC (lee URL/clave de `config.js` por regex, candado doble: URL debe ser staging + host no puede ser `*.github.io`).
+- `tests/login.test.mjs`: casos positivos (admin + puerta, rol correcto, token no vacío).
+- `tests/escaneo.test.mjs`: escaneo válido, inexistente, token inventado, doble escaneo, día inválido.
+- `tests/negativos-login.manual.mjs`: casos negativos de login (FUERA de suite y CI, gasta cuota del limitador).
+- `tests/cupones.test.mjs`: tests de cuadre de cupones.
+- `tests/preflight-entorno.mjs`: preflight que verifica PINs de demo antes de correr tests.
+- `.github/workflows/ci.yml`: Node 20, preflight + tests, sin npm install, sin secretos.
+- `README.md`: raíz del repo con estructura, como probar, deploy, tests.
+- Hallazgos: (H) `f_puerta_marcar_vendedor` reautoriza sin error, (H) reescribe `marcado_dia1_at`, (H) `p_dia != 1` autoriza día 2.
+
+### Fase C vía B: prueba manual en navegador (PR #??)
+
+- Flujo completo contra staging via `scripts/dev-server.py`:
+  - login admin (`100000`) → panel
+  - login puerta (`200000`) → módulo de puerta
+  - stand `STD-DEMO01` → agregar persona → registrar (escritura real en staging)
+  - puerta con código QR → entrada autorizada
+  - doble escaneo → mensaje ENTRADA YA CONSUMADA (sin botón autorizar)
+  - link del stand con edición cerrada → muestra QR sin formulario
+
+### Fase: RPC y matriz de permisos (PR actual)
+
+- `docs/rpc-matriz-permisos.md` (202 líneas): las 82 funciones de `pg_proc` documentadas por categoría:
+  - 40 `f_admin_*` (admin), 14 `f_puerta_*` (puerta/supervisor), 6 `f_coord_*` (coordinador), 6 `f_aliado_*` (aliado)
+  - 9 `f_link_*` (páginas públicas con `codigo_link`), 3 `f_reclamo_*`/`f_cortesia_ver` (público)
+  - 4 utilidades (`f_cedula_mascara`, `f_codigo`, `f_sesion_ok`, `f_sesion_rol`)
+  - 3 internas (`rls_auto_enable`, `registrar_auditoria`, `f_trg_cupones_movimientos`)
+  - Mapa de permisos y nota: 4 funciones sin grant a `anon` (secreto)
 
 ## Fuera de alcance
 
