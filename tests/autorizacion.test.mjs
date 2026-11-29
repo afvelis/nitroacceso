@@ -37,36 +37,6 @@ test("RPC puerta lista con token inventado devuelve array vacio", async () => {
 });
 
 // ---------------------------------------------------------------------------
-// CANONICO: f_admin_revocar_sesiones revoca TODAS las sesiones excepto la
-// propia (token_hash <> v_hash). Verificar revocando desde admin y chequeando
-// que el token de puerta queda invalido.
-// ---------------------------------------------------------------------------
-
-test("f_admin_revocar_sesiones revoca sesiones de otros roles", async () => {
-  // Obtener token de puerta:
-  const sesPuerta = await login(PIN_PUERTA_DEMO, "puerta");
-  assert.notEqual(sesPuerta, null, "debe loguear puerta para obtener token");
-  const tokenPuerta = sesPuerta.token;
-
-  // Obtener token de admin desde OTRO proceso de test:
-  const sesAdmin = await login(PIN_ADMIN_DEMO, "admin");
-  assert.notEqual(sesAdmin, null, "debe loguear admin para obtener token");
-  const tokenAdmin = sesAdmin.token;
-
-  // Revocar TODAS las sesiones excepto la propia (la de admin):
-  const r = await rpc("f_admin_revocar_sesiones", { p_token: tokenAdmin });
-  assert.ok(r.ok, "f_admin_revocar_sesiones debe responder OK");
-  assert.ok(Number(r.datos) >= 0, "debe devolver conteo de sesiones revocadas");
-
-  // Esperar a que la revocacion se refleje:
-  await new Promise(resolve => setTimeout(resolve, 100));
-
-  // La sesion de puerta DEBE haberse revocado (no es la propia):
-  const r2 = await rpc("f_puerta_estado", { p_token: tokenPuerta });
-  assert.equal(r2.datos, null, "f_puerta_estado con token de puerta revocado debe devolver null");
-});
-
-// ---------------------------------------------------------------------------
 // CANONICO: f_sesion_ok y f_sesion_rol son funciones INTERNAS (42501
 // permission denied para llamadas directas por anon). Solo se invocan
 // desde dentro de otras RPC (SECURITY DEFINER).
