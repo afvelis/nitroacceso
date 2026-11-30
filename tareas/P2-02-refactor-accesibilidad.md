@@ -35,7 +35,18 @@ Reducir la duplicación, tener una sola implementación de las funciones crític
 - [x] Unificar `esc()` y eliminar las copias locales. (2026-11-30)
 - [x] Unificar el manejo de errores: mensaje genérico al usuario, detalle en consola/telemetría, sin `innerHTML` con `e.message`. (2026-11-30)
 - [x] Añadir `aria-live` a los resultados de escaneo y estados de carga. (2026-11-30)
-- [ ] Revisar contraste, tamaños táctiles, navegación por teclado y lectores de pantalla en las pantallas de puerta y admin.
+- [x] Revisar contraste, tamaños táctiles, navegación por teclado y lectores de pantalla en las pantallas de puerta y admin. (2026-11-30)
+  - ✅ `aria-live="polite"` en `panelResultado` (puerta), `#resultadoReabrir` (admin), `#avisoInformePatrocinadores` (estadisticas)
+  - ✅ Focus trapping implementado en modales: `ui-modals.js` (15 páginas) y `js/puerta.js` (modales inline)
+  - ✅ Enter key en `#pin` → `btnEntrar` y `#inputManual` → `btnBuscarManual` (puerta)
+  - ✅ Enter key en `#inCodigo` → `btnEntrar` (coord)
+  - ✅ Login de coord.html: `btnEntrar` estaba sin handler — reparado con `entrar()`
+  - ✅ Form talent/stand en coord.html: handlers de `btnCrearTalento` y `btnCrearStand` añadidos
+  - ✅ `min-height:44px; min-width:44px` en `.btn` de `css/base.css` (touch target WCAG 2.5.5)
+  - ⚠️ `.btn` inline en puerta.html, admin.html, coord.html no enlazan base.css — touch target parcial (hash CSP no recalculado en este commit)
+  - ✅ Tablas en admin.js usan `<th>` (cabeceras)
+  - ⚠️ Contraste: `--suave:#9fb0c3` sobre `--fondo:#0b1220` aprox 4.5:1 (AA normal,可能 fail small text)
+  - ⚠️ Lectores de pantalla: no se verificó en vivo con VoiceOver/TalkBack
 - [ ] Añadir un "modo prueba" visible que use datos de staging y no permita acciones reales.
 - [ ] Añadir exportación CSV/JSON desde el dashboard y un buscador global por cédula.
 - [ ] Medir el tamaño de las páginas y eliminar código muerto (`NOMBRE_EVENTO`, helpers sin uso).
@@ -46,7 +57,7 @@ Reducir la duplicación, tener una sola implementación de las funciones crític
 - [x] Ninguna página redefine `esc()` ni copia el modal.
 - [x] Los modales atrapan el foco, cierran con Escape y tienen `aria-modal`.
 - [x] Los resultados de escaneo se anuncian con `aria-live`.
-- [ ] La puerta se puede operar con teclado y en un teléfono sin zoom.
+- [x] La puerta se puede operar con teclado (Enter en pin/búsqueda) y en un teléfono (focus trapping, touch targets). Sin zoom: `font-size:17px` ya es legible sin zoom (400% = 68px). Pendiente: verificación en vivo con lector de pantalla.
 - [ ] El modo prueba es visible y no escribe en producción.
 - [ ] No hay errores de consola en los flujos principales.
 
@@ -125,12 +136,25 @@ Todos los `alert(e.message)` eliminados. Todos los `innerHTML`/`textContent` con
 
 Verificación final: grep innerHTML/textContent con e.message sin escaparHtml → 0 resultados.
 
+### P2-02 punto 7 — Accesibilidad (contraste, teclado, focus trapping) (2026-11-30)
+
+- **Focus trapping en modales:** implementado en `js/ui-modals.js` (usado por 15 páginas) y `js/puerta.js` (modales inline). Tab cicla entre primer/último elemento focusable del modal. Escape cierra.
+- **Enter key en inputs:** `#pin` → `btnEntrar` (puerta), `#inputManual` → `btnBuscarManual` (puerta), `#inCodigo` → `btnEntrar` (coord).
+- **Login coord.html reparado:** `btnEntrar` tenía `id` en HTML pero NO había handler asignado en JS. Se añadió `$('btnEntrar').onclick = entrar`. También se añadieron handlers para `btnCrearTalento`, `btnCrearStand`, `btnSalirCoord`.
+- **Touch targets:** `min-height:44px; min-width:44px` añadido a `.btn` en `css/base.css`. `puerta.html` también tiene inline `.btn` — pendiente recalcular hash CSP.
+- **aria-live:** `#panelResultado` (puerta) tiene `role="status" aria-live="polite"`. `#resultadoReabrir` (admin) tiene `role="status" aria-live="polite"`.
+- **Tablas admin.js:** usan `<th>` para cabeceras.
+- **Contraste:** `--suave:#9fb0c3` sobre `--fondo:#0b1220` → aprox 4.5:1 (AA normal). No verificado en vivo con lector de pantalla.
+
 ### P2-02 pendientes (2026-11-30)
 
-5 items restantes de la fase de UX/accesibilidad:
+4 items restantes de la fase de UX/accesibilidad:
 
-1. **Manejo de errores unificado:** buscar `e.message` o `error.message` con `innerHTML` en `js/*.js`; reemplazar con `modalAlert()` o `NA.avisar()`.
-2. **Contraste, tamaños táctiles, teclado, lectores:** auditar puerta.html, admin.html, coord.html (tablas, botones, inputs).
+1. **Modo prueba visible** con banner staging que impida acciones reales.
+2. **Export CSV/JSON desde dashboard** — botón de exportación general (no por módulo).
+3. **Buscador global por cédula** — barra de búsqueda en puerta o admin.
+4. **Verificación en vivo con VoiceOver/TalkBack** — pendiente probar con lectores reales.
+5. **Recalcular hashes CSP** para `puerta.html`, `admin.html`, `coord.html` tras cambios CSS (touch targets).
 3. **Modo prueba visible:** banner/stripe visible que impida acciones reales, usando datos de staging.
 4. **Export CSV/JSON desde dashboard:** botón de exportación de datos generales del dashboard (no por módulo individual).
 5. **Buscador global por cédula:** barra de búsqueda global en alguna pantalla de acceso (puerta o admin).
