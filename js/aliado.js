@@ -1,6 +1,7 @@
 const params = new URLSearchParams(location.search);
 const CODIGO = params.get('a') || '';
 let DATOS = null;
+var aliModalId = 0; // P2-02: contador para aria-labelledby
 
 // ============================================================
 // MODALES
@@ -10,16 +11,20 @@ function modalAlert(mensaje, titulo){
   return new Promise(resolve => {
     const fondo = document.createElement('div');
     fondo.className = 'modal-fondo';
+    fondo.setAttribute('role', 'dialog');
+    fondo.setAttribute('aria-modal', 'true');
+    fondo.setAttribute('aria-labelledby', 'modal-t-alien-' + (aliModalId++));
     fondo.innerHTML =
-      '<div class="modal-caja">' +
-        '<div class="modal-titulo">' + escaparHtml(titulo) + '</div>' +
+      '<div class="modal-caja" tabindex="-1">' +
+        '<div class="modal-titulo" id="modal-t-alien-' + (aliModalId-1) + '">' + escaparHtml(titulo) + '</div>' +
         '<div class="modal-mensaje">' + escaparHtml(mensaje) + '</div>' +
-        '<div class="modal-acciones"><button class="btn" id="mOk">Aceptar</button></div>' +
+        '<div class="modal-acciones"><button class="btn" data-m-action="ok">Aceptar</button></div>' +
       '</div>';
     document.body.appendChild(fondo);
+    fondo.querySelector('.modal-caja').focus();
     const cerrar = () => { fondo.remove(); resolve(true); };
-    fondo.querySelector('#mOk').addEventListener('click', cerrar);
-    fondo.addEventListener('click', e => { if(e.target === fondo) cerrar(); });
+    fondo.addEventListener('click', e => { if(e.target === fondo || e.target.dataset.mAction === 'ok') cerrar(); });
+    fondo.addEventListener('keydown', e => { if(e.key === 'Escape') cerrar(); });
   });
 }
 
@@ -32,6 +37,9 @@ function modalConfirm(mensaje, titulo, opciones){
   return new Promise(resolve => {
     const fondo = document.createElement('div');
     fondo.className = 'modal-fondo';
+    fondo.setAttribute('role', 'dialog');
+    fondo.setAttribute('aria-modal', 'true');
+    fondo.setAttribute('aria-labelledby', 'modal-t-alien-' + (aliModalId++));
     let extra = '';
     if(requiereCheck){
       extra = '<label class="check-linea">' +
@@ -40,25 +48,32 @@ function modalConfirm(mensaje, titulo, opciones){
               '</label>';
     }
     fondo.innerHTML =
-      '<div class="modal-caja">' +
-        '<div class="modal-titulo">' + escaparHtml(titulo) + '</div>' +
+      '<div class="modal-caja" tabindex="-1">' +
+        '<div class="modal-titulo" id="modal-t-alien-' + (aliModalId-1) + '">' + escaparHtml(titulo) + '</div>' +
         '<div class="modal-mensaje">' + escaparHtml(mensaje) + '</div>' +
         extra +
         '<div class="modal-acciones">' +
-          '<button class="btn btn-gris" id="mCancelar">Cancelar</button>' +
-          '<button class="btn ' + colorBoton + '" id="mAceptar" ' + (requiereCheck ? 'disabled' : '') + '>' + btnTexto + '</button>' +
+          '<button class="btn btn-gris" data-m-action="cancel">Cancelar</button>' +
+          '<button class="btn ' + colorBoton + '" data-m-action="ok"' + (requiereCheck ? ' disabled' : '') + '>' + btnTexto + '</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(fondo);
+    const caja = fondo.querySelector('.modal-caja');
+    caja.focus();
     const cerrar = v => { fondo.remove(); resolve(v); };
+    fondo.addEventListener('click', e => {
+      if(e.target === fondo) { cerrar(false); return; }
+      if(e.target.dataset.mAction === 'ok') { cerrar(true); return; }
+      if(e.target.dataset.mAction === 'cancel') { cerrar(false); return; }
+      if(e.target.type === 'checkbox') { /* handled by checkbox */ }
+    });
     if(requiereCheck){
       fondo.querySelector('#mCheck').addEventListener('change', e => {
-        fondo.querySelector('#mAceptar').disabled = !e.target.checked;
+        fondo.querySelector('[data-m-action="ok"]').disabled = !e.target.checked;
       });
     }
-    fondo.querySelector('#mCancelar').addEventListener('click', () => cerrar(false));
-    fondo.querySelector('#mAceptar').addEventListener('click', () => cerrar(true));
-    fondo.addEventListener('click', e => { if(e.target === fondo) cerrar(false); });
+    // Escape cierra con false
+    fondo.addEventListener('keydown', e => { if(e.key === 'Escape') cerrar(false); });
   });
 }
 

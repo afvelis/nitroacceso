@@ -74,4 +74,10 @@ Que el usuario cree, cambie y cierre eventos desde el dashboard; que cada evento
 
 ## Notas de implementación
 
-> Pendiente. Prioridad fijada por el usuario como el siguiente gran paso tras cerrar la deuda; no arrancar sin staging.
+> Pendiente. El usuario decidió que M-37 (multi-evento) NO se implementará aún.
+>
+> **Decisión del usuario (2026-11-30, Sesión XX):** M-37 se ejecutará **solamente después de una prueba de campo completa con todo en producción**, para verificar que nada está roto y que todo funciona según se espera. Durante la prueba de producción se identificarán los cambios estéticos necesarios y se propondrán a medida que avance la prueba. El multi-evento se implementa entonces con el diseño final, ya probado en producción.
+>
+> Mientras tanto, se cierra la deuda técnica pendiente (accesibilidad, etc.) y se prepara la app para la prueba de producción.
+>
+> **Bloqueado por:** prueba de campo en producción.

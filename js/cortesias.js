@@ -26,18 +26,24 @@ function botonMini(texto, clase, fn){
 
 function abrirModal(opts){
   return new Promise(function(resolve){
+    var id = ++cortModalId;
     var fondo = document.createElement('div');
     fondo.className = 'modal-fondo';
+    fondo.setAttribute('role', 'dialog');
+    fondo.setAttribute('aria-modal', 'true');
+    fondo.setAttribute('aria-labelledby', 'modal-t-cort-' + id);
     var caja = document.createElement('div');
     caja.className = 'modal-caja' + (opts.grande ? ' modal-caja-grande' : '');
+    caja.setAttribute('tabindex', '-1');
     caja.innerHTML =
-      '<h3 class="modal-titulo">' + esc(opts.titulo || '') + '</h3>' +
+      '<h3 class="modal-titulo" id="modal-t-cort-' + id + '">' + esc(opts.titulo || '') + '</h3>' +
       '<div class="modal-mensaje">' + (opts.mensaje || '') + '</div>' +
       '<div class="modal-botones"></div>';
     var contB = caja.querySelector('.modal-botones');
     (opts.botones || []).forEach(function(b){
       var btn = document.createElement('button');
       btn.className = 'btn ' + (b.clase || 'btn-gris');
+      btn.setAttribute('data-cort-action', 'ok');
       btn.textContent = b.texto;
       btn.onclick = function(){
         if (fondo.parentNode) fondo.parentNode.removeChild(fondo);
@@ -47,8 +53,14 @@ function abrirModal(opts){
     });
     fondo.appendChild(caja);
     document.body.appendChild(fondo);
+    caja.focus();
+    fondo.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ fondo.remove(); resolve(false); } });
+    fondo.addEventListener('click', function(e){
+      if(e.target === fondo){ fondo.remove(); resolve(false); }
+    });
   });
 }
+var cortModalId = 0; // P2-02 contador para aria-labelledby
 function modalAlert(titulo, mensaje){ return abrirModal({titulo: titulo, mensaje: mensaje, botones: [{texto:'Aceptar', clase:'btn-verde', valor:true}]}); }
 function modalConfirm(titulo, mensaje, textoOk, textoCancel){
   return abrirModal({titulo: titulo, mensaje: mensaje, botones: [
