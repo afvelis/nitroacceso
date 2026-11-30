@@ -268,12 +268,24 @@ const NA_WRITE_RPC = new Set([
   'f_admin_editar_coordinador',
   'f_admin_borrar_coordinador',
   'f_admin_activar_coordinador',
+  // Admin - invitaciones / coordinadores
+  'f_admin_crear_invitacion',
+  'f_admin_aceptar_invitacion',
+  'f_admin_rechazar_invitacion',
+  // Admin - reclamos
+  'f_admin_resolver_reclamo',
+  // Admin - ampliaciones
+  'f_admin_ampliar_cupones',
   // Aliado - escribir
   'f_aliado_asignar_ganador',
   'f_aliado_crear_concurso',
   'f_aliado_editar_concurso',
   'f_aliado_eliminar_concurso',
   'f_aliado_marcar_enviado',
+  // Reclamos (aliado crea, admin resuelve)
+  'f_reclamo_crear',
+  // Coordinador — aceptar rol
+  'f_coordinador_aceptar',
   // Coord - crear/editar
   'f_coord_crear_talento',
   'f_coord_crear_stand',
