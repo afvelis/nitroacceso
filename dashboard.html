@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-f6gMiZw7xhQQTEBhMQlDfHzPpJwEO2mdlSURmW594bU='; img-src 'self' data: blob:; connect-src 'self' https://exrbwctegkzxurzwihvh.supabase.co; font-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; style-src 'self' 'sha256-Ap/wiyMCny8yb4LLl3ZaAbpnECNG8gk2xGhKoeP25ys=' 'sha256-NPcAPSQcHt02q7fzjA31p5djc1MVIgsSfow1yUgs/+8='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-f6gMiZw7xhQQTEBhMQlDfHzPpJwEO2mdlSURmW594bU='; img-src 'self' data: blob:; connect-src 'self' https://exrbwctegkzxurzwihvh.supabase.co; font-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; style-src 'self' 'sha256-Ap/wiyMCny8yb4LLl3ZaAbpnECNG8gk2xGhKoeP25ys=' 'sha256-ZZCxMzcfh5mG7Oq0uAesMVvrYP8HrLrSc98IqyGgxS0='">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,24 +20,10 @@
     }
   })();
 </script>
-<style>
-:root{
-  --fondo:#0b1220;--tarjeta:#121c2e;--borde:#24344d;--texto:#eef3f8;
-  --suave:#9fb0c3;--acento:#35d07f;--acento2:#1fa2ff;--aviso:#ffd33d;
-  --rojo:#e05252;--rojo2:#c73e3e;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--fondo);color:var(--texto);font-size:17px;line-height:1.5;min-height:100vh;padding-bottom:40px}
-.franja{height:6px;background:linear-gradient(90deg,var(--acento),var(--acento2))}
-.cabecera{display:flex;align-items:center;gap:14px;padding:18px 20px;background:var(--tarjeta);border-bottom:1px solid var(--borde)}
-.logo{font-size:28px;background:linear-gradient(135deg,var(--acento),var(--acento2));width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:10px}
-.titulo{font-size:20px;font-weight:700}
-.subtitulo{font-size:14px;color:var(--suave)}
-.contenedor{max-width:1000px;margin:20px auto;padding:0 16px}
+<style>.contenedor{max-width:1000px;margin:20px auto;padding:0 16px}
 .atajo{display:flex;justify-content:flex-end;margin-bottom:12px}
 .btn-atajo{padding:8px 16px;border-radius:999px;background:linear-gradient(135deg,#b06aff,#7a3ff2);color:white;text-decoration:none;font-weight:700;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 .btn-atajo:active{transform:scale(.97)}
-.tarjeta{background:var(--tarjeta);border:1px solid var(--borde);border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .tarjeta h2{font-size:19px;margin-bottom:14px;color:var(--acento)}
 .estado-evento{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
 .estado-info{flex:1;min-width:200px}
@@ -56,18 +42,8 @@ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgr
 .barra-fondo{height:22px;background:#0d1626;border-radius:12px;overflow:hidden;border:1px solid var(--borde)}
 .barra-relleno{height:100%;background:linear-gradient(90deg,var(--acento),#26a866);border-radius:12px;transition:width .6s ease;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:12px;font-weight:700;color:white}
 .accesos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.btn{display:inline-block;padding:14px 18px;border:none;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;color:white;background:linear-gradient(135deg,var(--acento),#26a866);text-align:center;text-decoration:none;transition:transform .1s}
-.btn:active{transform:scale(.97)}
-.btn-azul{background:linear-gradient(135deg,var(--acento2),#147acc)}
-.btn-gris{background:#2a3648}
-.btn-rojo{background:linear-gradient(135deg,var(--rojo),var(--rojo2))}
-.alerta{padding:12px 14px;border-radius:10px;margin-bottom:10px;font-size:15px}
-.alerta-amarilla{background:rgba(255,211,61,.12);border:1px solid var(--aviso);color:var(--aviso)}
-.alerta-roja{background:rgba(224,82,82,.12);border:1px solid var(--rojo);color:var(--rojo)}
-.alerta-verde{background:rgba(53,208,127,.12);border:1px solid var(--acento);color:var(--acento)}
 .alerta-clickeable{cursor:pointer;transition:opacity .15s}
 .alerta-clickeable:hover{opacity:.85}
-.pill-dia{display:inline-block;padding:4px 10px;border-radius:14px;font-size:13px;font-weight:700;background:rgba(31,162,255,.18);color:var(--acento2)}
 .detalle-listas{margin-top:10px;padding-top:10px;border-top:1px dashed var(--aviso)}
 .item-lista{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;background:rgba(0,0,0,.25);border-radius:8px;margin-bottom:6px;flex-wrap:wrap}
 .item-lista .info{flex:1;min-width:200px}
@@ -78,7 +54,6 @@ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgr
 .pill-tipo{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;margin-right:6px}
 .pill-tipo-talento{background:rgba(31,162,255,.2);color:var(--acento2)}
 .pill-tipo-cortesia{background:rgba(186,104,255,.2);color:#c68cff}
-/* ===== P0-04 fase 4b: clases que sustituyen a los style= de este HTML y de js/dashboard.js ===== */
 .oculto{display:none}
 .suave{color:var(--suave)}
 .mb-8{margin-bottom:8px}

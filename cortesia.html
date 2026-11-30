@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://exrbwctegkzxurzwihvh.supabase.co; font-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; style-src 'self' 'sha256-Q7bpFqnGhlULqMsfIR54coH5a+BsrjFAEqWBQCvNYQ8='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://exrbwctegkzxurzwihvh.supabase.co; font-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; style-src 'self' 'sha256-g2y7g9eJ87A44T3REckXmwqsdQPTeq0Rpm/T/jRKUic='">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,41 +11,14 @@
 <link rel="stylesheet" href="css/componentes.css">
 <script src="config.js"></script>
 <style>
-:root{
-  --fondo:#0b1220;--tarjeta:#121c2e;--borde:#24344d;--texto:#eef3f8;
-  --suave:#9fb0c3;--acento:#35d07f;--acento2:#1fa2ff;--aviso:#ffd33d;
-  --rojo:#e05252;--rojo2:#c73e3e;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--fondo);color:var(--texto);font-size:17px;line-height:1.5;min-height:100vh;padding-bottom:40px}
-.franja{height:6px;background:linear-gradient(90deg,var(--acento),var(--acento2))}
-.cabecera{display:flex;align-items:center;gap:14px;padding:18px 20px;background:var(--tarjeta);border-bottom:1px solid var(--borde)}
-.logo{font-size:28px;background:linear-gradient(135deg,var(--acento),var(--acento2));width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:10px}
-.titulo{font-size:20px;font-weight:700}
-.subtitulo{font-size:14px;color:var(--suave)}
 .contenedor{max-width:760px;margin:20px auto;padding:0 16px}
-.tarjeta{background:var(--tarjeta);border:1px solid var(--borde);border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-.tarjeta h2{font-size:19px;margin-bottom:12px;color:var(--acento)}
-.aviso{padding:12px 14px;border-radius:10px;background:rgba(255,211,61,.12);border:1px solid var(--aviso);color:var(--aviso);margin-bottom:14px;font-size:15px}
-.aviso-rojo{background:rgba(224,82,82,.12);border-color:var(--rojo);color:var(--rojo)}
-.aviso-verde{background:rgba(53,208,127,.12);border-color:var(--acento);color:var(--acento)}
 .aviso-grande{font-size:16px;line-height:1.55;padding:16px}
 .dato{margin-bottom:8px}
 .dato strong{color:var(--suave);font-size:14px;display:block}
 .dato span{font-size:17px}
-.pill{display:inline-block;padding:4px 10px;border-radius:20px;font-size:13px;font-weight:600}
-.pill-verde{background:rgba(53,208,127,.18);color:var(--acento)}
-.pill-azul{background:rgba(31,162,255,.18);color:var(--acento2)}
-.pill-morado{background:rgba(186,104,255,.18);color:#c68cff}
-.pill-rojo{background:rgba(224,82,82,.18);color:var(--rojo)}
-.pill-premio{background:rgba(255,211,61,.18);color:var(--aviso)}
 .qr-box{background:white;border-radius:14px;padding:14px;display:inline-block;margin:12px 0}
 .qr-box img{width:240px;height:240px;display:block}
 .qr-box .qr-texto{color:#0b1220;font-weight:700;text-align:center;margin-top:8px;font-family:ui-monospace,Menlo,Consolas,monospace}
-.btn{display:inline-block;padding:12px 18px;border:none;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;color:white;background:linear-gradient(135deg,var(--acento),#26a866);text-decoration:none;transition:transform .1s}
-.btn:active{transform:scale(.97)}
-.btn-azul{background:linear-gradient(135deg,var(--acento2),#147acc)}
-.btn-gris{background:#2a3648}
 .fila-botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .nombres{margin-top:10px;padding-left:20px;color:var(--suave);font-size:15px}
 .link-box{background:#0d1626;border:1px solid var(--borde);border-radius:10px;padding:10px;font-size:14px;word-break:break-all;color:var(--suave);margin-bottom:10px}
@@ -53,8 +26,7 @@ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgr
 .culminado .icono{font-size:56px;display:block;margin-bottom:6px}
 .culminado .gracias{font-size:22px;font-weight:800;color:var(--acento);margin:14px 0 10px;line-height:1.3}
 .culminado p{font-size:17px;color:var(--texto);margin-bottom:10px;line-height:1.55}
-.instagram-btn{display:inline-block;margin-top:18px;padding:14px 22px;border-radius:12px;background:linear-gradient(135deg,#fd5949,#d6249f,#285AEB);color:#fff;text-decoration:none;font-weight:700;font-size:17px;box-shadow:0 6px 18px rgba(214,36,159,.35);}
-
+.instagram-btn{display:inline-block;margin-top:18px;padding:14px 22px;border-radius:12px;background:linear-gradient(135deg,#fd5949,#d6249f,#285AEB);color:#fff;text-decoration:none;font-weight:700;font-size:17px;box-shadow:0 6px 18px rgba(214,36,159,.35)}
 .premiacion{text-align:center;padding:10px 0}
 .premiacion .icono-premio{font-size:64px;display:block;margin-bottom:4px}
 .premiacion .gracias-premio{font-size:24px;font-weight:800;color:var(--aviso);margin:14px 0 8px;line-height:1.3}
@@ -62,11 +34,6 @@ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgr
 .premiacion .detalle-cupones{background:rgba(255,211,61,.10);border:1px solid var(--aviso);border-radius:12px;padding:14px;margin:16px 0;color:var(--texto);font-size:16px;line-height:1.55;text-align:left}
 .premiacion .nota{font-size:14px;color:var(--suave);margin-top:14px;line-height:1.55;text-align:left}
 .canjeada-icono{font-size:56px;display:block;margin-bottom:8px}
-/* ===== P0-04 fase 4b: clases que sustituyen a los style= de este HTML y de js/cortesia.js ===== */
-.suave{color:var(--suave)}
-.mt-14{margin-top:14px}
-.suave-14{color:var(--suave);font-size:14px}
-.nota-15{color:var(--suave);font-size:15px}
 </style>
 </head>
 <body>
