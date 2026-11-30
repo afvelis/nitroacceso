@@ -131,7 +131,8 @@ async function crearInvitacion(){
     $('msgCrear').textContent = 'Invitación creada. Copia o envía el LINK de abajo: la persona debe abrirlo para aceptar.';
     await cargarInvitaciones();
   } catch (e) {
-    $('msgCrear').textContent = 'Fallo al crear la invitación: ' + String(e.message || e);
+    console.error('Fallo al crear invitación:', e.message || e);
+    $('msgCrear').textContent = 'Fallo al crear la invitación. Intenta de nuevo.';
   } finally {
     btn.disabled = false;
   }
@@ -433,7 +434,8 @@ function modalAceptar(inv, avisoCard){
       avisoCard('Invitación aceptada. Código generado: ' + r.codigo, true);
       await mostrarCodigoCreado(inv, r.codigo, r.tipo, nombre);
     } catch (e) {
-      err.textContent = 'Fallo: ' + String(e.message || e);
+      console.error('Fallo al aceptar invitación:', e.message || e);
+      err.textContent = 'No se pudo completar la operación. Intenta de nuevo.';
       btnOk.disabled = false;
     }
   });
@@ -527,7 +529,8 @@ function modalRechazar(inv, avisoCard){
       await cargarInvitaciones();
       avisoCard('Invitación rechazada (motivo registrado).', true);
     } catch (e) {
-      err.textContent = 'Fallo: ' + String(e.message || e);
+      console.error('Fallo al rechazar invitación:', e.message || e);
+      err.textContent = 'No se pudo completar la operación. Intenta de nuevo.';
       btnOk.disabled = false;
     }
   });

@@ -567,7 +567,8 @@ async function cargarInformePatrocinadores(){
       aviso.textContent = 'Respuesta inesperada del servidor.';
     }
   } catch (e) {
-    aviso.textContent = 'No se pudo generar el informe: ' + (e.message || 'fallo de red');
+    console.error('No se pudo generar el informe:', e.message || e);
+    aviso.textContent = 'No se pudo generar el informe. Intenta de nuevo.';
   } finally {
     btn.disabled = false;
     btn.textContent = 'Generar informe';

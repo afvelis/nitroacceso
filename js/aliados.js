@@ -945,7 +945,8 @@ function abrirModalNuevoAliado(){
         });
         if (Array.isArray(rDup)) dup = rDup;
       } catch (e){
-        msg.textContent = 'No se pudo verificar duplicados: ' + e.message;
+        console.error('No se pudo verificar duplicados:', e.message || e);
+        msg.textContent = 'No se pudo verificar duplicados. Intenta de nuevo.';
         msg.style.color = 'var(--rojo)';
         bCrear.disabled = false;
         bCrear.textContent = 'Crear aliado';
@@ -999,7 +1000,8 @@ function abrirModalNuevoAliado(){
           nota_duplicado: notaDup
         }}));
       } catch (e){
-        msg.textContent = 'Fallo: ' + e.message;
+        console.error('No se pudo crear aliado:', e.message || e);
+        msg.textContent = 'No se pudo crear el aliado. Intenta de nuevo.';
         msg.style.color = 'var(--rojo)';
         bCrear.disabled = false;
         bCrear.textContent = 'Crear aliado';

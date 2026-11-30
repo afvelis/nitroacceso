@@ -93,7 +93,8 @@ async function cargarSesiones(){
       cont.appendChild(div);
     });
   } catch (e) {
-    cont.innerHTML = '<p class="suave">No se pudo cargar: ' + escaparHtml(e.message) + '</p>';
+    console.error('No se pudo cargar la lista de sesiones:', e.message || e);
+    cont.textContent = 'No se pudo cargar la lista de sesiones. Recarga la pagina.';
   }
 }
 
@@ -101,10 +102,13 @@ async function revocarSesiones(){
   if (!await modalConfirm('Esto cerrara TODAS las demas sesiones activas (panel y puerta). ESTA sesion no se toca. Continuar?', 'Revocar sesiones')) return;
   try {
     var n = await llamar('f_admin_revocar_sesiones', { p_token: ses.token });
-    if (n === -1) { alert('Tu sesion expiro: entra de nuevo con tu PIN.'); return; }
-    alert('Listo: ' + n + ' sesion(es) revocada(s). Esta sesion sigue activa.');
+    if (n === -1) { await modalAlert('Tu sesion expiro. Ingresa de nuevo con tu PIN.', 'Sesion expirada'); return; }
+    await modalAlert(n + ' sesion(es) revocada(s). Esta sesion sigue activa.', 'Sesiones revocadas');
     await cargarSesiones();
-  } catch (e) { alert('Fallo: ' + e.message); }
+  } catch (e) {
+    console.error('Fallo al revocar sesiones:', e.message || e);
+    await modalAlert('Fallo al revocar sesiones. Intentalo de nuevo.', 'Error');
+  }
 }
 
 // P0-08: reabrir la puerta en pleno evento (borra solo los fallos de puerta, con auditoria)
@@ -113,7 +117,7 @@ async function reabrirPuerta(){
   var motivo = await modalPrompt('Motivo de la reapertura (minimo 10 caracteres). Queda registrado.', '', 'Motivo', false);
   if (motivo === null) return;
   motivo = motivo.trim();
-  if (motivo.length < 10) { alert('El motivo debe tener al menos 10 caracteres: queda registrado en la auditoria.'); return; }
+  if (motivo.length < 10) { await modalAlert('El motivo debe tener al menos 10 caracteres: queda registrado en la auditoria.', 'Formato invalido'); return; }
   var resultado = $('resultadoReabrir');
   try {
     var r = await llamar('f_admin_reabrir_puerta', { p_token: ses.token, p_motivo: motivo });
@@ -122,18 +126,19 @@ async function reabrirPuerta(){
       resultado.textContent = 'Puerta reabierta: se borraron los intentos fallidos. Ya se puede entrar con el PIN actual.';
       try { sessionStorage.setItem('na_ultima_reapertura', JSON.stringify({ ts: Date.now(), motivo: motivo })); } catch (e2) {}
     } else if (r === 'ERR_MOTIVO') {
-      alert('Motivo demasiado corto: minimo 10 caracteres.');
+      await modalAlert('El motivo debe tener al menos 10 caracteres: queda registrado en la auditoria.', 'Motivo corto');
       resultado.textContent = 'No se reabrio: el motivo era demasiado corto (minimo 10 caracteres).';
     } else if (r === 'ERR_TOKEN') {
-      alert('Tu sesion expiro o no es de administrador: entra de nuevo con tu PIN.');
+      await modalAlert('Tu sesion expiro o no es de administrador. Ingresa de nuevo con tu PIN.', 'Sesion expirada');
       resultado.textContent = 'No se reabrio: la sesion expiro o no es de administrador.';
     } else {
-      alert('No se pudo reabrir: ' + (r || 'respuesta inesperada'));
+      await modalAlert('No se pudo reabrir la puerta. Recarga e intenta de nuevo.', 'Error');
       resultado.textContent = 'No se pudo reabrir: ' + String(r || 'respuesta inesperada');
     }
   } catch (e) {
-    alert('Fallo: ' + e.message);
-    resultado.textContent = 'Fallo al reabrir: ' + String(e.message || e);
+    console.error('Fallo al reabrir puerta:', e.message || e);
+    await modalAlert('Fallo al reabrir la puerta. Intentalo de nuevo.', 'Error');
+    resultado.textContent = 'No se pudo reabrir la puerta. Intentalo de nuevo.';
   }
 }
 
@@ -159,21 +164,24 @@ async function rotarPin(objetivo){
   try {
     var r = await llamar('f_admin_rotar_pin', { p_token: ses.token, p_objetivo: objetivo, p_pin_actual: actual, p_pin_nuevo: nuevo });
     if (r === 'ok') {
-      alert('PIN ' + nombre + ' rotado. El anterior ya no sirve.');
+      await modalAlert('PIN de ' + nombre + ' rotado correctamente. El anterior ya no sirve.', 'PIN rotado');
     } else if (r === 'ERR_PIN_ACTUAL') {
-      alert('El PIN admin actual no coincide.');
+      await modalAlert('El PIN admin actual no coincide.', 'PIN incorrecto');
     } else if (r === 'ERR_FORMATO') {
-      alert('El nuevo PIN debe ser exactamente 8 digitos.');
+      await modalAlert('El nuevo PIN debe ser exactamente 8 digitos.', 'Formato invalido');
     } else if (r === 'ERR_IGUAL') {
-      alert('El nuevo PIN es igual al actual.');
+      await modalAlert('El nuevo PIN es igual al actual.', 'PIN igual');
     } else if (r === 'ERR_OBJETIVO') {
-      alert('Objetivo invalido.');
+      await modalAlert('Objetivo invalido.', 'Error de parametro');
     } else if (r === 'ERR_CONFIG') {
-      alert('Error de configuracion: falta el PIN en la base.');
+      await modalAlert('Error de configuracion: falta el PIN en la base. Contacta al administrador.', 'Error de configuracion');
     } else {
-      alert('No se pudo rotar el PIN (sesion expirada o error). Recarga e intenta de nuevo.');
+      await modalAlert('No se pudo rotar el PIN (sesion expirada o error). Recarga e intenta de nuevo.', 'Error');
     }
-  } catch (e) { alert('Fallo: ' + e.message); }
+  } catch (e) {
+    console.error('Fallo al rotar PIN:', e.message || e);
+    await modalAlert('No se pudo rotar el PIN. Intentalo de nuevo.', 'Error');
+  }
 }
 
 async function cargarEstado(){
@@ -186,7 +194,8 @@ async function cargarEstado(){
       aviso('estadoEdicion', 'Edicion CERRADA: los links externos no pueden modificar nada.', false);
     }
   } catch (e) {
-    aviso('estadoEdicion', 'No se pudo consultar el estado: ' + e.message, false);
+    console.error('No se pudo consultar el estado:', e.message || e);
+    aviso('estadoEdicion', 'No se pudo consultar el estado. Recarga la pagina.', false);
   }
 }
 
@@ -241,13 +250,16 @@ async function guardarInforme(){
   var nombre = await modalPrompt('Nombre del evento para el historico (ej.: NitroSystem 2026):', 'NitroSystem ' + new Date().getFullYear(), 'Guardar informe');
   if (nombre === null) return;
   nombre = nombre.trim();
-  if (!nombre) { alert('Escribe un nombre para el informe.'); return; }
+  if (!nombre) { await modalAlert('Escribe un nombre para el informe.', 'Nombre requerido'); return; }
   try {
     var id = await llamar('f_admin_guardar_evento', { p_token: ses.token, p_nombre: nombre });
-    if (!id) { alert('No se pudo guardar el informe.'); return; }
-    alert('Informe guardado en el historial.');
+    if (!id) { await modalAlert('No se pudo guardar el informe. Intentalo de nuevo.', 'Error de guardado'); return; }
+    await modalAlert('Informe guardado en el historial.', 'Informe guardado');
     await cargarHistorial();
-  } catch (e) { alert('Fallo al guardar: ' + e.message); }
+  } catch (e) {
+    console.error('Fallo al guardar informe:', e.message || e);
+    await modalAlert('No se pudo guardar el informe. Intentalo de nuevo.', 'Error');
+  }
 }
 
 /* ====== P0-05 · Respaldo completo (JSON) + candados de la limpieza ======
@@ -274,10 +286,10 @@ async function exportarRespaldo(){
   var nombre = await modalPrompt('Nombre del evento para el respaldo (tambien se guarda como informe en el historial):', 'NitroSystem ' + new Date().getFullYear(), 'Descargar respaldo completo');
   if (nombre === null) return;
   nombre = nombre.trim();
-  if (!nombre) { alert('Escribe un nombre para el respaldo.'); return; }
+  if (!nombre) { await modalAlert('Escribe un nombre para el respaldo.', 'Nombre requerido'); return; }
   try {
     var id = await llamar('f_admin_guardar_evento', { p_token: ses.token, p_nombre: nombre });
-    if (!id) { alert('No se pudo guardar el informe del respaldo (sesion expirada o nombre vacio).'); return; }
+    if (!id) { await modalAlert('No se pudo guardar el informe del respaldo. Intentalo de nuevo.', 'Error de guardado'); return; }
     var base = await Promise.all([
       llamar('f_admin_ver_evento', { p_token: ses.token, p_id: id }),
       llamar('f_admin_listar_cortesias', { p_token: ses.token }),
@@ -287,7 +299,7 @@ async function exportarRespaldo(){
       llamar('f_admin_sesiones', { p_token: ses.token })
     ]);
     var informe = base[0];
-    if (!informe) { alert('No se pudo leer el informe recien guardado. Intentalo de nuevo.'); return; }
+    if (!informe) { await modalAlert('No se pudo leer el informe recien guardado. Intentalo de nuevo.', 'Error de lectura'); return; }
     var cortesias = base[1] || [];
     var aliados = base[2] || [];
     var coordinadores = base[3] || [];
@@ -301,7 +313,7 @@ async function exportarRespaldo(){
     for (var i = 0; i < cortesias.length; i++) {
       var det = null, errD = null;
       try { det = await llamar('f_admin_ver_cortesia', { p_token: ses.token, p_codigo_link: cortesias[i].codigo_link }); }
-      catch (e2) { errD = String(e2 && e2.message ? e2.message : e2); }
+      catch (e2) { errD = String(e2 && e2.message ? e2.message : e2); console.error('Error al leer cortesia:', errD); }
       cortesiasDetalle.push({ codigo_link: cortesias[i].codigo_link, detalle: det, error: errD });
     }
 
@@ -311,7 +323,7 @@ async function exportarRespaldo(){
       for (var k = 0; k < asigs.length; k++) {
         var ver = null, errC = null;
         try { ver = await llamar('f_admin_ver_concursos_aliado', { p_token: ses.token, p_asignacion_id: asigs[k].id }); }
-        catch (e3) { errC = String(e3 && e3.message ? e3.message : e3); }
+        catch (e3) { errC = String(e3 && e3.message ? e3.message : e3); console.error('Error al leer concursos:', errC); }
         concursosPorAsignacion.push({ asignacion_id: asigs[k].id, codigo_link: asigs[k].codigo_link, ver: ver, error: errC });
       }
     }
@@ -376,8 +388,11 @@ async function exportarRespaldo(){
     setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
     sessionStorage.setItem('na_respaldo', JSON.stringify({ ts: Date.now(), informe_id: id, nombre: nombre, archivo: archivo, conteos: conteos }));
     actualizarBotonLimpieza();
-    alert('Respaldo descargado: ' + archivo + '\n\nGuarda ese archivo en tu PC (o USB). Es el respaldo que exige la limpieza.');
-  } catch (e) { alert('Fallo al armar el respaldo: ' + e.message); }
+    await modalAlert('Respaldo descargado: ' + archivo + '. Guarda ese archivo en tu PC (o USB). Es el respaldo que exige la limpieza.', 'Respaldo descargado');
+  } catch (e) {
+    console.error('Fallo al armar el respaldo:', e.message || e);
+    await modalAlert('No se pudo armar el respaldo. Intentalo de nuevo.', 'Error');
+  }
 }
 
 async function cargarHistorial(){
@@ -402,7 +417,8 @@ async function cargarHistorial(){
     });
     actualizarBotonLimpieza();
   } catch (e) {
-    cont.innerHTML = '<p class="suave">No se pudo cargar el historial: ' + escaparHtml(e.message) + '</p>';
+    console.error('No se pudo cargar el historial:', e.message || e);
+    cont.textContent = 'No se pudo cargar el historial. Recarga la pagina.';
   }
 }
 
@@ -428,16 +444,19 @@ function actualizarBotonLimpieza(){
 async function verInforme(ev){
   try {
     var d = await llamar('f_admin_ver_evento', { p_token: ses.token, p_id: ev.id });
-    if (!d) { alert('No se pudo abrir el informe.'); return; }
+    if (!d) { await modalAlert('No se pudo abrir el informe. Intentalo de nuevo.', 'Error'); return; }
     var w = window.open('', '_blank');
-    if (!w) { alert('El navegador bloqueo la ventana del informe. Permite las ventanas emergentes de este sitio y vuelve a intentar.'); return; }
+    if (!w) { await modalAlert('El navegador bloqueo la ventana del informe. Permite las ventanas emergentes de este sitio y vuelve a intentar.', 'Ventana bloqueada'); return; }
     w.document.open();
     w.document.write(htmlInforme(d));
     w.document.close();
     // CSP: el boton se engancha aqui, dentro del documento del informe, no con onclick inline.
     var bImp = w.document.getElementById('btnImprimir');
     if (bImp) { bImp.addEventListener('click', function(){ w.print(); }); }
-  } catch (e) { alert('Fallo al abrir el informe: ' + e.message); }
+  } catch (e) {
+    console.error('Fallo al abrir el informe:', e.message || e);
+    await modalAlert('No se pudo abrir el informe. Intentalo de nuevo.', 'Error');
+  }
 }
 
 function tablaPersonas(rows){
@@ -673,11 +692,11 @@ function modalConfirmarLimpieza(r){
 }
 
 async function limpiarTodo(){
-  if (!historialHay) { alert('Primero guarda un informe del evento: es tu candado de seguridad.'); return; }
+  if (!historialHay) { await modalAlert('Primero guarda un informe del evento: es tu candado de seguridad.', 'Informe requerido'); return; }
   var r = leerRespaldo();
-  if (!r) { alert('Respaldo requerido: descarga primero el respaldo completo (JSON). Es el respaldo que protege estos datos.'); return; }
+  if (!r) { await modalAlert('Respaldo requerido: descarga primero el respaldo completo (JSON). Es el respaldo que protege estos datos.', 'Respaldo requerido'); return; }
   if ((Date.now() - r.ts) > 30 * 60 * 1000) {
-    alert('Tu respaldo tiene mas de 30 minutos (hace ' + haceMinutos(r.ts) + '). Descarga uno nuevo antes de limpiar.');
+    await modalAlert('Tu respaldo tiene mas de 30 minutos (hace ' + haceMinutos(r.ts) + '). Descarga uno nuevo antes de limpiar.', 'Respaldo expirado');
     return;
   }
   if (!await modalConfirmarLimpieza(r)) return;
@@ -688,21 +707,25 @@ async function limpiarTodo(){
     var tok = (lr && lr.length) ? lr[0].token : null;
     var rol = (lr && lr.length) ? lr[0].rol : null;
     if (tok) llamar('f_logout', { p_token: tok }).catch(function(){});
-    if (rol !== 'admin') { alert('Ese PIN no es del administrador. Limpieza cancelada.'); return; }
+    if (rol !== 'admin') { await modalAlert('Ese PIN no es del administrador. Limpieza cancelada.', 'PIN invalido'); return; }
   } catch (e4) {
     var m = String(e4 && e4.message ? e4.message : e4);
-    if (m.indexOf('BLOQUEADO') !== -1) { alert('Bloqueado por demasiados intentos fallidos (15 min). Limpieza cancelada.'); return; }
-    alert('No se pudo verificar el PIN. Limpieza cancelada.');
+    if (m.indexOf('BLOQUEADO') !== -1) { await modalAlert('Bloqueado por demasiados intentos fallidos (15 min). Limpieza cancelada.', 'Temporalmente bloqueado'); return; }
+    console.error('No se pudo verificar el PIN:', m);
+    await modalAlert('No se pudo verificar el PIN. Limpieza cancelada.', 'Error de autenticacion');
     return;
   }
   try {
     var ok = await llamar('f_admin_limpiar_todo', { p_token: ses.token });
-    if (!ok) { alert('No se pudo limpiar. Recuerda: debe existir al menos un informe guardado.'); return; }
+    if (!ok) { await modalAlert('No se pudo limpiar. Recuerda: debe existir al menos un informe guardado.', 'Error de limpieza'); return; }
     sessionStorage.removeItem('na_respaldo');
     borrarSesion();
-    alert('Limpieza completada. Entra de nuevo con tu PIN para empezar el proximo evento.');
+    await modalAlert('Limpieza completada. Ingresa de nuevo con tu PIN para empezar el proximo evento.', 'Limpieza completada');
     location.replace('index.html');
-  } catch (e) { alert('Fallo al limpiar: ' + e.message); }
+  } catch (e) {
+    console.error('Fallo al limpiar todo:', e.message || e);
+    await modalAlert('No se pudo limpiar. Intentalo de nuevo.', 'Error');
+  }
 }
 
 if (!ses || ses.rol !== 'admin') {

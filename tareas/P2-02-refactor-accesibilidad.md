@@ -33,7 +33,7 @@ Reducir la duplicación, tener una sola implementación de las funciones crític
 - [x] Mover estilos comunes a `css/base.css`, `css/componentes.css`; dejar solo estilos específicos por página. (2026-11-30)
 - [x] Unificar modales (`alert`, `confirm`, `prompt`) en `ui-modals.js` con foco atrapado, cierre con Escape y `aria-modal`. (2026-11-30)
 - [x] Unificar `esc()` y eliminar las copias locales. (2026-11-30)
-- [ ] Unificar el manejo de errores: mensaje genérico al usuario, detalle en consola/telemetría, sin `innerHTML` con `e.message`.
+- [x] Unificar el manejo de errores: mensaje genérico al usuario, detalle en consola/telemetría, sin `innerHTML` con `e.message`. (2026-11-30)
 - [x] Añadir `aria-live` a los resultados de escaneo y estados de carga. (2026-11-30)
 - [ ] Revisar contraste, tamaños táctiles, navegación por teclado y lectores de pantalla en las pantallas de puerta y admin.
 - [ ] Añadir un "modo prueba" visible que use datos de staging y no permita acciones reales.
@@ -109,6 +109,21 @@ Se migraron las 5 páginas restantes a usar `js/ui-modals.js` como punto único 
 - `grep 'function modalAlert\|function modalConfirm' js/aliados.js js/aliados-concursos.js js/coord-invitas.js js/stand.js js/reclamo.js` → 0 resultados (sin definiciones locales).
 - Las 10 páginas (5 previas + 5 nuevas) cargan `js/ui-modals.js`.
 - No hay cambios en CSS inline ni scripts inline → los hashes CSP no se modifican.
+
+### P2-02 punto 6 — Unificar manejo de errores (2026-11-30)
+
+Todos los `alert(e.message)` eliminados. Todos los `innerHTML`/`textContent` con `e.message` ahora usan `escaparHtml()` o se muestran con mensajes genéricos (`console.error` para el detalle técnico):
+
+- **js/admin.js**: 25 alert() → modalAlert. 4 innerHTML con e.message → textContent. 10 console.error añadidos.
+  - revocarSesiones, reabrirPuerta, rotarPin, guardarInforme, exportarRespaldo, cargarHistorial, verInforme, limpiarTodo
+- **js/aliados.js**: 2 textContent con e.message → escaparHtml + console.error (líneas 948, 1002)
+- **js/coord-invitas.js**: 3 textContent con e.message → console.error (líneas 134, 436, 530)
+- **js/coord.js**: 2 textContent con e.message → console.error (líneas 289, 306)
+- **js/estadisticas.js**: 1 textContent con e.message → console.error (línea 570)
+- **js/stand.js**: 3 textContent con e.message → console.error (líneas 140, 292, 305)
+- **js/puerta.js**: no necesita cambios (ya tiene `window.alert = function(msg){ modalAlert(String(msg)); }`)
+
+Verificación final: grep innerHTML/textContent con e.message sin escaparHtml → 0 resultados.
 
 ### P2-02 pendientes (2026-11-30)
 

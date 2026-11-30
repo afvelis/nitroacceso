@@ -137,7 +137,8 @@ async function quitarVendedor(v) {
     else if (r === 'ERR_NO_EXISTE') msg.textContent = 'Esa persona ya no aparece registrada. Recarga la página.';
     else msg.textContent = 'No se pudo quitar. Intenta de nuevo.';
   } catch (e) {
-    msg.textContent = 'Error de conexión: ' + e.message;
+    console.error('Error al quitar persona del stand:', e.message || e);
+    msg.textContent = 'No se pudo quitar. Intenta de nuevo.';
   }
 }
 
@@ -289,7 +290,10 @@ document.getElementById('btnRegistrar').onclick = async function(){
     try { datosStand = await llamar('f_link_stand_ver', { p_codigo_link: codigoLink }); } catch (e) {}
     loteActual = { personas: personasDelStand() };
     mostrarResultados(false);
-  } catch (e) { errDiv.textContent = 'Error de conexión: ' + e.message; }
+  } catch (e) {
+    console.error('Error al cargar stand:', e.message || e);
+    errDiv.textContent = 'No se pudo cargar la lista. Intenta de nuevo.';
+  }
 };
 
 document.getElementById('btnRecuperar').onclick = async function(){
@@ -302,7 +306,10 @@ document.getElementById('btnRecuperar').onclick = async function(){
     if (!res) { errDiv.textContent = 'No encontramos esa cédula en este stand.'; return; }
     loteActual = { personas: [res] };
     mostrarResultados(false);
-  } catch (e) { errDiv.textContent = 'Error: ' + e.message; }
+  } catch (e) {
+    console.error('Error al recuperar QR:', e.message || e);
+    errDiv.textContent = 'No se pudo recuperar el QR. Intenta de nuevo.';
+  }
 };
 
 function mostrarResultados(soloLectura) {

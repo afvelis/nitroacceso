@@ -286,7 +286,7 @@ async function abrirPanelEdit(panel, item, idx){
           p_cupo: parseInt(iC.value, 10),
           p_tipo: iT.value
         });
-      } catch (e) { msg.textContent = 'No se pudo conectar: ' + e.message; msg.style.color = 'var(--aviso)'; return; }
+      } catch (e) { console.error('No se pudo conectar:', e.message || e); msg.textContent = 'No se pudo conectar con la base. Intenta de nuevo.'; msg.style.color = 'var(--aviso)'; return; }
       if (r && r.indexOf('STD-') === 0) {
         linksRenovados[r] = true;
         avisoMsg('msgLinks', 'Guardado. Usted modifico este link con parametros nuevos: se genero un link nuevo y el anterior quedo anulado. Reenvie el link nuevo al contacto del stand.', false);
@@ -303,7 +303,7 @@ async function abrirPanelEdit(panel, item, idx){
         p_codigo_link: item.codigo,
         p_nombre: iNT.value.trim()
       });
-    } catch (e) { msg.textContent = 'No se pudo conectar: ' + e.message; msg.style.color = 'var(--aviso)'; return; }
+    } catch (e) { console.error('No se pudo conectar:', e.message || e); msg.textContent = 'No se pudo conectar con la base. Intenta de nuevo.'; msg.style.color = 'var(--aviso)'; return; }
     if (r === 'ok') {
       avisoMsg('msgLinks', 'Cambios guardados correctamente.', true);
       await cargarMisLinks();
