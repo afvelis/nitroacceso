@@ -48,7 +48,8 @@ Reducir la duplicación, tener una sola implementación de las funciones crític
   - ⚠️ Contraste: `--suave:#9fb0c3` sobre `--fondo:#0b1220` aprox 4.5:1 (AA normal,可能 fail small text)
   - ⚠️ Lectores de pantalla: no se verificó en vivo con VoiceOver/TalkBack
 - [x] Añadir un "modo prueba" visible que use datos de staging y no permita acciones reales. (2026-11-30)
-- [ ] Añadir exportación CSV/JSON desde el dashboard y un buscador global por cédula.
+- [ ] Añadir exportación CSV/JSON desde el dashboard. (2026-11-30)
+- [x] Buscador global por cédula — admin.html + puerta.html (supervisor solo). (2026-11-30)
 - [ ] Medir el tamaño de las páginas y eliminar código muerto (`NOMBRE_EVENTO`, helpers sin uso).
 
 ## Criterios de aceptación
@@ -175,15 +176,46 @@ Verificación final: grep innerHTML/textContent con e.message sin escaparHtml �
 - **Tablas admin.js:** usan `<th>` para cabeceras.
 - **Contraste:** `--suave:#9fb0c3` sobre `--fondo:#0b1220` → aprox 4.5:1 (AA normal). No verificado en vivo con lector de pantalla.
 
+### P2-02.c Buscador global por cédula (2026-11-30)
+
+Buscador visible en admin.html (admin) y puerta.html (solo supervisor). RPC `f_buscar_cedula` cruza las 3 tablas: `vendedores`, `personas`, `cortesias_personas`. Devuelve JSON con todas las ocurrencias de una cédula: nombre, origen (talento/vendedor/cortesía), estado, stand/empresa, QR, horas de entrada.
+
+**Migración SQL:** `supabase/migrations/0023_busqueda_global_cedula.sql`
+- RPC `f_buscar_cedula(p_token uuid, p_cedula text)` → `TABLE (resultados jsonb)`
+- Validación de rol: admin, supervisor o puerta.
+- Cruce de las 3 tablas con `jsonb_agg` + `jsonb_build_object`.
+- Orden: talento → vendedor → cortesía.
+- Si no hay ocurrencias → `resultados: []`.
+- Revoke/Grant de ejecución a anon.
+- **El usuario debe ejecutar esta migración en Supabase SQL Editor.**
+
+**admin.html + js/admin.js:**
+- Tarjeta nueva `#busqueda` con `inputBuscarCedula` + `btnBuscarCedula`.
+- `buscarCedulaAdmin()` → `f_buscar_cedula` → `pintarResultadoBusqueda()`.
+- Muestra por cada ocurrencia: nombre, apellido, badge de estado, badge de origen, cédula, detalle (stand/empresa/cargo/QR), horas de entrada.
+- `aria-live="polite"` en `#resultadoBusqueda` (norma v2.2).
+- Enter key en input → busca.
+
+**puerta.html + js/puerta.js:**
+- Panel `#panelBusquedaCedula` oculto por defecto (`oculto` class).
+- `inicializarBusquedaCedula()` → si `esSupervisor()` → `panelBusquedaCedula.classList.remove('oculto')`.
+- Mismo patrón de búsqueda que admin pero resultado más compacto para pantalla de puerta.
+- Enter key en input → busca.
+
+**Evidencia:**
+- 6 archivos tocados: admin.html (+10), js/admin.js (+67), puerta.html (+11), js/puerta.js (+59), 0023_busqueda_global_cedula.sql (nuevo), docs/dev-local.md (+0/-1, actualizado refs §9)
+- CSP intacto: sin cambios en bloques `<style>` → 0 desajustes
+- dev-local.md §9 verificado por script: 8 filas OK
+- Verificador: 14 OK, 0 FALLAS (antes de commit)
+
 ### P2-02 pendientes — CIERRA SESIÓN (2026-11-30)
 
-5 items restantes para la próxima sesión que tome P2-02:
+4 items restantes para la próxima sesión que tome P2-02:
 
-1. **Modo prueba visible** — banner/stripe visible que impida acciones reales, usando datos de staging. Verificar que no escriba en producción.
-2. **Export CSV/JSON desde dashboard** — botón de exportación de datos generales del dashboard (no por módulo individual). Revisar si hay datos relevantes en `js/dashboard.js`.
-3. **Buscador global por cédula** — barra de búsqueda global en alguna pantalla de acceso (puerta o admin). Verificar si ya existe buscador en puerta.html.
-4. **Verificación en vivo con VoiceOver/TalkBack** — pendiente probar la accesibilidad real con lectores de pantalla (VoiceOver en macOS/iOS, TalkBack en Android). No se puede hacer de forma remota: requiere acceso a un dispositivo.
-5. **Recalcular hashes CSP** — `puerta.html` ya tiene hash actualizado. Verificar `admin.html`, `coord.html` si se cambia su CSS inline.
+1. **Export CSV/JSON desde dashboard** — botón de exportación de datos generales del dashboard (no por módulo individual). Revisar si hay datos relevantes en `js/dashboard.js`.
+2. **Verificación en vivo con VoiceOver/TalkBack** — pendiente probar la accesibilidad real con lectores de pantalla (VoiceOver en macOS/iOS, TalkBack en Android). No se puede hacer de forma remota: requiere acceso a un dispositivo.
+3. **Recalcular hashes CSP** — `puerta.html` ya tiene hash actualizado. Verificar `admin.html`, `coord.html` si se cambia su CSS inline.
+4. **Extraer módulos compartidos sin build** — `js/api.js`, `js/sesion.js`, `js/escape.js`, `js/qr.js`, `js/ui.js`, `js/fechas.js` (paso no iniciado).
 
 **Sesión cerrada 2026-11-30, HEAD `96e703f`, push a origin completado.**
 
