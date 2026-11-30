@@ -525,7 +525,7 @@ function $(id){ return document.getElementById(id); }
   try{
     const d = await llamar('f_admin_segmentacion', { p_token: token });
     if(!d){
-      await NA.avisar('No se pudo cargar la segmentación. Verifica tu sesión.');
+      await modalAlert('No se pudo cargar la segmentación. Verifica tu sesión.');
       borrarSesion();
       location.href = 'index.html';
       return;
@@ -559,7 +559,7 @@ async function cargarInformePatrocinadores(){
     var datos = await llamar('f_admin_informe_patrocinadores', { p_token: token });
     if (datos && datos.error) {
       if (datos.error === 'ERR_SESION') {
-        await NA.avisar('Tu sesión caducó. Vuelve a entrar.');
+        await modalAlert('Tu sesión caducó. Vuelve a entrar.');
         borrarSesion();
         location.href = 'index.html';
         return;

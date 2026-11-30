@@ -3,7 +3,7 @@
 // 1) Lee el ?i= y consulta el estado (f_invitacion_ver, sin datos personales).
 // 2) Si está pendiente, muestra el formulario y llama a f_coordinador_aceptar.
 // 3) Al aceptar, muestra el código COORD- y redirige a coord.html?c=CODIGO.
-// Los errores bloqueantes van en modal propio (NA.avisar, norma v2.2) y
+// Los errores bloqueantes van en modal propio (modalAlert, norma v2.2) y
 // los de campo, en el propio campo (borde rojo + aria-invalid + texto abajo).
 
 var params = new URLSearchParams(window.location.search);
@@ -140,7 +140,7 @@ async function confirmar(){
     if (!r || !r.ok) {
       var texto = mensajeDeError(r ? r.error : 'FALLO');
       // Error que impide continuar: modal propio + aviso dentro del formulario (norma v2.2).
-      await NA.avisar(texto, 'No se pudo confirmar');
+      await modalAlert(texto, 'No se pudo confirmar');
       aviso.textContent = texto;
       aviso.hidden = false;
       if (r && (r.error === 'YA_ACEPTADA' || r.error === 'CODIGO_INVALIDO' || r.error === 'NO_VIGENTE')) {
@@ -151,7 +151,7 @@ async function confirmar(){
     mostrarListo(r.codigo, r.tipo);
   } catch (e) {
     var textoNeto = 'No se pudo conectar con la base de datos. Revisa tu conexión e intenta de nuevo.';
-    await NA.avisar(textoNeto, 'Sin conexión');
+    await modalAlert(textoNeto, 'Sin conexión');
     aviso.textContent = textoNeto;
     aviso.hidden = false;
   } finally {
@@ -210,7 +210,7 @@ async function copiarAlPortapapeles(txt, btn){
       document.execCommand('copy');
       if (btn) { btn.textContent = '¡Copiado!'; setTimeout(function(){ btn.textContent = original; }, 1500); }
     } catch (e2) {
-      await NA.avisar('No se pudo copiar automáticamente. Tu código es: ' + txt);
+      await modalAlert('No se pudo copiar automáticamente. Tu código es: ' + txt);
     }
     document.body.removeChild(ta);
   }
