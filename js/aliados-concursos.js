@@ -36,7 +36,6 @@ function abrirModal(opts){
     document.body.appendChild(fondo);
   });
 }
-function modalAlert(titulo, mensaje){ return abrirModal({titulo: titulo, mensaje: mensaje, botones: [{texto:'Aceptar', clase:'btn-verde', valor:true}]}); }
 async function copiarTexto(txt, btn){
   const original = btn ? btn.textContent : '';
   try {

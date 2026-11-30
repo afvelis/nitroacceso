@@ -73,4 +73,17 @@ Reducir la duplicación, tener una sola implementación de las funciones crític
 - `js/aliado.js`: `modalAlert` y `modalConfirm` mejorados con `role="dialog"`, `aria-modal`, `aria-labelledby`, `tabindex`, Escape key. Contador `aliModalId` añadido.
 - `js/cortesias.js`: `abrirModal` mejorado con `role="dialog"`, `aria-modal`, `aria-labelledby`, `tabindex`, Escape key. Contador `cortModalId` añadido.
 
-> Pendiente: migrar modales de las 5 páginas restantes a `ui-modals.js` (aliados-concursos, aliados, coord-invitas, stand, reclamo).
+### P2-02 fase 2 — Migración de 5 páginas restantes (2026-11-30)
+
+Se migraron las 5 páginas restantes a usar `js/ui-modals.js` como punto único de definición para modales accesibles:
+
+- **aliados-concursos.html / js/aliados-concursos.js:** Se carga `js/ui-modals.js` antes del archivo JS. Se eliminó la definición local `modalAlert()` (no se usaba directamente). Se mantiene `abrirModal()` (usado por `abrirModalDetalle`). `aliados-concursos.html:197-198`.
+- **aliados.html / js/aliados.js:** Se carga `js/ui-modals.js` antes del archivo JS. Se eliminaron las definiciones locales `modalAlert()` y `modalConfirm()`. Se invirtieron las 5 llamadas de `modalAlert(titulo, mensaje)` → `modalAlert(mensaje, titulo)` para适配 la API de `ui-modals.js`: líneas 526, 622, 725, 777, 902 de `js/aliados.js`. Se mantienen `abrirModal()`, `modalCompartirLink()` y `modalDuplicados()` (modales especializados no genéricos). `aliados.html:144-146`.
+- **coord-invitas.html / js/coord-invitas.js:** Se cambió `<script src="js/modales.js">` → `<script src="js/ui-modals.js">` en `coord-invitas.html:83`. Se reemplazaron todas las llamadas `NA.avisar()` → `modalAlert()` (11 ocurrencias) y `NA.confirmar()` → `modalConfirm()` (2 ocurrencias) en `js/coord-invitas.js`. `coord-invitas.html:83`, `js/coord-invitas.js:421,451,519,652,657,659,672,675,677,681,686,689,690`.
+- **stand.html / js/stand.js:** Se cambió `<script src="js/modales.js">` → `<script src="js/ui-modals.js">` en `stand.html:171`. Se reemplazaron todas las llamadas `NA.avisar()` → `modalAlert()` (5 ocurrencias) y `NA.confirmar()` → `modalConfirm()` (2 ocurrencias) en `js/stand.js`. `stand.html:171`, `js/stand.js:124,267,362,367,375,387`.
+- **reclamo.html / js/reclamo.js:** Se cargó `js/ui-modals.js` antes de `js/reclamo.js` para que `modalAlert()`/`modalConfirm()` estén disponibles. No hay modales activos en esta página aún. `reclamo.html:110-111`.
+
+**Verificación:**
+- `grep 'function modalAlert\|function modalConfirm' js/aliados.js js/aliados-concursos.js js/coord-invitas.js js/stand.js js/reclamo.js` → 0 resultados (sin definiciones locales).
+- Las 10 páginas (5 previas + 5 nuevas) cargan `js/ui-modals.js`.
+- No hay cambios en CSS inline ni scripts inline → los hashes CSP no se modifican.

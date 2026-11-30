@@ -132,7 +132,7 @@ Los IDs de proyecto se leen de `config.js`; los códigos de demo, de `supabase/s
 | `stand.html` | `?s=` | `js/stand.js:2` |
 | `cortesia.html` | `?c=` | `js/cortesia.js:3` |
 | `aliado.html` | `?a=` | `js/aliado.js:2` |
-| `aliados-concursos.html` | `?asig=` | `js/aliados-concursos.js:209` |
+| `aliados-concursos.html` | `?asig=` | `js/aliados-concursos.js:208` |
 | `talento.html` | `?t=` (lector generico) | `js/talento.js:39` |
 | `coordinator.html` | `?i=` (M-38) | `js/coordinator.js:10` |
 | `puerta.html` | `?lista=`, `?v=`, `?cl=`, `?ci=` | `js/puerta.js:1071-1074` (extraerCodigo: parsea QR/valor manual) y `js/puerta.js:1864-1865` (aplicarParametrosURL: pre-llena campo tras login, F-5) |

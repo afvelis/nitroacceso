@@ -418,7 +418,7 @@ function modalAceptar(inv, avisoCard){
       var r = await llamar('f_admin_aceptar_invitacion', {
         p_token: ses.token, p_id: inv.id, p_nombre: nombre, p_email: correo || null, p_telefono: tel || null
       });
-      if (!r || r.error === 'SESION') { await NA.avisar('Tu sesión expiró: entra de nuevo con tu PIN.'); cerrar(); return; }
+      if (!r || r.error === 'SESION') { await modalAlert('Tu sesión expiró: entra de nuevo con tu PIN.'); cerrar(); return; }
       if (!r.ok) {
         var mapa = {
           YA_ACEPTADA: 'Esta invitación ya fue aceptada antes.',
@@ -448,7 +448,7 @@ function modalAceptar(inv, avisoCard){
 async function mostrarCodigoCreado(inv, codigo, tipo, nombre){
   var textoWA = 'Hola ' + nombre + ', ya aceptamos tu invitación para coordinar ' + tipo + ' en NitroSystem. Tu código de acceso es: ' + codigo + ' — entra en ' + BASE + 'coord.html y escribe ese código.';
   var textoMail = 'Hola ' + nombre + ',\n\nYa aceptamos tu invitación para coordinar ' + tipo + ' en NitroSystem.\n\nTu código de acceso es: ' + codigo + '\nLink: ' + BASE + 'coord.html?c=' + codigo;
-  await NA.avisar(
+  await modalAlert(
     'Invitación aceptada.\n\n' +
     'Nombre: ' + nombre + '\n' +
     'Código generado: ' + codigo + '\n\n' +
@@ -516,7 +516,7 @@ function modalRechazar(inv, avisoCard){
     btnOk.disabled = true;
     try {
       var r = await llamar('f_admin_rechazar_invitacion', { p_token: ses.token, p_id: inv.id, p_motivo: motivo });
-      if (!r || r.error === 'SESION') { await NA.avisar('Tu sesión expiró: entra de nuevo con tu PIN.'); cerrar(); return; }
+      if (!r || r.error === 'SESION') { await modalAlert('Tu sesión expiró: entra de nuevo con tu PIN.'); cerrar(); return; }
       if (!r.ok) {
         var mapa = {
           MOTIVO_INVALIDO: 'El motivo debe tener entre 10 y 500 letras.',
@@ -649,14 +649,14 @@ function mostrarEdicion(div, c){
   fila.appendChild(boton('Guardar cambios', 'btn-verde', async function(){
     var nom = i1.value.trim();
     var cor = i2.value.trim();
-    if (!nom) { await NA.avisar('El nombre no puede quedar vacío.'); return; }
+    if (!nom) { await modalAlert('El nombre no puede quedar vacío.'); return; }
     try {
       var ok = await llamar('f_admin_editar_coordinador', {
         p_token: ses.token, p_id: c.id, p_nombre: nom, p_correo: cor || null
       });
-      if (!ok) { await NA.avisar('No se pudo guardar el cambio.'); return; }
+      if (!ok) { await modalAlert('No se pudo guardar el cambio.'); return; }
       await cargarLista();
-    } catch (e) { await NA.avisar('Fallo al guardar: ' + e.message); }
+    } catch (e) { await modalAlert('Fallo al guardar: ' + e.message); }
   }));
   fila.appendChild(boton('Cancelar', 'btn-gris', function(){ panel.remove(); }));
   panel.appendChild(l1);
@@ -669,25 +669,25 @@ async function revocar(c, activo){
   var pregunta = activo
     ? '¿Reactivar el código de ' + c.nombre + '? Podrá volver a entrar y crear links nuevos.'
     : '¿Revocar la llave de ' + c.nombre + '? Ya no podrá entrar ni crear links nuevos. Lo que ya creó queda intacto.';
-  if (!await NA.confirmar(pregunta, 'Confirmar')) return;
+  if (!await modalConfirm(pregunta, 'Confirmar')) return;
   try {
     var ok = await llamar('f_admin_activar_coordinador', { p_token: ses.token, p_id: c.id, p_activo: activo });
-    if (!ok) { await NA.avisar('No se pudo completar la acción.'); return; }
+    if (!ok) { await modalAlert('No se pudo completar la acción.'); return; }
     await cargarLista();
-  } catch (e) { await NA.avisar('Fallo: ' + e.message); }
+  } catch (e) { await modalAlert('Fallo: ' + e.message); }
 }
 
 async function borrarDefinitivo(c){
-  if (!await NA.confirmar('¿Borrar DEFINITIVAMENTE a ' + c.nombre + ' de la lista? Esta acción no se puede deshacer. Si ya creó talentos o stands, el sistema no lo dejará borrar para proteger el evento.', 'Eliminar definitivamente')) return;
+  if (!await modalConfirm('¿Borrar DEFINITIVAMENTE a ' + c.nombre + ' de la lista? Esta acción no se puede deshacer. Si ya creó talentos o stands, el sistema no lo dejará borrar para proteger el evento.', 'Eliminar definitivamente')) return;
   try {
     var r = await llamar('f_admin_borrar_coordinador', { p_token: ses.token, p_id: c.id });
     if (r === 'ok') { await cargarLista(); return; }
     if (r === 'protegido') {
-      await NA.avisar('No se pudo borrar definitivamente: este coordinador ya creó talentos o stands. Déjalo como revocado: así su llave queda inútil y los datos del evento quedan protegidos.');
+      await modalAlert('No se pudo borrar definitivamente: este coordinador ya creó talentos o stands. Déjalo como revocado: así su llave queda inútil y los datos del evento quedan protegidos.');
       return;
     }
-    await NA.avisar('No se pudo borrar. Puede que tu sesión expirara o que el coordinador ya no exista. Recarga la página.');
-  } catch (e) { await NA.avisar('Fallo al borrar: ' + e.message); }
+    await modalAlert('No se pudo borrar. Puede que tu sesión expirara o que el coordinador ya no exista. Recarga la página.');
+  } catch (e) { await modalAlert('Fallo al borrar: ' + e.message); }
 }
 
 // ===== Arranque =====
