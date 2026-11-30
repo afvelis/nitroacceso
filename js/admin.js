@@ -728,6 +728,69 @@ async function limpiarTodo(){
   }
 }
 
+// P2-02.c: Buscador global por cédula (admin + supervisor)
+// Llama a f_buscar_cedula y muestra los resultados en #resultadoBusqueda.
+// Formato: por cada ocurrencia se muestra una ficha compacta con nombre,
+// origen (talento/vendedor/cortesía) y estado de entrada.
+
+function pintarResultadoBusqueda(filas){
+  var el = $('resultadoBusqueda');
+  if(!el) return;
+  if(!filas || filas.length === 0){
+    el.innerHTML = '<p>No se encontraron resultados para esa cédula.</p>';
+    return;
+  }
+  el.innerHTML = '';
+  el.innerHTML = '<p class="suave">' + filas.length + ' resultado(s) encontrado(s):</p>';
+  filas.forEach(function(f, idx){
+    var tipo = f.origen === 'vendedor' ? '🏪 Stand' : f.origen === 'talento' ? '🎭 Talento' : '🎁 Cortesía';
+    var estado = f.estado_dia1 || f.estado || 'pendiente';
+    var badgeCls = estado === 'autorizado' ? 'badge-ok' : estado === 'pendiente' ? 'badge-tipo' : 'badge-no';
+    var html = '<div class="item" data-busqueda-idx="' + idx + '">'
+      + '<strong>' + escaparHtml(f.nombre || '') + ' ' + escaparHtml(f.apellido || '') + '</strong>'
+      + '<span class="badge ' + badgeCls + '">' + escaparHtml(estado) + '</span>'
+      + '<span class="badge badge-tipo">' + escaparHtml(tipo) + '</span>'
+      + '<div class="suave asig-linea">Cédula: ' + escaparHtml(f.cedula || '') + '</div>';
+    if(f.origen === 'vendedor'){
+      html += '<div class="suave asig-linea">Stand: ' + (f.stand_numero ? '#'+f.stand_numero : '?') + ' · Empresa: ' + escaparHtml(f.empresa || '—') + ' · Vende: ' + escaparHtml(f.vende || '') + '</div>';
+    } else if(f.origen === 'talento'){
+      html += '<div class="suave asig-linea">Cargo: ' + escaparHtml(f.cargo || '') + '</div>';
+    } else if(f.origen === 'cortesia'){
+      html += '<div class="suave asig-linea">Código QR: ' + escaparHtml(f.codigo_qr || '—') + '</div>';
+    }
+    if(f.marcado_dia1_at){ html += '<div class="suave asig-linea">Entró Día 1: ' + f.marcado_dia1_at + '</div>'; }
+    if(f.marcado_dia2_at){ html += '<div class="suave asig-linea">Entró Día 2: ' + f.marcado_dia2_at + '</div>'; }
+    html += '</div>';
+    el.innerHTML += html;
+  });
+}
+
+async function buscarCedulaAdmin(){
+  var input = $('inputBuscarCedula');
+  var btn = $('btnBuscarCedula');
+  var el = $('resultadoBusqueda');
+  if(!input || !btn) return;
+  var ced = input.value.trim();
+  if(!ced){ el.innerHTML = '<p class="suave">Escribe una cédula para buscar.</p>'; return; }
+  btn.disabled = true;
+  btn.textContent = 'Buscando...';
+  el.innerHTML = '<p class="suave">Buscando...</p>';
+  try{
+    var r = await llamar('f_buscar_cedula', { p_token: ses.token, p_cedula: ced });
+    if(r && r.resultados){
+      pintarResultadoBusqueda(r.resultados);
+    } else {
+      el.innerHTML = '<p class="suave">No se encontraron resultados.</p>';
+    }
+  } catch (e){
+    console.error('Fallo en busqueda por cedula:', e.message || e);
+    el.innerHTML = '<p class="suave texto-rojo">Error al buscar: ' + escaparHtml(e.message || e) + '</p>';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Buscar';
+  }
+}
+
 if (!ses || ses.rol !== 'admin') {
   location.replace('index.html');
 } else {
@@ -745,6 +808,10 @@ if (!ses || ses.rol !== 'admin') {
   $('btnRotarPuerta').onclick = function(){ rotarPin('puerta'); };
   $('btnRotarSupervisor').onclick = function(){ rotarPin('supervisor'); };
   $('btnVolver').onclick = function(){ location.replace('dashboard.html'); };
+  $('btnBuscarCedula').onclick = buscarCedulaAdmin;
+  $('inputBuscarCedula').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); buscarCedulaAdmin(); }
+  });
   cargarEstado();
   cargarHistorial();
 }

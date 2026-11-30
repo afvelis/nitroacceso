@@ -182,6 +182,17 @@ label{display:block;margin-bottom:6px;color:var(--suave);font-size:15px}
       <button class="btn btn-gris" id="btnExportarCSV">📋 Exportar CSV de respaldo</button>
       <div id="msgCSV" class="aviso" hidden></div>
     </div>
+
+    <!-- P2-02.c: Buscador por cédula (solo supervisor). Oculto por defecto, visible solo si rol === 'supervisor'. -->
+    <div class="mt-20 oculto" id="panelBusquedaCedula">
+      <h2 style="font-size:17px;margin-bottom:8px">🔍 Buscar por cédula</h2>
+      <div class="fila fila-mt0">
+        <input type="text" id="inputBuscarCedulaPuerta" placeholder="Cédula..." autocomplete="off" style="font-size:15px;padding:10px 12px">
+        <button class="btn" id="btnBuscarCedulaPuerta" style="padding:10px 16px;font-size:15px">Buscar</button>
+      </div>
+      <div id="resultadoBusquedaPuerta" class="suave" style="margin-top:8px;font-size:15px" role="status" aria-live="polite"></div>
+    </div>
+
     <div class="mt-20">
       <button class="btn btn-gris" id="btnSalir">🚪 Cerrar sesión</button>
     </div>

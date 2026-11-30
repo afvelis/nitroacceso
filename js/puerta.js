@@ -1891,6 +1891,64 @@ async function mostrarListaCompleta(lista){
   }
 }
 
+// P2-02.c: Buscador global por cédula (solo supervisor desde puerta.html)
+// Visible solo si rol === 'supervisor'. No interfiere con el flujo normal.
+function inicializarBusquedaCedula(){
+  var panel = document.getElementById('panelBusquedaCedula');
+  if(!panel) return;
+  if(esSupervisor()){
+    panel.classList.remove('oculto');
+    var btn = document.getElementById('btnBuscarCedulaPuerta');
+    var input = document.getElementById('inputBuscarCedulaPuerta');
+    if(btn && input){
+      btn.addEventListener('click', buscarCedulaPuerta);
+      input.addEventListener('keydown', function(e){
+        if(e.key === 'Enter'){ e.preventDefault(); buscarCedulaPuerta(); }
+      });
+    }
+  }
+}
+
+async function buscarCedulaPuerta(){
+  var input = document.getElementById('inputBuscarCedulaPuerta');
+  var btn = document.getElementById('btnBuscarCedulaPuerta');
+  var el = document.getElementById('resultadoBusquedaPuerta');
+  if(!input || !btn || !el) return;
+  var ced = input.value.trim();
+  if(!ced){ el.textContent = 'Escribe una cédula.'; return; }
+  btn.disabled = true;
+  btn.textContent = 'Buscando...';
+  el.innerHTML = '<p>Buscando...</p>';
+  try{
+    var r = await llamar('f_buscar_cedula', { p_token: tokenSesion, p_cedula: ced });
+    if(r && r.resultados){
+      if(r.resultados.length === 0){
+        el.innerHTML = '<p>No se encontraron resultados.</p>';
+      } else {
+        var html = '<p class="suave">' + r.resultados.length + ' resultado(s):</p>';
+        r.resultados.forEach(function(f){
+          var tipo = f.origen === 'vendedor' ? 'Stand' : f.origen === 'talento' ? 'Talento' : 'Cortesía';
+          var estado = f.estado_dia1 || f.estado || 'pendiente';
+          html += '<div style="margin:6px 0"><strong>' + escaparHtml(f.nombre || '') + ' ' + escaparHtml(f.apellido || '') + '</strong> <span class="badge badge-tipo">' + escaparHtml(tipo) + '</span> <span class="badge ' + (estado === 'autorizado' ? 'badge-ok' : 'badge-tipo') + '">' + escaparHtml(estado) + '</span><br>';
+          if(f.origen === 'vendedor') html += '<span class="suave">Stand #' + (f.stand_numero || '?') + ' · ' + escaparHtml(f.empresa || '—') + '</span>';
+          if(f.marcado_dia1_at) html += ' · Entró D1: ' + f.marcado_dia1_at;
+          if(f.marcado_dia2_at) html += ' · Entró D2: ' + f.marcado_dia2_at;
+          html += '</div>';
+        });
+        el.innerHTML = html;
+      }
+    } else {
+      el.innerHTML = '<p>No se encontraron resultados.</p>';
+    }
+  } catch (e){
+    console.error('Fallo en busqueda por cedula:', e.message || e);
+    el.innerHTML = '<p class="texto-rojo">Error: ' + escaparHtml(e.message || e) + '</p>';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Buscar';
+  }
+}
+
 // F-5 (tareas/F-5-parametros-url-puerta.md): al entrar (login nuevo o sesión ya
 // guardada), pre-llena el campo manual con el código que venga en el link
 // compartido: ?v= → ?lista= → ?cl= → ?ci=. Solo pre-llena el campo: NO lanza
@@ -1916,6 +1974,7 @@ function aplicarParametrosURL(){
     borrarSesion();
   }
   if(tokenSesion){
+    inicializarBusquedaCedula();
     aplicarParametrosURL();
   }
 })();
