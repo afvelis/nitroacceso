@@ -1,0 +1,148 @@
+/* base.css — Variables, reset y utilidades compartidas (P2-02) */
+
+/* === VARIABLES DE COLOR (iguales en todas las páginas) === */
+:root {
+  --fondo:    #0b1220;
+  --tarjeta:  #121c2e;
+  --borde:    #24344d;
+  --texto:    #eef3f8;
+  --suave:    #9fb0c3;
+  --acento:   #35d07f;
+  --acento2:  #1fa2ff;
+  --aviso:    #ffd33d;
+  --rojo:     #e05252;
+  --rojo2:    #c73e3e;
+}
+
+/* === RESET === */
+* { box-sizing: border-box; }
+html, body {
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* === LAYOUT BASE === */
+body { min-height: 100vh; }
+.franja {
+  height: 6px;
+  background: linear-gradient(90deg, var(--acento), var(--acento2));
+}
+
+/* === TARJETAS === */
+.tarjeta {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+  margin-bottom: 18px;
+}
+
+/* === BOTONES === */
+.btn {
+  display: inline-block;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 18px;
+  font-size: 17px;
+  font-weight: 600;
+  color: #06281a;
+  background: linear-gradient(135deg, var(--acento), #2bb673);
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+}
+.btn-gris { background: #2a3648; color: var(--texto); }
+.btn-rojo { background: linear-gradient(135deg, var(--rojo), var(--rojo2)); color: #fff; }
+.btn-verde { background: linear-gradient(135deg, var(--acento), #2bb673); color: #06281a; }
+.btn-azul { background: linear-gradient(135deg, var(--acento2), #147acc); color: #fff; }
+.btn-morado { background: linear-gradient(135deg, var(--morado, #b06aff), #7a3ff2); color: #fff; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-mini { padding: 6px 10px; font-size: 14px; border-radius: 8px; margin: 2px 2px 2px 0; }
+.btn:active { transform: scale(.97); }
+.btn-grande { width: 100%; padding: 18px; font-size: 19px; margin-bottom: 12px; }
+
+/* === UTILIDADES === */
+.suave { color: var(--suave); }
+.fila { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.fila-mt0 { margin-top: 0; }
+.centrado { text-align: center; }
+.oculto { display: none; }
+.mt-10 { margin-top: 10px; }
+.mt-12 { margin-top: 12px; }
+.mt-14 { margin-top: 14px; }
+.mt-8 { margin-top: 8px; }
+.mb-12 { margin-bottom: 12px; }
+.mb-14 { margin-bottom: 14px; }
+.mono { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: 1px; }
+
+/* === CÓDIGO === */
+.codigo {
+  background: #0d1526;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 12px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 20px;
+  letter-spacing: 2px;
+  margin-top: 8px;
+  word-break: break-all;
+  text-align: center;
+  font-weight: 700;
+}
+.codigo-chico { font-size: 14px !important; letter-spacing: 0 !important; }
+.codigo-enlace { font-size: 14px; margin-top: 4px; }
+
+/* === BADGES === */
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.badge-tipo { background: #123a5c; color: #9fd2ff; }
+.badge-ok  { background: #12402c; color: #7ee2ae; }
+.badge-no  { background: #4a1a1a; color: #ff9d9d; }
+.badge-morado { background: #3a2350; color: #d3a6ff; }
+.badge-premio { background: #5c3a12; color: #ffd39f; }
+.badge-pool-dia { background: #3a2350; color: #d3a6ff; }
+.badge-nota { background: #3a2350; color: #d3a6ff; font-size: 13px; }
+.badge-aviso { background: rgba(255, 211, 61, .18); color: var(--aviso); }
+.badge-cerrado { background: rgba(31, 162, 255, .15); color: var(--acento2); }
+
+/* === UTILIDADES DE ASIGNACIÓN === */
+.asig-linea { color: var(--suave); font-size: 15px; margin: 2px 0; }
+.asig-linea b { color: var(--texto); }
+
+/* === TABLAS === */
+table { width: 100%; border-collapse: collapse; font-size: 17px; }
+th, td { padding: 8px; border-bottom: 1px solid var(--borde); text-align: left; vertical-align: middle; }
+th { color: var(--suave); font-weight: 600; }
+
+/* === INPUTS / SELECTS / TEXTAREAS === */
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: #0d1526;
+  color: var(--texto);
+  font-size: 17px;
+  font-family: inherit;
+  margin-top: 6px;
+}
+input:focus, textarea:focus { outline: 2px solid var(--acento2); border-color: var(--acento2); }
+input[type=checkbox] { width: auto; margin: 0 8px 0 0; transform: scale(1.3); cursor: pointer; }
+label { display: block; margin: 10px 0; font-size: 17px; }
+/* === HELPERS === */
+.texto-rojo { color: var(--rojo); }
+.msg-accion { margin-top: 8px; font-size: 15px; }
+.panel-edit { margin-top: 12px; border-top: 1px dashed var(--borde); padding-top: 6px; }
+.fila-compacta { margin-bottom: 8px; }
+.row-center { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

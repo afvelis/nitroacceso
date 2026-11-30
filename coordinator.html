@@ -2,37 +2,27 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://exrbwctegkzxurzwihvh.supabase.co; font-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; style-src 'self' 'sha256-LYk8bW4yYgGNlYx9Vs9zPeb8Li5hWImV2xhPvGivJ94='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://exrbwctegkzxurzwihvh.supabase.co; font-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; style-src 'self' 'sha256-IXiKxldNYFPqcfcnVeOQQ1OTdv59kiS/BirMIHRbGJM='">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NitroSystem · Invitación para coordinar</title>
 <script src="config.js"></script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/componentes.css">
 <style>
-:root{
-  --fondo:#0b1220;--tarjeta:#121c2e;--borde:#24344d;--texto:#eef3f8;
-  --suave:#9fb0c3;--acento:#35d07f;--acento2:#1fa2ff;--aviso:#ffd33d;
-  --rojo:#e05252;--rojo2:#c73e3e;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--fondo);color:var(--texto);font-size:17px;line-height:1.5;min-height:100vh;display:flex;flex-direction:column}
-.franja{height:6px;background:linear-gradient(90deg,var(--acento),var(--acento2))}
+/* coordinator: estilos específicos (centro pantalla, tarjeta centrada) */
 .cabecera{display:flex;align-items:center;gap:14px;padding:18px 20px;background:var(--tarjeta);border-bottom:1px solid var(--borde)}
-.logo{font-size:28px;background:linear-gradient(135deg,var(--acento),var(--acento2));width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:10px}
+.logo{width:48px;height:48px;font-size:28px;background:linear-gradient(135deg,var(--acento),var(--acento2));display:flex;align-items:center;justify-content:center;border-radius:10px}
 .titulo{font-size:20px;font-weight:700}
 .subtitulo{font-size:14px;color:var(--suave)}
 .contenedor{flex:1;display:flex;align-items:center;justify-content:center;padding:20px}
-.tarjeta{background:var(--tarjeta);border:1px solid var(--borde);border-radius:16px;padding:30px;width:100%;max-width:480px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.tarjeta{padding:30px;max-width:480px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .tarjeta h2{font-size:20px;margin-bottom:12px;color:var(--acento)}
 .tarjeta .intro{font-size:15px;color:var(--suave);margin-bottom:14px}
-label{display:block;margin:12px 0;font-size:16px}
-label .etiqueta{display:block;color:var(--suave);font-size:14px;margin-bottom:4px}
-input{width:100%;padding:12px;border:1px solid var(--borde);border-radius:10px;background:#0d1626;color:var(--texto);font-size:17px}
-input:focus{outline:2px solid var(--acento2);border-color:var(--acento2)}
 .btn{width:100%;padding:14px;border:none;border-radius:10px;font-size:17px;font-weight:700;cursor:pointer;color:white;background:linear-gradient(135deg,var(--acento),#26a866);margin-top:16px;transition:transform .1s}
 .btn:active{transform:scale(.97)}
-.btn:disabled{opacity:.5;cursor:not-allowed}
 .error-campo{display:block;color:var(--rojo);font-size:13px;margin-top:4px;min-height:18px}
 .aviso-error{margin-top:14px;padding:10px;border-radius:8px;background:rgba(224,82,82,.12);border:1px solid var(--rojo);color:var(--rojo);font-size:15px}
 .estado-pill{display:inline-block;padding:6px 14px;border-radius:999px;font-size:15px;font-weight:700;background:rgba(31,162,255,.18);color:var(--acento2);margin-bottom:12px}

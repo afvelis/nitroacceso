@@ -1,0 +1,152 @@
+/* componentes.css — Componentes de UI compartidos (P2-02) */
+
+/* === CABECERA / HEADER === */
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  background: var(--tarjeta);
+  border-bottom: 1px solid var(--borde);
+}
+.cabecera-simple {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 20px 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--acento), var(--acento2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  flex: none;
+}
+.logo-sm {
+  font-size: 28px;
+  background: linear-gradient(135deg, var(--acento), var(--acento2));
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+/* === TÍTULOS === */
+h1 { margin: 0; font-size: 26px; }
+h2 { margin: 0 0 12px; font-size: 22px; }
+h2.centrado { text-align: center; }
+h3 { margin: 14px 0 6px; font-size: 19px; color: var(--acento2); }
+h3.modal-titulo { font-size: 20px; }
+
+/* === MAIN CONTAINER === */
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* === MODALES === */
+.modal-fondo {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 8, 16, .72);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 18px;
+  animation: modalFade .15s ease;
+}
+@keyframes modalFade { from { opacity: 0 } to { opacity: 1 } }
+
+.modal-caja {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  padding: 22px;
+  max-width: 480px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .55);
+  animation: modalPop .18s ease;
+}
+.modal-caja-grande { max-width: 760px; max-height: 92vh; overflow-y: auto; }
+.modal-caja-xl { max-width: 920px; }
+@keyframes modalPop { from { transform: scale(.94); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+
+.modal-titulo {
+  margin: 0 0 12px;
+  font-size: 20px;
+  color: var(--acento);
+  font-weight: 700;
+}
+.modal-mensaje {
+  color: var(--texto);
+  white-space: pre-wrap;
+  line-height: 1.55;
+  margin-bottom: 18px;
+  font-size: 16px;
+}
+.modal-acciones {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.modal-acciones .btn { padding: 10px 18px; font-size: 16px; }
+.modal-botones { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
+.modal-botones .btn { min-width: 110px; padding: 11px 16px; }
+
+/* === SECCIONES DENTRO DE MODALES === */
+.modal-seccion { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px dashed var(--borde); }
+.modal-seccion:last-child { border-bottom: none; padding-bottom: 0; }
+.modal-seccion h4 { margin: 0 0 8px; font-size: 16px; color: var(--acento2); font-weight: 700; }
+
+/* === FORMULARIOS === */
+.campo-modal { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--borde); background: #0d1526; color: var(--texto); font-size: 16px; margin-bottom: 14px; }
+.campo-texto { width: 100%; margin-top: 6px; padding: 12px; border-radius: 10px; border: 1px solid var(--borde); background: #0d1526; color: var(--texto); font-size: 17px; font-family: inherit; resize: vertical; }
+
+/* === GRID === */
+.grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; }
+.grid-2col label { margin: 4px 0; }
+.grid-2col .ancho-total { grid-column: 1 / -1; }
+@media (max-width: 640px) { .grid-2col { grid-template-columns: 1fr; } }
+
+/* === ALERTAS / NOTAS === */
+.notas { padding: 12px 14px; border-radius: 10px; background: rgba(31, 162, 255, .10); border: 1px solid var(--acento2); color: var(--texto); font-size: 15px; line-height: 1.5; margin-top: 14px; }
+.aviso { padding: 12px 14px; border-radius: 10px; background: rgba(255, 211, 61, .12); border: 1px solid var(--aviso); color: var(--aviso); font-size: 15px; line-height: 1.6; margin-bottom: 14px; }
+.aviso-rojo { background: rgba(224, 82, 82, .12); border-color: var(--rojo); color: var(--rojo); }
+.aviso-verde { background: rgba(53, 208, 127, .12); border-color: var(--acento); color: var(--acento); }
+.aviso-azul { background: rgba(31, 162, 255, .12); border-color: var(--acento2); color: var(--acento2); }
+
+/* === PILLS / BADGES DE ESTADO === */
+.pill { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+.pill-verde { background: rgba(53, 208, 127, .18); color: var(--acento); }
+.pill-rojo { background: rgba(224, 82, 82, .18); color: var(--rojo); }
+.pill-azul { background: rgba(31, 162, 255, .18); color: var(--acento2); }
+.pill-amarillo { background: rgba(255, 211, 61, .18); color: var(--aviso); }
+.pill-morado { background: rgba(176, 106, 255, .18); color: #b06aff; }
+
+/* === ERRORES === */
+.error { color: #ff7b7b; margin-top: 10px; font-weight: 600; min-height: 20px; }
+.err-campo { color: var(--rojo); font-size: 13px; margin-top: 4px; font-weight: 600; }
+.campo-error { border-color: var(--rojo) !important; }
+
+/* === PESTAÑAS / FILTROS === */
+.pestanas { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.pestana { padding: 10px 16px; border-radius: 999px; border: 1px solid var(--borde); background: #0d1526; color: var(--suave); font-size: 16px; font-weight: 700; cursor: pointer; }
+.pestana.activa { background: linear-gradient(135deg, var(--acento), #2bb673); color: #06281a; border-color: var(--acento); }
+.filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.filtro { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--borde); background: #0d1526; color: var(--suave); font-size: 14px; font-weight: 700; cursor: pointer; }
+.filtro.activa { background: rgba(31, 162, 255, .2); color: var(--acento2); border-color: var(--acento2); }
