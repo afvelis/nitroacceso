@@ -530,3 +530,16 @@
 - El agente NO pregunta «¿listo para crear el PR?» ni «¿qué número de PR es?». Entrega los datos, el usuario los pega, el usuario confirma `creado` o `fusionado`. El agente verifica con `git fetch origin && git log origin/main --oneline` que el merge está en el historial.
 - Este método quedó registrado con el PR #64 (P0-09). Future sesiones deben encontrar este registro y aplicar el mismo patrón sin necesidad de que el agente lo explique.
 - Bloqueo de seguridad: el agente `gh` no tiene autenticación (`gh auth status` → not logged in). Este registro evita que nuevas sesiones pierdan el método.
+
+---
+
+**30/11/2026 · Sesión P2-02 puntos 6 y 7**
+
+P2-02 continuó con dos puntos más de la lista de pendientes:
+
+- **Punto 6 — Unificar manejo de errores:** 0 `alert()` nativos restantes, 0 `innerHTML`/`textContent` con `e.message` sin `escaparHtml`. Se reemplazaron alertas de admin.js por `modalAlert()`, se añadieron `console.error` con contexto en 25 puntos de error, se añadieron mensajes genéricos de error al usuario. Archivos: admin.js, aliados.js, coord-invitas.js, coord.js, estadisticas.js, stand.js.
+- **Punto 7 — Accesibilidad:** se implementó focus trapping real en modales (Tab cicla entre primer/último focusable) en ui-modals.js (15 páginas) y puerta.js (modales inline). Se añadieron Enter key handlers en puerta.html (pin/búsqueda) y coord.html (login). Se reparó login de coord.html (btnEntrar sin handler). Se añadieron handlers para forms de coord (talento/stand/salir). Touch targets con `min-height:44px` en base.css y puerta.html inline. CSP hash recalculado para puerta.html tras cambios CSS.
+
+Correcciones al cierre: CSP hash desactualizado (puerta.html) y dev-local.md §9 desactualizado (líneas de puerta.js). Ambos corregidos y verificados con `scripts/verificar-arranque.py` (15 OK, 3 AVISOS, 0 FALLAS).
+
+**17 commits** en rama `agente/2026-11-28-m38-coordinadores` (HEAD `96e703f`), push a origin completado. Pendientes para próxima sesión: modo prueba visible, export CSV/JSON desde dashboard, buscador global por cédula.

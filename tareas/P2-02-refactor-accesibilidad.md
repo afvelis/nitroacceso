@@ -146,15 +146,16 @@ Verificación final: grep innerHTML/textContent con e.message sin escaparHtml �
 - **Tablas admin.js:** usan `<th>` para cabeceras.
 - **Contraste:** `--suave:#9fb0c3` sobre `--fondo:#0b1220` → aprox 4.5:1 (AA normal). No verificado en vivo con lector de pantalla.
 
-### P2-02 pendientes (2026-11-30)
+### P2-02 pendientes — CIERRA SESIÓN (2026-11-30)
 
-4 items restantes de la fase de UX/accesibilidad:
+5 items restantes para la próxima sesión que tome P2-02:
 
-1. **Modo prueba visible** con banner staging que impida acciones reales.
-2. **Export CSV/JSON desde dashboard** — botón de exportación general (no por módulo).
-3. **Buscador global por cédula** — barra de búsqueda en puerta o admin.
-4. **Verificación en vivo con VoiceOver/TalkBack** — pendiente probar con lectores reales.
-5. **Recalcular hashes CSP** para `puerta.html`, `admin.html`, `coord.html` tras cambios CSS (touch targets).
-3. **Modo prueba visible:** banner/stripe visible que impida acciones reales, usando datos de staging.
-4. **Export CSV/JSON desde dashboard:** botón de exportación de datos generales del dashboard (no por módulo individual).
-5. **Buscador global por cédula:** barra de búsqueda global en alguna pantalla de acceso (puerta o admin).
+1. **Modo prueba visible** — banner/stripe visible que impida acciones reales, usando datos de staging. Verificar que no escriba en producción.
+2. **Export CSV/JSON desde dashboard** — botón de exportación de datos generales del dashboard (no por módulo individual). Revisar si hay datos relevantes en `js/dashboard.js`.
+3. **Buscador global por cédula** — barra de búsqueda global en alguna pantalla de acceso (puerta o admin). Verificar si ya existe buscador en puerta.html.
+4. **Verificación en vivo con VoiceOver/TalkBack** — pendiente probar la accesibilidad real con lectores de pantalla (VoiceOver en macOS/iOS, TalkBack en Android). No se puede hacer de forma remota: requiere acceso a un dispositivo.
+5. **Recalcular hashes CSP** — `puerta.html` ya tiene hash actualizado. Verificar `admin.html`, `coord.html` si se cambia su CSS inline.
+
+**Sesión cerrada 2026-11-30, HEAD `96e703f`, push a origin completado.**
+
+### P2-02 punto 7 — Accesibilidad (contraste, teclado, focus trapping) (2026-11-30)
