@@ -64,9 +64,10 @@ Reducir la duplicación, tener una sola implementación de las funciones crític
 
 ## Notas de implementación
 
-- **(30/11/2026, PR #?? pendiente):** `js/ui-modals.js` creado — módulos de diálogo accesibles en UNICO punto de definición. Todos tienen `role="dialog"`, `aria-modal="true"`, `aria-labelledby` numerado, `tabindex="-1"` en caja del modal. Cierre con Escape en alert y confirm. Foco se mueve a la caja del modal al abrir.
-  - Páginas que ya usan `ui-modals.js`: `puerta.html`, `admin.html`, `talento.html`, `aliado.html`, `cortesias.html`.
-  - Páginas pendientes de migrar a `ui-modals.js`: `aliados-concursos.html`, `aliados.html`, `coord-invitas.html`, `stand.html`, `reclamo.html`.
+- **(30/11/2026):** `js/ui-modals.js` creado — módulos de diálogo accesibles en UNICO punto de definición. Todos tienen `role="dialog"`, `aria-modal="true"`, `aria-labelledby` numerado, `tabindex="-1"` en caja del modal. Cierre con Escape en alert y confirm. Foco se mueve a la caja del modal al abrir.
+  - **Fase 2a (2026-11-30):** migradas 5 páginas: `aliados-concursos.html`, `aliados.html`, `coord-invitas.html`, `stand.html`, `reclamo.html`.
+  - **Fase 2b (2026-11-30):** migradas 5 páginas restantes: `coordinator.html`, `cortesia.html`, `dashboard.html`, `estadisticas.html`, `reclamos.html`. `js/modales.js` ELIMINADO.
+  - **Total: 15 páginas usando `js/ui-modals.js`, 0 usando `js/modales.js` (eliminar).** `modales.js` eliminado, CSP intacto.
 - `puerta.html`: `panelResultado` tiene ahora `role="status" aria-live="polite"` (anunciaba los resultados de escaneo a lectores de pantalla).
 - `js/puerta.js`: modales reescritos con foco atrapado, Escape key, `role="dialog"`, `aria-modal="true"`.
 - `js/admin.js`: bloque de modales eliminado (ahora usa `ui-modals.js`).
