@@ -16,9 +16,9 @@ function modalAlert(mensaje, titulo){
         '<div class="modal-acciones"><button class="btn" data-modal-action="ok">Aceptar</button></div>' +
       '</div>';
     document.body.appendChild(fondo);
-    // Atrapa foco
     const caja = fondo.querySelector('.modal-caja');
     caja.focus();
+    modalFocusTrap(fondo, caja);
     const btnOk = fondo.querySelector('[data-modal-action="ok"]');
     btnOk.addEventListener('click', () => { fondo.remove(); resolve(true); });
     fondo.addEventListener('click', e => { if(e.target === fondo) { fondo.remove(); resolve(true); } });
@@ -55,6 +55,7 @@ function modalConfirm(mensaje, titulo){
     document.body.appendChild(fondo);
     const caja = fondo.querySelector('.modal-caja');
     caja.focus();
+    modalFocusTrap(fondo, caja);
     fondo.addEventListener('click', e => {
       if(e.target === fondo) { fondo.remove(); resolve(false); return; }
       if(e.target.dataset.modalAction === 'ok') { fondo.remove(); resolve(true); }
@@ -96,6 +97,7 @@ function modalPrompt(mensaje, valorInicial, titulo){
     const inp = fondo.querySelector('#modalPromptInput');
     inp.value = valorInicial || '';
     setTimeout(() => { caja.focus(); inp.focus(); inp.select(); }, 50);
+    modalFocusTrap(fondo, caja);
     fondo.addEventListener('click', e => {
       if(e.target === fondo || e.target.dataset.modalAction === 'cancel') { fondo.remove(); resolve(null); return; }
       if(e.target.dataset.modalAction === 'ok') { fondo.remove(); resolve(inp.value); }
@@ -106,6 +108,31 @@ function modalPrompt(mensaje, valorInicial, titulo){
     });
   });
 }
+// Focus trapping: Tab cicla entre primer/ultimo focusable del modal.
+function modalFocusTrap(fondo, caja) {
+  var focusables = caja.querySelectorAll(
+    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+  );
+  if (!focusables.length) return;
+  var first = focusables[0];
+  var last = focusables[focusables.length - 1];
+  function onKey(e) {
+    if (e.key !== 'Tab') return;
+    if (e.shiftKey) {
+      if (document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else {
+      if (document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  }
+  fondo.addEventListener('keydown', onKey);
+}
+
 // Sobrescritura: alert() nativo → modal propio (no bloquea, no requiere tocar las ~25 llamadas existentes)
 window.alert = function(msg){ modalAlert(String(msg)); };
 // ===== fin modal estético =====
@@ -982,6 +1009,14 @@ function siguienteEscaneo(){
 }
 
 btnSiguiente.addEventListener('click', siguienteEscaneo);
+
+// ===== Teclado: Enter en campos de entrada =====
+elPin.addEventListener('keydown', function(e) {
+  if(e.key === 'Enter') { e.preventDefault(); btnEntrar.click(); }
+});
+inputManual.addEventListener('keydown', function(e) {
+  if(e.key === 'Enter') { e.preventDefault(); btnBuscarManual.click(); }
+});
 
 function cargarJsQR(callback){
   if(window.jsQR){ callback(true); return; }

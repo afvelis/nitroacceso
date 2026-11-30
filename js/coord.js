@@ -397,3 +397,60 @@ function salir(){
   avisoMsg('msgStand', '', true);
   avisoMsg('msgLinks', '', true);
 }
+
+// ===== Inicializacion: event listeners =====
+$('btnEntrar').onclick = entrar;
+$('inCodigo').addEventListener('keydown', function(e) {
+  if(e.key === 'Enter') { e.preventDefault(); btnEntrar.click(); }
+});
+
+// Form talentos
+$('btnCrearTalento').onclick = async function(){
+  var nombre = $('tNombre').value.trim();
+  var correo = $('tCorreo').value.trim();
+  var dia1 = $('tDia1').checked;
+  var dia2 = $('tDia2').checked;
+  if(!nombre){ avisoMsg('msgTalento', 'Escribe el nombre del talento.', false); return; }
+  if(!dia1 && !dia2){ avisoMsg('msgTalento', 'Marca al menos un dia.', false); return; }
+  if(!correo){ avisoMsg('msgTalento', 'Escribe el correo unico del representante.', false); return; }
+  var dias = [];
+  if(dia1) dias.push(1);
+  if(dia2) dias.push(2);
+  await crearTalento(nombre, correo, dias);
+};
+
+// Form stands
+$('btnCrearStand').onclick = async function(){
+  var nombre = $('sNombre').value.trim();
+  var numero = $('sNumero').value.trim();
+  var cupo = parseInt($('sCupo').value, 10);
+  var tipo = $('sTipo').value;
+  var correo = $('sCorreo').value.trim();
+  if(!nombre){ avisoMsg('msgStand', 'Escribe el nombre del stand.', false); return; }
+  if(!numero){ avisoMsg('msgStand', 'Escribe el numero del stand.', false); return; }
+  if(!cupo || cupo < 1){ avisoMsg('msgStand', 'El cupo debe ser al menos 1.', false); return; }
+  if(!correo){ avisoMsg('msgStand', 'Escribe el correo unico del contacto.', false); return; }
+  await crearStand(nombre, numero, cupo, tipo, correo);
+};
+
+// Salir
+$('btnSalirCoord').onclick = salir;
+
+// Cargar datos desde sessionStorage si ya logueado
+if(sessionStorage.getItem('na_coord')){
+  (async function(){
+    try {
+      var saved = JSON.parse(sessionStorage.getItem('na_coord'));
+      if(saved && saved.codigo){
+        coord = saved;
+        misLinks = saved.misLinks || [];
+        mostrarTrabajo();
+        if(misLinks.length){
+          await cargarMisLinks();
+        }
+      }
+    } catch(e) {
+      sessionStorage.removeItem('na_coord');
+    }
+  })();
+}

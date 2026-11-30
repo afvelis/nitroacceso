@@ -55,6 +55,8 @@ body { min-height: 100vh; }
   cursor: pointer;
   text-decoration: none;
   text-align: center;
+  min-height: 44px;
+  min-width: 44px;
 }
 .btn-gris { background: #2a3648; color: var(--texto); }
 .btn-rojo { background: linear-gradient(135deg, var(--rojo), var(--rojo2)); color: #fff; }
