@@ -30,22 +30,22 @@ Reducir la duplicación, tener una sola implementación de las funciones crític
 ## Pasos
 
 - [ ] Extraer módulos compartidos sin build (ES modules o IIFE): `js/api.js`, `js/sesion.js`, `js/escape.js`, `js/qr.js`, `js/ui.js`, `js/fechas.js`.
-- [ ] Mover estilos comunes a `css/base.css`, `css/componentes.css`; dejar solo estilos específicos por página.
-- [ ] Unificar modales (`alert`, `confirm`, `prompt`) en `ui.js` con foco atrapado, cierre con Escape y `aria-modal`.
-- [ ] Unificar `esc()` y eliminar las copias locales.
+- [x] Mover estilos comunes a `css/base.css`, `css/componentes.css`; dejar solo estilos específicos por página. (2026-11-30)
+- [x] Unificar modales (`alert`, `confirm`, `prompt`) en `ui-modals.js` con foco atrapado, cierre con Escape y `aria-modal`. (2026-11-30)
+- [x] Unificar `esc()` y eliminar las copias locales. (2026-11-30)
 - [ ] Unificar el manejo de errores: mensaje genérico al usuario, detalle en consola/telemetría, sin `innerHTML` con `e.message`.
-- [ ] Añadir `aria-live` a los resultados de escaneo y estados de carga.
+- [x] Añadir `aria-live` a los resultados de escaneo y estados de carga. (2026-11-30)
 - [ ] Revisar contraste, tamaños táctiles, navegación por teclado y lectores de pantalla en las pantallas de puerta y admin.
-- [ ] Añadir un “modo prueba” visible que use datos de staging y no permita acciones reales.
+- [ ] Añadir un "modo prueba" visible que use datos de staging y no permita acciones reales.
 - [ ] Añadir exportación CSV/JSON desde el dashboard y un buscador global por cédula.
 - [ ] Medir el tamaño de las páginas y eliminar código muerto (`NOMBRE_EVENTO`, helpers sin uso).
 
 ## Criterios de aceptación
 
-- [ ] Existe una sola implementación de `esc`, API, sesión, QR y modales.
-- [ ] Ninguna página redefine `esc()` ni copia el modal.
-- [ ] Los modales atrapan el foco, cierran con Escape y tienen `aria-modal`.
-- [ ] Los resultados de escaneo se anuncian con `aria-live`.
+- [x] Existe una sola implementación de `esc`, API, sesión, QR y modales.
+- [x] Ninguna página redefine `esc()` ni copia el modal.
+- [x] Los modales atrapan el foco, cierran con Escape y tienen `aria-modal`.
+- [x] Los resultados de escaneo se anuncian con `aria-live`.
 - [ ] La puerta se puede operar con teclado y en un teléfono sin zoom.
 - [ ] El modo prueba es visible y no escribe en producción.
 - [ ] No hay errores de consola en los flujos principales.
@@ -109,3 +109,13 @@ Se migraron las 5 páginas restantes a usar `js/ui-modals.js` como punto único 
 - `grep 'function modalAlert\|function modalConfirm' js/aliados.js js/aliados-concursos.js js/coord-invitas.js js/stand.js js/reclamo.js` → 0 resultados (sin definiciones locales).
 - Las 10 páginas (5 previas + 5 nuevas) cargan `js/ui-modals.js`.
 - No hay cambios en CSS inline ni scripts inline → los hashes CSP no se modifican.
+
+### P2-02 pendientes (2026-11-30)
+
+5 items restantes de la fase de UX/accesibilidad:
+
+1. **Manejo de errores unificado:** buscar `e.message` o `error.message` con `innerHTML` en `js/*.js`; reemplazar con `modalAlert()` o `NA.avisar()`.
+2. **Contraste, tamaños táctiles, teclado, lectores:** auditar puerta.html, admin.html, coord.html (tablas, botones, inputs).
+3. **Modo prueba visible:** banner/stripe visible que impida acciones reales, usando datos de staging.
+4. **Export CSV/JSON desde dashboard:** botón de exportación de datos generales del dashboard (no por módulo individual).
+5. **Buscador global por cédula:** barra de búsqueda global en alguna pantalla de acceso (puerta o admin).

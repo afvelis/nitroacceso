@@ -81,3 +81,11 @@ Que el usuario cree, cambie y cierre eventos desde el dashboard; que cada evento
 > Mientras tanto, se cierra la deuda técnica pendiente (accesibilidad, etc.) y se prepara la app para la prueba de producción.
 >
 > **Bloqueado por:** prueba de campo en producción.
+>
+> **REGLA ADICIONAL (2026-11-30, Sesión XX):** M-37 **no se hará ni se propondrá** hasta que se cumplan ambas condiciones:
+> 1. El sistema se declare aprobado mediante una **prueba de campo documentada y verificada** (prueba de campo completa en producción con toda la app operando correctamente).
+> 2. El **manual de uso** y el **manual de mantenimiento** de lo desarrollado estén actualizados y ejecutados (el usuario ha confirmado que no arrancará el próximo evento sin esta documentación completa y operativa).
+>
+> Estas condiciones están por encima de cualquier otro criterio de prioridad. Ningún agente propondrá, implementará ni abrirá ningún PR para M-37 hasta que el usuario escriba explícitamente "proceder con M-37" confirmando que ambas condiciones se cumplen.
+>
+> Mientras tanto, se cierra la deuda técnica pendiente (accesibilidad, P2-02 módulos restantes, modo prueba, etc.) para que el sistema esté en el mejor estado posible cuando se realice la prueba de campo.
