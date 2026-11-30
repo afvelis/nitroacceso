@@ -5,11 +5,6 @@ if(!token || rol !== 'admin'){
   location.href = 'index.html';
 }
 
-function esc(t){
-  return String(t == null ? '' : t)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
 
 function razonLegible(r, causa){
   const map = { prensa:'Prensa', vinculo_familiar:'Vínculo familiar', premio:'Premio', autoridad:'Autoridad', otros:'Otros' };
@@ -67,7 +62,7 @@ function renderTiempos(t){
   if(coords.length){
     html += '<div class="tabla-wrap"><table class="tabla"><tr><th>Coordinador</th><th>Tipo</th><th>Talentos</th><th>Stands</th><th>⏱️ Reacción</th></tr>';
     coords.forEach(c => {
-      html += `<tr><td>${esc(c.nombre)}</td><td>${c.tipo === 'talentos' ? 'Talentos' : 'Stands'}</td><td>${c.num_talentos}</td><td>${c.num_stands}</td><td>${fmtHoras(c.horas_reaccion)}</td></tr>`;
+      html += `<tr><td>${escaparHtml(c.nombre)}</td><td>${c.tipo === 'talentos' ? 'Talentos' : 'Stands'}</td><td>${c.num_talentos}</td><td>${c.num_stands}</td><td>${fmtHoras(c.horas_reaccion)}</td></tr>`;
     });
     html += '</table></div>';
   } else {
@@ -79,7 +74,7 @@ function renderTiempos(t){
   if(talT.length){
     html += '<div class="tabla-wrap"><table class="tabla"><tr><th>Talento</th><th>Coordinador</th><th>Personas</th><th>⏱️ Hasta 1ra</th><th>⏱️ Hasta última</th><th>⏱️ Registro→entrada</th></tr>';
     talT.forEach(x => {
-      html += `<tr><td>${esc(x.nombre)}</td><td>${esc(x.coordinador || '-')}</td><td>${x.total_personas}</td><td>${fmtHoras(x.horas_hasta_primera)}</td><td>${fmtHoras(x.horas_hasta_ultima)}</td><td>${fmtHoras(x.horas_prom_registro_entrada)}</td></tr>`;
+      html += `<tr><td>${escaparHtml(x.nombre)}</td><td>${escaparHtml(x.coordinador || '-')}</td><td>${x.total_personas}</td><td>${fmtHoras(x.horas_hasta_primera)}</td><td>${fmtHoras(x.horas_hasta_ultima)}</td><td>${fmtHoras(x.horas_prom_registro_entrada)}</td></tr>`;
     });
     html += '</table></div>';
   } else {
@@ -91,7 +86,7 @@ function renderTiempos(t){
   if(staT.length){
     html += '<div class="tabla-wrap"><table class="tabla"><tr><th>Stand</th><th>Tipo</th><th>Coordinador</th><th>Vend.</th><th>⏱️ Hasta 1ro</th><th>⏱️ Hasta último</th><th>⏱️ Registro→entrada</th></tr>';
     staT.forEach(x => {
-      html += `<tr><td>${esc(x.nombre || ('Stand ' + x.numero))}</td><td>${x.tipo === 'patrocinante' ? 'Patrocinante' : 'Pagado'}</td><td>${esc(x.coordinador || '-')}</td><td>${x.total_vendedores}</td><td>${fmtHoras(x.horas_hasta_primero)}</td><td>${fmtHoras(x.horas_hasta_ultimo)}</td><td>${fmtHoras(x.horas_prom_registro_entrada)}</td></tr>`;
+      html += `<tr><td>${escaparHtml(x.nombre || ('Stand ' + x.numero))}</td><td>${x.tipo === 'patrocinante' ? 'Patrocinante' : 'Pagado'}</td><td>${escaparHtml(x.coordinador || '-')}</td><td>${x.total_vendedores}</td><td>${fmtHoras(x.horas_hasta_primero)}</td><td>${fmtHoras(x.horas_hasta_ultimo)}</td><td>${fmtHoras(x.horas_prom_registro_entrada)}</td></tr>`;
     });
     html += '</table></div>';
   } else {
@@ -200,8 +195,8 @@ function renderizar(d){
         <div class="ranking-item">
           <div class="medalla ${medalla}">${i+1}</div>
           <div class="ranking-info">
-            <div class="ranking-nombre">${esc(r.nombre)}</div>
-            <div class="ranking-detalle">${esc(r.detalle)}</div>
+            <div class="ranking-nombre">${escaparHtml(r.nombre)}</div>
+            <div class="ranking-detalle">${escaparHtml(r.detalle)}</div>
             <div class="barra-progreso"><div class="barra-fill ${clase}" data-ancho="${Math.min(r.tasa,100)}">${r.tasa}%</div></div>
           </div>
           <div class="ranking-valor">
@@ -237,7 +232,7 @@ function renderizar(d){
     <div class="resumen-categoria">
       <div class="mini-stat"><div class="num">${d.rubros_distintos || rubrosOrdenados.length}</div><div class="lbl">Rubros distintos</div></div>
       <div class="mini-stat"><div class="num">${rubrosStands.length}</div><div class="lbl">Stands con rubro</div></div>
-      <div class="mini-stat"><div class="num">${rubrosOrdenados[0] ? esc(rubrosOrdenados[0].vende) : '-'}</div><div class="lbl">Rubro más promocionado</div></div>
+      <div class="mini-stat"><div class="num">${rubrosOrdenados[0] ? escaparHtml(rubrosOrdenados[0].vende) : '-'}</div><div class="lbl">Rubro más promocionado</div></div>
     </div>
   `;
 
@@ -246,7 +241,7 @@ function renderizar(d){
     rubrosOrdenados.slice(0, 10).forEach((r, i) => {
       const porcentaje = totalRubroPersonas > 0 ? Math.round((r.personas / totalRubroPersonas) * 100) : 0;
       const clase = claseBarra(porcentaje);
-      rh += `<tr><td>${i+1}</td><td>${esc(r.vende)}</td><td>${r.cantidad}</td><td>${r.personas}</td><td><div class="barra-progreso"><div class="barra-fill ${clase}" data-ancho="${Math.min(porcentaje,100)}">${porcentaje}%</div></div></td></tr>`;
+      rh += `<tr><td>${i+1}</td><td>${escaparHtml(r.vende)}</td><td>${r.cantidad}</td><td>${r.personas}</td><td><div class="barra-progreso"><div class="barra-fill ${clase}" data-ancho="${Math.min(porcentaje,100)}">${porcentaje}%</div></div></td></tr>`;
     });
     rh += `</table>`;
   } else {
@@ -300,7 +295,7 @@ function renderizar(d){
     hp += '<div class="tabla-wrap"><table class="tabla"><tr><th>Concurso</th><th>Premios</th><th>Obsequiados</th><th>Consumidos</th><th>Canjeados</th><th>% uso</th></tr>';
     concursos.forEach(c => {
       const uso = c.obsequiados > 0 ? Math.round((c.consumidos/c.obsequiados)*100) : 0;
-      hp += `<tr><td>${esc(c.concurso)}</td><td>${c.total}</td><td>${c.obsequiados}</td><td>${c.consumidos}</td><td>${c.canjeadas}</td><td>${uso}%</td></tr>`;
+      hp += `<tr><td>${escaparHtml(c.concurso)}</td><td>${c.total}</td><td>${c.obsequiados}</td><td>${c.consumidos}</td><td>${c.canjeadas}</td><td>${uso}%</td></tr>`;
     });
     hp += '</table></div>';
 
@@ -309,7 +304,7 @@ function renderizar(d){
     hp += '<div class="tabla-wrap"><table class="tabla"><tr><th>Aliado</th><th>Premios</th><th>Obsequiados</th><th>Consumidos</th><th>Canjeados</th><th>% uso</th></tr>';
     aliados.forEach(a => {
       const uso = a.obsequiados > 0 ? Math.round((a.consumidos/a.obsequiados)*100) : 0;
-      hp += `<tr><td>${esc(a.aliado)}</td><td>${a.total}</td><td>${a.obsequiados}</td><td>${a.consumidos}</td><td>${a.canjeadas}</td><td>${uso}%</td></tr>`;
+      hp += `<tr><td>${escaparHtml(a.aliado)}</td><td>${a.total}</td><td>${a.obsequiados}</td><td>${a.consumidos}</td><td>${a.canjeadas}</td><td>${uso}%</td></tr>`;
     });
     hp += '</table></div>';
 
@@ -326,26 +321,26 @@ function renderizar(d){
       if(c.tipo === 'premiacion'){
         nombre = 'Ganador de premiación';
         tipo = '<span class="pill pill-amarillo">Premiación</span>';
-        razonCol = esc(c.concurso || '-');
-        aliadoCol = esc(c.aliado || '-');
+        razonCol = escaparHtml(c.concurso || '-');
+        aliadoCol = escaparHtml(c.aliado || '-');
         const consumidos = c.cupones_consumidos || 0;
         const total = c.cupones_total || 0;
         cuponesCol = c.canjeado_at ? `<span class="pill pill-verde">${consumidos}/${total}</span>` : `<span class="pill pill-azul">0/${total}</span>`;
       } else if(c.tipo === 'lista'){
         nombre = c.nombre_organizacion || 'Lista';
         tipo = 'Lista';
-        razonCol = esc(razonLegible(c.razon, c.causa));
+        razonCol = escaparHtml(razonLegible(c.razon, c.causa));
         aliadoCol = '-';
         cuponesCol = '-';
       } else {
         nombre = 'Pase individual';
         tipo = 'Individual';
-        razonCol = esc(razonLegible(c.razon, c.causa));
+        razonCol = escaparHtml(razonLegible(c.razon, c.causa));
         aliadoCol = '-';
         cuponesCol = '-';
       }
       const estado = c.estado === 'activa' ? '<span class="pill pill-verde">Activa</span>' : '<span class="pill pill-rojo">Anulada</span>';
-      h += `<tr><td>${esc(nombre)}</td><td>${tipo}</td><td>${razonCol}</td><td>${aliadoCol}</td><td>${diasTexto(c.dia1, c.dia2)}</td><td>${estado}</td><td>${cuponesCol}</td><td>${c.aut_dia1}</td><td>${c.aut_dia2}</td></tr>`;
+      h += `<tr><td>${escaparHtml(nombre)}</td><td>${tipo}</td><td>${razonCol}</td><td>${aliadoCol}</td><td>${diasTexto(c.dia1, c.dia2)}</td><td>${estado}</td><td>${cuponesCol}</td><td>${c.aut_dia1}</td><td>${c.aut_dia2}</td></tr>`;
     });
     h += `</table>`;
     document.getElementById('tablaCortesias').innerHTML = h;
@@ -358,7 +353,7 @@ function renderizar(d){
     let h = `<table class="tabla"><tr><th>Tipo</th><th>Nombre</th><th>Código</th><th>Estado</th></tr>`;
     d.coordinadores.forEach(c => {
       const estado = c.activo ? '<span class="pill pill-verde">Activo</span>' : '<span class="pill pill-rojo">Revocado</span>';
-      h += `<tr><td>${c.tipo === 'talentos' ? 'Talentos' : 'Stands'}</td><td>${esc(c.nombre)}</td><td>${esc(c.codigo)}</td><td>${estado}</td></tr>`;
+      h += `<tr><td>${c.tipo === 'talentos' ? 'Talentos' : 'Stands'}</td><td>${escaparHtml(c.nombre)}</td><td>${escaparHtml(c.codigo)}</td><td>${estado}</td></tr>`;
     });
     h += `</table>`;
     document.getElementById('tablaCoordinadores').innerHTML = h;
@@ -381,20 +376,20 @@ function fechaInformeFormateada(valor){
 
 function contadorInformeHtml(valor, etiqueta){
   return '<div class="contador"'
-    + '<span class="numero">' + esc(valor) + '</span>'
-    + '<span class="etiqueta">' + esc(etiqueta) + '</span>'
+    + '<span class="numero">' + escaparHtml(valor) + '</span>'
+    + '<span class="etiqueta">' + escaparHtml(etiqueta) + '</span>'
     + '</div>';
 }
 
 function tablaInformeHtml(titulo, cabeceras, filas){
   if(!filas || filas.length === 0){
-    return '<h3>' + esc(titulo) + '</h3><p class="suave">Sin datos</p>';
+    return '<h3>' + escaparHtml(titulo) + '</h3><p class="suave">Sin datos</p>';
   }
   var html = '<table>';
-  html += '<caption>' + esc(titulo) + '</caption>';
-  html += '<tr>' + cabeceras.map(function(c){ return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>';
+  html += '<caption>' + escaparHtml(titulo) + '</caption>';
+  html += '<tr>' + cabeceras.map(function(c){ return '<th>' + escaparHtml(c) + '</th>'; }).join('') + '</tr>';
   html += filas.map(function(fila){
-    return '<tr>' + fila.map(function(c){ return '<td>' + esc(c == null ? '' : c) + '</td>'; }).join('') + '</tr>';
+    return '<tr>' + fila.map(function(c){ return '<td>' + escaparHtml(c == null ? '' : c) + '</td>'; }).join('') + '</tr>';
   }).join('');
   return html + '</table>';
 }
@@ -427,9 +422,9 @@ function pintarInforme(d){
   html += tablaInformeHtml('Cortesías por motivo', ['Razón', 'Personas', 'Asistieron Día 1', 'Asistieron Día 2'],
     (d.cortesias_por_razon || []).map(function(r){ return [r.razon, r.personas, r.asistieron_dia1, r.asistieron_dia2]; }));
   html += '<p class="suave"'
-    + esc(d.aviso || '')
+    + escaparHtml(d.aviso || '')
     + (d.aviso ? ' ' : '')
-    + 'Generado: ' + esc(fechaInformeFormateada(d.generado_at))
+    + 'Generado: ' + escaparHtml(fechaInformeFormateada(d.generado_at))
     + '</p>';
   contenedor.innerHTML = html;
   var btnCsv = document.createElement('button');
@@ -537,10 +532,10 @@ function $(id){ return document.getElementById(id); }
       const t = await llamar('f_admin_tiempos', { p_token: token });
       renderTiempos(t);
     }catch(e){
-      document.getElementById('zonaTiempos').innerHTML = '<p class="suave">No se pudieron cargar los tiempos: ' + esc(e.message || e) + '</p>';
+      document.getElementById('zonaTiempos').innerHTML = '<p class="suave">No se pudieron cargar los tiempos: ' + escaparHtml(e.message || e) + '</p>';
     }
   }catch(e){
-    document.getElementById('panelCarga').innerHTML = `<p class="suave texto-error">Error al cargar: ${esc(e.message || e)}</p>`;
+    document.getElementById('panelCarga').innerHTML = `<p class="suave texto-error">Error al cargar: ${escaparHtml(e.message || e)}</p>`;
   }
 
   // M-39: informe patrocinadores (no bloquea si falla)

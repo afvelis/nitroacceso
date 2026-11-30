@@ -1,9 +1,4 @@
 function $(id){ return document.getElementById(id); }
-function esc(t){
-  return String(t == null ? '' : t)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
 function avisoMsg(id, texto, ok){
   var el = $(id);
   el.textContent = texto;
@@ -171,9 +166,9 @@ function renderLinkItem(item, cont, idx){
   div.className = 'item';
   var renovado = !!linksRenovados[item.codigo];
   div.innerHTML =
-    '<div><strong>' + esc(item.titulo) + '</strong>' +
+    '<div><strong>' + escaparHtml(item.titulo) + '</strong>' +
     (renovado ? '<span class="badge-renov">Renovado</span>' : '') + '</div>' +
-    '<div class="codigo">' + esc(link) + '</div>' +
+    '<div class="codigo">' + escaparHtml(link) + '</div>' +
     (renovado ? '<p class="suave nota-renovado">El link anterior de este registro quedo anulado: usa y reenvia solo este.</p>' : '') +
     '<div class="fila"></div>' +
     '<div class="panel-edit" hidden></div>';

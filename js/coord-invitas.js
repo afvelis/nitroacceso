@@ -14,11 +14,6 @@ if (!ses || ses.rol !== 'admin') {
 }
 
 function $(id){ return document.getElementById(id); }
-function esc(t){
-  return String(t == null ? '' : t)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
 function fechaBonita(iso){
   try {
     return new Date(iso).toLocaleDateString('es-VE', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
@@ -148,7 +143,7 @@ function pintarLinkInvitacion(codigoInvit, tipo){
   var caja = document.createElement('div');
   caja.className = 'codigo';
   var pTitulo = document.createElement('p');
-  pTitulo.innerHTML = 'Invitación ' + esc(tipo) + ': <strong>' + esc(codigoInvit) + '</strong>';
+  pTitulo.innerHTML = 'Invitación ' + escaparHtml(tipo) + ': <strong>' + escaparHtml(codigoInvit) + '</strong>';
   var link = BASE + 'coordinator.html?i=' + codigoInvit;
   var pLink = document.createElement('p');
   pLink.className = 'codigo codigo-enlace';
@@ -218,7 +213,7 @@ async function cargarInvitaciones(){
     }
     invitaciones = Array.isArray(r && r.filas) ? r.filas : [];
   } catch (e) {
-    cont.innerHTML = '<p class="suave">No se pudo cargar la lista: ' + esc(e.message || e) + '</p>';
+    cont.innerHTML = '<p class="suave">No se pudo cargar la lista: ' + escaparHtml(e.message || e) + '</p>';
     return;
   }
   listaExpandida = false;
@@ -349,9 +344,9 @@ function verDetalles(inv, nota){
   fondo.className = 'modal-fondo';
   fondo.innerHTML =
     '<div class="modal-caja">' +
-      '<div class="modal-titulo">Invitación ' + esc(inv.nombre) + '</div>' +
-      '<div class="modal-mensaje">' + esc(nota) + '</div>' +
-      '<div class="codigo">' + esc(
+      '<div class="modal-titulo">Invitación ' + escaparHtml(inv.nombre) + '</div>' +
+      '<div class="modal-mensaje">' + escaparHtml(nota) + '</div>' +
+      '<div class="codigo">' + escaparHtml(
         'Fecha de creación: ' + fechaBonita(inv.creada_at) + '\n' +
         'Nombre: ' + inv.nombre) +
       '</div>' +
@@ -382,7 +377,7 @@ function modalAceptar(inv, avisoCard){
   fondo.className = 'modal-fondo';
   fondo.innerHTML =
     '<div class="modal-caja">' +
-      '<div class="modal-titulo">Aceptar invitación de ' + esc(inv.nombre) + '</div>' +
+      '<div class="modal-titulo">Aceptar invitación de ' + escaparHtml(inv.nombre) + '</div>' +
       '<div class="modal-mensaje">El sistema genera el código COORD- de la persona. Confirma nombre y contacto (se pueden corregir):</div>' +
       '<input type="text" id="mAceptNombre" class="campo-modal" aria-label="Nombre y apellido">' +
       '<input type="email" id="mAceptCorreo" class="campo-modal" aria-label="Correo (opcional)" placeholder="Correo (opcional)">' +
@@ -492,7 +487,7 @@ function modalRechazar(inv, avisoCard){
   fondo.className = 'modal-fondo';
   fondo.innerHTML =
     '<div class="modal-caja">' +
-      '<div class="modal-titulo">Rechazar invitación de ' + esc(inv.nombre) + '</div>' +
+      '<div class="modal-titulo">Rechazar invitación de ' + escaparHtml(inv.nombre) + '</div>' +
       '<div class="modal-mensaje">El link deja de servir y el motivo queda registrado. Escribe el motivo (mínimo 10 letras):</div>' +
       '<input type="text" id="mRechMotivo" class="campo-modal" aria-label="Motivo del rechazo">' +
       '<div class="modal-mensaje" id="mRechError" style="color:var(--aviso)"></div>' +
@@ -579,7 +574,7 @@ async function cargarLista(){
     if (!arr.length) { cont.innerHTML = '<p class="suave">Todavía no hay coordinadores creados. Hazlo con una invitación en la primera pestaña.</p>'; return; }
     arr.forEach(function(c){ cont.appendChild(tarjetaCoord(c)); });
   } catch (e) {
-    cont.innerHTML = '<p class="suave">No se pudo cargar la lista: ' + esc(e.message) + '</p>';
+    cont.innerHTML = '<p class="suave">No se pudo cargar la lista: ' + escaparHtml(e.message) + '</p>';
   }
 }
 
@@ -591,13 +586,13 @@ function tarjetaCoord(c){
   var linkEntrada = BASE + 'coord.html?c=' + c.codigo;
 
   div.innerHTML =
-    '<div><strong>' + esc(c.nombre) + '</strong>' +
+    '<div><strong>' + escaparHtml(c.nombre) + '</strong>' +
     '<span class="badge-tipo">' + tipoTxt + '</span>' +
     (c.activo ? ' <span class="pill pill-aceptada">Activo</span>' : ' <span class="pill pill-rechazada">Revocado</span>') + '</div>' +
-    '<div class="codigo">' + esc(c.codigo) + '</div>' +
-    '<p class="suave">' + (c.correo ? esc(c.correo) : 'Sin correo registrado') + (fecha ? ' · Creado el ' + fecha : '') + '</p>' +
+    '<div class="codigo">' + escaparHtml(c.codigo) + '</div>' +
+    '<p class="suave">' + (c.correo ? escaparHtml(c.correo) : 'Sin correo registrado') + (fecha ? ' · Creado el ' + fecha : '') + '</p>' +
     '<div class="fila fila-compacta"></div>' +
-    '<div class="codigo codigo-enlace">' + esc(linkEntrada) + '</div>' +
+    '<div class="codigo codigo-enlace">' + escaparHtml(linkEntrada) + '</div>' +
     '<div class="fila"></div>';
 
   var filas = div.querySelectorAll('.fila');

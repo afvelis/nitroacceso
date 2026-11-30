@@ -2,11 +2,6 @@
 // No redefinir aqui.
 
 function $(id){ return document.getElementById(id); }
-function esc(t){
-  return String(t == null ? '' : t)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
 function aviso(id, texto, ok){
   var el = $(id);
   el.textContent = texto;
@@ -88,17 +83,17 @@ async function cargarSesiones(){
       var tipo = (s.rol === 'admin') ? 'Admin' : 'Puerta';
       var disp = textoCorto(s.device_label || 'Dispositivo desconocido', 60);
       var html =
-        '<div><strong>' + esc(tipo) + '</strong>' +
+        '<div><strong>' + escaparHtml(tipo) + '</strong>' +
         (s.propia ? '<span class="badge badge-ok">Esta sesion</span>' : '<span class="badge badge-tipo">Otra</span>') + '</div>' +
-        '<p class="suave">Sesion (hash): ' + esc(s.sesion_hash) + ' · Creada: ' + esc(fechaBonita(s.creada_at)) + '</p>' +
-        '<p class="suave">Expira: ' + esc(fechaBonita(s.expira_at)) +
-        (s.ultimo_uso_at ? ' · Ultimo uso: ' + esc(fechaBonita(s.ultimo_uso_at)) : ' · Sin usos registrados') + '</p>' +
-        '<p class="suave">Dispositivo: ' + esc(disp) + '</p>';
+        '<p class="suave">Sesion (hash): ' + escaparHtml(s.sesion_hash) + ' · Creada: ' + escaparHtml(fechaBonita(s.creada_at)) + '</p>' +
+        '<p class="suave">Expira: ' + escaparHtml(fechaBonita(s.expira_at)) +
+        (s.ultimo_uso_at ? ' · Ultimo uso: ' + escaparHtml(fechaBonita(s.ultimo_uso_at)) : ' · Sin usos registrados') + '</p>' +
+        '<p class="suave">Dispositivo: ' + escaparHtml(disp) + '</p>';
       div.innerHTML = html;
       cont.appendChild(div);
     });
   } catch (e) {
-    cont.innerHTML = '<p class="suave">No se pudo cargar: ' + esc(e.message) + '</p>';
+    cont.innerHTML = '<p class="suave">No se pudo cargar: ' + escaparHtml(e.message) + '</p>';
   }
 }
 
@@ -235,7 +230,7 @@ function htmlStats(s){
   if (Array.isArray(s.rubros) && s.rubros.length) {
     html += '<h3>Rubros que mas se repiten</h3><ul>';
     s.rubros.slice(0, 8).forEach(function(r){
-      html += '<li>' + esc(r.vende) + ': ' + n(r.total) + '</li>';
+      html += '<li>' + escaparHtml(r.vende) + ': ' + n(r.total) + '</li>';
     });
     html += '</ul>';
   }
@@ -399,7 +394,7 @@ async function cargarHistorial(){
       var div = document.createElement('div');
       div.className = 'item';
       div.innerHTML =
-        '<div><strong>' + esc(ev.nombre) + '</strong></div>' +
+        '<div><strong>' + escaparHtml(ev.nombre) + '</strong></div>' +
         '<p class="suave">Guardado el ' + fechaBonita(ev.creado_at) + '</p>' +
         '<div class="fila"></div>';
       div.querySelector('.fila').appendChild(boton('Ver informe / PDF', 'btn-gris', function(){ verInforme(ev); }));
@@ -407,7 +402,7 @@ async function cargarHistorial(){
     });
     actualizarBotonLimpieza();
   } catch (e) {
-    cont.innerHTML = '<p class="suave">No se pudo cargar el historial: ' + esc(e.message) + '</p>';
+    cont.innerHTML = '<p class="suave">No se pudo cargar el historial: ' + escaparHtml(e.message) + '</p>';
   }
 }
 
@@ -448,7 +443,7 @@ async function verInforme(ev){
 function tablaPersonas(rows){
   var h = '<table><tr><th>Nombre</th><th>Apellido</th><th>Cedula</th><th>Cargo</th><th>Estado</th></tr>';
   (rows || []).forEach(function(p){
-    h += '<tr><td>' + esc(p.nombre) + '</td><td>' + esc(p.apellido) + '</td><td>' + esc(cedulaMascara(p.cedula)) + '</td><td>' + esc(p.cargo) + '</td><td>' + esc(p.estado) + '</td></tr>';
+    h += '<tr><td>' + escaparHtml(p.nombre) + '</td><td>' + escaparHtml(p.apellido) + '</td><td>' + escaparHtml(cedulaMascara(p.cedula)) + '</td><td>' + escaparHtml(p.cargo) + '</td><td>' + escaparHtml(p.estado) + '</td></tr>';
   });
   h += '</table>';
   return h;
@@ -457,7 +452,7 @@ function tablaPersonas(rows){
 function tablaVendedores(rows){
   var h = '<table><tr><th>Nombre</th><th>Apellido</th><th>Cedula</th><th>Vende</th><th>Empresa</th><th>Dia 1</th><th>Dia 2</th></tr>';
   (rows || []).forEach(function(v){
-    h += '<tr><td>' + esc(v.nombre) + '</td><td>' + esc(v.apellido) + '</td><td>' + esc(cedulaMascara(v.cedula)) + '</td><td>' + esc(v.vende) + '</td><td>' + esc(v.empresa || '') + '</td><td>' + esc(v.estado_dia1) + '</td><td>' + esc(v.estado_dia2) + '</td></tr>';
+    h += '<tr><td>' + escaparHtml(v.nombre) + '</td><td>' + escaparHtml(v.apellido) + '</td><td>' + escaparHtml(cedulaMascara(v.cedula)) + '</td><td>' + escaparHtml(v.vende) + '</td><td>' + escaparHtml(v.empresa || '') + '</td><td>' + escaparHtml(v.estado_dia1) + '</td><td>' + escaparHtml(v.estado_dia2) + '</td></tr>';
   });
   h += '</table>';
   return h;
@@ -471,7 +466,7 @@ function tablaRankingStands(arr){
   arr.forEach(function(s){
     var totalDias = (s.aut_dia1 > 0 && s.aut_dia2 > 0) ? 2 : 1;
     var tasa = s.total_vendedores > 0 ? Math.round(((s.aut_dia1 + s.aut_dia2) / (s.total_vendedores * totalDias)) * 100) : 0;
-    h += '<tr><td>' + esc(s.nombre || ('Stand ' + s.numero)) + '</td><td>' + esc(s.empresa || '-') + '</td><td>' + esc(s.vende || '-') + '</td><td>' + s.cupo + '</td><td>' + s.total_vendedores + '</td><td>' + s.aut_dia1 + '</td><td>' + s.aut_dia2 + '</td><td>' + tasa + '%</td></tr>';
+    h += '<tr><td>' + escaparHtml(s.nombre || ('Stand ' + s.numero)) + '</td><td>' + escaparHtml(s.empresa || '-') + '</td><td>' + escaparHtml(s.vende || '-') + '</td><td>' + s.cupo + '</td><td>' + s.total_vendedores + '</td><td>' + s.aut_dia1 + '</td><td>' + s.aut_dia2 + '</td><td>' + tasa + '%</td></tr>';
   });
   h += '</table>';
   return h;
@@ -482,7 +477,7 @@ function tablaRankingTalentos(arr){
   var h = '<table><tr><th>Talento</th><th>Dias</th><th>Personas</th><th>Autorizados</th><th>Pendientes</th><th>Tasa</th></tr>';
   arr.forEach(function(t){
     var tasa = t.total_personas > 0 ? Math.round((t.autorizados / t.total_personas) * 100) : 0;
-    h += '<tr><td>' + esc(t.nombre) + '</td><td>' + diasTexto(t.dia1, t.dia2) + '</td><td>' + t.total_personas + '</td><td>' + t.autorizados + '</td><td>' + t.pendientes + '</td><td>' + tasa + '%</td></tr>';
+    h += '<tr><td>' + escaparHtml(t.nombre) + '</td><td>' + diasTexto(t.dia1, t.dia2) + '</td><td>' + t.total_personas + '</td><td>' + t.autorizados + '</td><td>' + t.pendientes + '</td><td>' + tasa + '%</td></tr>';
   });
   h += '</table>';
   return h;
@@ -514,7 +509,7 @@ function htmlSegmentacion(seg){
   if (seg.rubros && seg.rubros.length) {
     h += '<h3>Rubros mas promocionados</h3><table><tr><th>Rubro</th><th>Cantidad</th></tr>';
     seg.rubros.slice(0, 10).forEach(function(r){
-      h += '<tr><td>' + esc(r.vende) + '</td><td>' + r.cantidad + '</td></tr>';
+      h += '<tr><td>' + escaparHtml(r.vende) + '</td><td>' + r.cantidad + '</td></tr>';
     });
     h += '</table>';
   }
@@ -527,7 +522,7 @@ function htmlSegmentacion(seg){
     h += '<table><tr><th>Beneficiario</th><th>Tipo</th><th>Razon</th><th>Dias</th><th>Estado</th><th>Personas</th><th>Dia 1</th><th>Dia 2</th></tr>';
     cortesias.forEach(function(c){
       var nombre = c.tipo === 'lista' ? (c.nombre_organizacion || 'Lista') : 'Pase individual';
-      h += '<tr><td>' + esc(nombre) + '</td><td>' + (c.tipo === 'lista' ? 'Lista' : 'Individual') + '</td><td>' + esc(razonLegible(c.razon, c.causa)) + '</td><td>' + diasTexto(c.dia1, c.dia2) + '</td><td>' + esc(c.estado) + '</td><td>' + c.total_personas + '</td><td>' + c.aut_dia1 + '</td><td>' + c.aut_dia2 + '</td></tr>';
+      h += '<tr><td>' + escaparHtml(nombre) + '</td><td>' + (c.tipo === 'lista' ? 'Lista' : 'Individual') + '</td><td>' + escaparHtml(razonLegible(c.razon, c.causa)) + '</td><td>' + diasTexto(c.dia1, c.dia2) + '</td><td>' + escaparHtml(c.estado) + '</td><td>' + c.total_personas + '</td><td>' + c.aut_dia1 + '</td><td>' + c.aut_dia2 + '</td></tr>';
     });
     h += '</table>';
   }
@@ -539,7 +534,7 @@ function htmlSegmentacion(seg){
   } else {
     h += '<table><tr><th>Tipo</th><th>Nombre</th><th>Codigo</th><th>Estado</th></tr>';
     coords.forEach(function(c){
-      h += '<tr><td>' + (c.tipo === 'talentos' ? 'Talentos' : 'Stands') + '</td><td>' + esc(c.nombre) + '</td><td>' + esc(c.codigo) + '</td><td>' + (c.activo ? 'Activo' : 'Revocado') + '</td></tr>';
+      h += '<tr><td>' + (c.tipo === 'talentos' ? 'Talentos' : 'Stands') + '</td><td>' + escaparHtml(c.nombre) + '</td><td>' + escaparHtml(c.codigo) + '</td><td>' + (c.activo ? 'Activo' : 'Revocado') + '</td></tr>';
     });
     h += '</table>';
   }
@@ -557,7 +552,7 @@ function htmlTiempos(t){
   if (coords.length) {
     h += '<table><tr><th>Coordinador</th><th>Tipo</th><th>Talentos</th><th>Stands</th><th>Reaccion (horas)</th></tr>';
     coords.forEach(function(c){
-      h += '<tr><td>' + esc(c.nombre) + '</td><td>' + (c.tipo === 'talentos' ? 'Talentos' : 'Stands') + '</td><td>' + c.num_talentos + '</td><td>' + c.num_stands + '</td><td>' + (c.horas_reaccion == null ? '-' : c.horas_reaccion) + '</td></tr>';
+      h += '<tr><td>' + escaparHtml(c.nombre) + '</td><td>' + (c.tipo === 'talentos' ? 'Talentos' : 'Stands') + '</td><td>' + c.num_talentos + '</td><td>' + c.num_stands + '</td><td>' + (c.horas_reaccion == null ? '-' : c.horas_reaccion) + '</td></tr>';
     });
     h += '</table>';
   } else { h += '<p>Sin coordinadores.</p>'; }
@@ -566,7 +561,7 @@ function htmlTiempos(t){
   if (talT.length) {
     h += '<table><tr><th>Talento</th><th>Coordinador</th><th>Personas</th><th>Hasta 1ra (h)</th><th>Hasta ultima (h)</th><th>Registro a entrada (h)</th></tr>';
     talT.forEach(function(x){
-      h += '<tr><td>' + esc(x.nombre) + '</td><td>' + esc(x.coordinador || '-') + '</td><td>' + x.total_personas + '</td><td>' + (x.horas_hasta_primera == null ? '-' : x.horas_hasta_primera) + '</td><td>' + (x.horas_hasta_ultima == null ? '-' : x.horas_hasta_ultima) + '</td><td>' + (x.horas_prom_registro_entrada == null ? '-' : x.horas_prom_registro_entrada) + '</td></tr>';
+      h += '<tr><td>' + escaparHtml(x.nombre) + '</td><td>' + escaparHtml(x.coordinador || '-') + '</td><td>' + x.total_personas + '</td><td>' + (x.horas_hasta_primera == null ? '-' : x.horas_hasta_primera) + '</td><td>' + (x.horas_hasta_ultima == null ? '-' : x.horas_hasta_ultima) + '</td><td>' + (x.horas_prom_registro_entrada == null ? '-' : x.horas_prom_registro_entrada) + '</td></tr>';
     });
     h += '</table>';
   } else { h += '<p>Sin talentos.</p>'; }
@@ -575,7 +570,7 @@ function htmlTiempos(t){
   if (staT.length) {
     h += '<table><tr><th>Stand</th><th>Tipo</th><th>Coordinador</th><th>Vendedores</th><th>Hasta 1ro (h)</th><th>Hasta ultimo (h)</th><th>Registro a entrada (h)</th></tr>';
     staT.forEach(function(x){
-      h += '<tr><td>' + esc(x.nombre || ('Stand ' + x.numero)) + '</td><td>' + (x.tipo === 'patrocinante' ? 'Patrocinante' : 'Pagado') + '</td><td>' + esc(x.coordinador || '-') + '</td><td>' + x.total_vendedores + '</td><td>' + (x.horas_hasta_primero == null ? '-' : x.horas_hasta_primero) + '</td><td>' + (x.horas_hasta_ultimo == null ? '-' : x.horas_hasta_ultimo) + '</td><td>' + (x.horas_prom_registro_entrada == null ? '-' : x.horas_prom_registro_entrada) + '</td></tr>';
+      h += '<tr><td>' + escaparHtml(x.nombre || ('Stand ' + x.numero)) + '</td><td>' + (x.tipo === 'patrocinante' ? 'Patrocinante' : 'Pagado') + '</td><td>' + escaparHtml(x.coordinador || '-') + '</td><td>' + x.total_vendedores + '</td><td>' + (x.horas_hasta_primero == null ? '-' : x.horas_hasta_primero) + '</td><td>' + (x.horas_hasta_ultimo == null ? '-' : x.horas_hasta_ultimo) + '</td><td>' + (x.horas_prom_registro_entrada == null ? '-' : x.horas_prom_registro_entrada) + '</td></tr>';
     });
     h += '</table>';
   } else { h += '<p>Sin stands.</p>'; }
@@ -585,7 +580,7 @@ function htmlTiempos(t){
 /* ====== FIN NUEVAS SECCIONES ====== */
 
 function htmlInforme(d){
-  var h = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Informe ' + esc(d.nombre) + '</title><style>' +
+  var h = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Informe ' + escaparHtml(d.nombre) + '</title><style>' +
     'body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;color:#111;background:#fff;margin:28px;}' +
     'h1{font-size:26px;margin:0 0 4px;} h2{font-size:21px;margin:24px 0 8px;border-bottom:2px solid #111;padding-bottom:4px;} h3{font-size:18px;margin:16px 0 6px;}' +
     'table{border-collapse:collapse;width:100%;margin:8px 0;} th,td{border:1px solid #777;padding:6px 8px;text-align:left;font-size:17px;} th{background:#eee;}' +
@@ -596,7 +591,7 @@ function htmlInforme(d){
     '</style></head><body>' +
     '<div class="nota noprint">Para sacar el PDF: pulsa el boton y en la ventana de impresion elige como destino "Guardar como PDF".</div>' +
     '<div class="noprint"><button id="btnImprimir">Imprimir / Guardar PDF</button></div>' +
-    '<h1>Informe del evento: ' + esc(d.nombre) + '</h1>' +
+    '<h1>Informe del evento: ' + escaparHtml(d.nombre) + '</h1>' +
     '<p>Guardado el: ' + fechaBonita(d.creado_at) + '</p>' +
     '<h2>Estadisticas generales</h2>' + htmlStats(d.stats || {});
 
@@ -616,16 +611,16 @@ function htmlInforme(d){
   if (!talentos.length) { h += '<p>Sin talentos registrados.</p>'; }
   talentos.forEach(function(t){
     var dias = (t.dia1 ? 'Dia 1' : '') + (t.dia1 && t.dia2 ? ' y ' : '') + (t.dia2 ? 'Dia 2' : '');
-    h += '<h3>' + esc(t.talento) + ' (' + dias + ')</h3>';
+    h += '<h3>' + escaparHtml(t.talento) + ' (' + dias + ')</h3>';
     (t.listas || []).forEach(function(l){
-      h += '<p>Dia ' + l.dia + ' - estado: ' + esc(l.estado) + ' - codigo corto: ' + esc(l.codigo_corto) + '</p>';
+      h += '<p>Dia ' + l.dia + ' - estado: ' + escaparHtml(l.estado) + ' - codigo corto: ' + escaparHtml(l.codigo_corto) + '</p>';
       h += tablaPersonas(l.personas);
     });
   });
   h += '<h2>Stands y sus vendedores (detalle)</h2>';
   if (!stands.length) { h += '<p>Sin stands registrados.</p>'; }
   stands.forEach(function(s){
-    h += '<h3>Stand ' + esc(s.numero) + ' (' + esc(s.tipo) + ', cupo ' + esc(s.cupo) + ')</h3>';
+    h += '<h3>Stand ' + escaparHtml(s.numero) + ' (' + escaparHtml(s.tipo) + ', cupo ' + escaparHtml(s.cupo) + ')</h3>';
     h += tablaVendedores(s.vendedores);
   });
   h += '</body></html>';
@@ -639,11 +634,11 @@ function modalConfirmarLimpieza(r){
     var fondo = document.createElement('div');
     fondo.className = 'modal-fondo';
     var c = r.conteos;
-    function linea(nombre, valor){ return '<div>' + esc(nombre) + ': <b>' + esc(String(valor)) + '</b></div>'; }
+    function linea(nombre, valor){ return '<div>' + escaparHtml(nombre) + ': <b>' + escaparHtml(String(valor)) + '</b></div>'; }
     fondo.innerHTML =
       '<div class="modal-caja">' +
         '<div class="modal-titulo">Limpiar todo: ultima revision</div>' +
-        '<div class="modal-mensaje">Respaldo verificado: <b>' + esc(r.archivo) + '</b> (hace ' + esc(haceMinutos(r.ts)) + '). Esto se borrara, segun ese respaldo:</div>' +
+        '<div class="modal-mensaje">Respaldo verificado: <b>' + escaparHtml(r.archivo) + '</b> (hace ' + escaparHtml(haceMinutos(r.ts)) + '). Esto se borrara, segun ese respaldo:</div>' +
         '<div class="codigo">' +
           linea('personas', c.personas) +
           linea('listas', c.listas) +
@@ -657,7 +652,7 @@ function modalConfirmarLimpieza(r){
           linea('login_intentos', 'todos') +
         '</div>' +
         '<div class="modal-mensaje suave">NO se borran: los informes guardados y los aliados con sus asignaciones y concursos. La config queda con la edicion abierta y el dia activo en 1. Despues de limpiar tu sesion se cierra.</div>' +
-        '<div class="modal-mensaje">Escribe el nombre del evento (<b>' + esc(r.nombre) + '</b>) para confirmar:</div>' +
+        '<div class="modal-mensaje">Escribe el nombre del evento (<b>' + escaparHtml(r.nombre) + '</b>) para confirmar:</div>' +
         '<input type="text" id="modalNombreLimpieza" class="campo-modal">' +
         '<div class="modal-acciones">' +
           '<button class="btn btn-gris" id="modalCancelarBtn">Cancelar</button>' +

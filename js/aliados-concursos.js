@@ -1,9 +1,4 @@
 function $(id){ return document.getElementById(id); }
-function esc(t){
-  return String(t == null ? '' : t)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
 function botonMini(texto, clase, fn){
   var b = document.createElement('button');
   b.className = 'btn ' + clase + ' btn-mini';
@@ -18,7 +13,7 @@ function abrirModal(opts){
     var caja = document.createElement('div');
     caja.className = 'modal-caja' + (opts.grande ? ' modal-caja-grande' : '');
     caja.innerHTML =
-      '<h3 class="modal-titulo">' + esc(opts.titulo || '') + '</h3>' +
+      '<h3 class="modal-titulo">' + escaparHtml(opts.titulo || '') + '</h3>' +
       '<div class="modal-mensaje">' + (opts.mensaje || '') + '</div>' +
       '<div class="modal-botones"></div>';
     var contB = caja.querySelector('.modal-botones');
@@ -77,13 +72,13 @@ function renderInfoAsig(asig){
     : '<span class="badge badge-pool-dia">Por día</span>';
 
   cont.innerHTML =
-    '<div><strong>' + esc(a.nombre_organizacion || '(sin nombre)') + '</strong> ' + estBadge + '</div>' +
-    '<p class="asig-linea asig-mt6">Responsable: <b>' + esc(a.responsable || '-') + '</b></p>' +
-    '<p class="asig-linea">Correo: <b>' + esc(a.correo || '-') + '</b> · Teléfono: <b>' + esc(a.telefono || '-') + '</b></p>' +
-    '<p class="asig-linea asig-mt8"><span class="codigo codigo-chico codigo-inline">' + esc(asig.codigo_link || '-') + '</span> ' + poolBadge + ' ' + asigBadge + '</p>' +
+    '<div><strong>' + escaparHtml(a.nombre_organizacion || '(sin nombre)') + '</strong> ' + estBadge + '</div>' +
+    '<p class="asig-linea asig-mt6">Responsable: <b>' + escaparHtml(a.responsable || '-') + '</b></p>' +
+    '<p class="asig-linea">Correo: <b>' + escaparHtml(a.correo || '-') + '</b> · Teléfono: <b>' + escaparHtml(a.telefono || '-') + '</b></p>' +
+    '<p class="asig-linea asig-mt8"><span class="codigo codigo-chico codigo-inline">' + escaparHtml(asig.codigo_link || '-') + '</span> ' + poolBadge + ' ' + asigBadge + '</p>' +
     '<p class="asig-linea">' + textoPool(asig) + '</p>' +
     (asig.estado !== 'activa' && asig.razon_anulacion
-      ? '<p class="asig-linea rojo">Razón de anulación: <b>' + esc(asig.razon_anulacion) + '</b></p>'
+      ? '<p class="asig-linea rojo">Razón de anulación: <b>' + escaparHtml(asig.razon_anulacion) + '</b></p>'
       : '');
 }
 
@@ -97,8 +92,8 @@ function textoGanadorEnTabla(c){
   } else if (g.canjeado_at){
     estadoBadge = ' <span class="badge badge-ok">Canjeado</span>';
   }
-  return '<b>' + esc(nombre) + '</b>' + estadoBadge +
-    '<div class="estado-mini">CI: ' + esc(cedulaMascara(g.cedula) || '-') + '</div>' +
+  return '<b>' + escaparHtml(nombre) + '</b>' + estadoBadge +
+    '<div class="estado-mini">CI: ' + escaparHtml(cedulaMascara(g.cedula) || '-') + '</div>' +
     '<div class="estado-mini">🎟️ ' + (g.cupones_total || 0) + ' cupones · ' + (g.cupones_consumidos || 0) + ' usados</div>';
 }
 
@@ -138,8 +133,8 @@ function renderConcursos(concursos){
       : '<span class="badge badge-cerrado">Cerrado</span>';
     var fechaTxt = c.fecha_concurso ? fechaCorta(c.fecha_concurso) : '<span class="suave">—</span>';
     tr.innerHTML =
-      '<td><b>' + esc(c.nombre || '-') + '</b>' +
-        (c.descripcion ? '<div class="estado-mini">' + esc(c.descripcion) + '</div>' : '') +
+      '<td><b>' + escaparHtml(c.nombre || '-') + '</b>' +
+        (c.descripcion ? '<div class="estado-mini">' + escaparHtml(c.descripcion) + '</div>' : '') +
       '</td>' +
       '<td>' + fechaTxt + '</td>' +
       '<td>' + estadoBadge + '</td>' +
@@ -159,25 +154,25 @@ function abrirModalDetalle(c){
   var html =
     '<div class="modal-seccion">' +
       '<h4>Concurso</h4>' +
-      '<p class="detalle-linea"><b>' + esc(c.nombre || '-') + '</b></p>' +
-      (c.descripcion ? '<p class="detalle-linea">' + esc(c.descripcion) + '</p>' : '') +
-      '<p class="detalle-linea">Fecha: <b>' + (c.fecha_concurso ? fechaCorta(c.fecha_concurso) : '—') + '</b> · Estado: <b>' + esc(c.estado) + '</b></p>' +
+      '<p class="detalle-linea"><b>' + escaparHtml(c.nombre || '-') + '</b></p>' +
+      (c.descripcion ? '<p class="detalle-linea">' + escaparHtml(c.descripcion) + '</p>' : '') +
+      '<p class="detalle-linea">Fecha: <b>' + (c.fecha_concurso ? fechaCorta(c.fecha_concurso) : '—') + '</b> · Estado: <b>' + escaparHtml(c.estado) + '</b></p>' +
       '<p class="detalle-linea">Cupones reservados: <b>' + (c.cupones_reservados || 0) + '</b></p>' +
       '<p class="detalle-linea">Creado: ' + fechaBonita(c.creada_at) + (c.cerrada_at ? ' · Cerrado: ' + fechaBonita(c.cerrada_at) : '') + '</p>' +
     '</div>';
   if (g){
     var nombre = ((g.nombre || '') + ' ' + (g.apellido || '')).trim() || '—';
     var estadoTxt = (g.estado === 'anulada')
-      ? 'Anulada' + (g.razon_anulacion ? ' — ' + esc(g.razon_anulacion) : '')
+      ? 'Anulada' + (g.razon_anulacion ? ' — ' + escaparHtml(g.razon_anulacion) : '')
       : (g.canjeado_at ? 'Canjeado' : 'Activo');
     html +=
       '<div class="modal-seccion">' +
         '<h4>Ganador</h4>' +
-        '<p class="detalle-linea"><b>' + esc(nombre) + '</b></p>' +
-        '<p class="detalle-linea">CI: <b>' + esc(cedulaMascara(g.cedula) || '-') + '</b></p>' +
-        '<p class="detalle-linea">Correo: <b>' + esc(g.correo || '-') + '</b></p>' +
-        '<p class="detalle-linea">Teléfono: <b>' + esc(g.telefono || '-') + '</b></p>' +
-        '<p class="detalle-linea">Código: <span class="codigo codigo-chico codigo-inline2">' + esc(g.codigo_link || '-') + '</span></p>' +
+        '<p class="detalle-linea"><b>' + escaparHtml(nombre) + '</b></p>' +
+        '<p class="detalle-linea">CI: <b>' + escaparHtml(cedulaMascara(g.cedula) || '-') + '</b></p>' +
+        '<p class="detalle-linea">Correo: <b>' + escaparHtml(g.correo || '-') + '</b></p>' +
+        '<p class="detalle-linea">Teléfono: <b>' + escaparHtml(g.telefono || '-') + '</b></p>' +
+        '<p class="detalle-linea">Código: <span class="codigo codigo-chico codigo-inline2">' + escaparHtml(g.codigo_link || '-') + '</span></p>' +
         '<p class="detalle-linea">Estado del premio: <b>' + estadoTxt + '</b></p>' +
         '<p class="detalle-linea">Cupones: <b>' + (g.cupones_total || 0) + '</b> asignados · <b>' + (g.cupones_consumidos || 0) + '</b> usados</p>' +
         '<p class="detalle-linea">Días: <b>' + (g.dia1 && g.dia2 ? 'Día 1 y Día 2' : g.dia1 ? 'Día 1' : g.dia2 ? 'Día 2' : '—') + '</b></p>' +
@@ -228,14 +223,14 @@ async function cargar(){
       var msg = (r.error === 'ERR_NO_EXISTE')
         ? 'Esa asignación no existe.'
         : ('Error: ' + r.error);
-      $('contenedorInfoAsig').innerHTML = '<p class="suave centrado">' + esc(msg) + '</p>';
+      $('contenedorInfoAsig').innerHTML = '<p class="suave centrado">' + escaparHtml(msg) + '</p>';
       $('contenedorConcursos').innerHTML = '';
       return;
     }
     renderInfoAsig(r.asignacion || {});
     renderConcursos(r.concursos || []);
   } catch (e) {
-    $('contenedorInfoAsig').innerHTML = '<p class="suave centrado">No se pudo cargar: ' + esc(e.message) + '</p>';
+    $('contenedorInfoAsig').innerHTML = '<p class="suave centrado">No se pudo cargar: ' + escaparHtml(e.message) + '</p>';
     $('contenedorConcursos').innerHTML = '';
   }
 }
