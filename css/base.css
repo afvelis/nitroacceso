@@ -25,6 +25,29 @@ html, body {
   margin: 0;
 }
 
+/* === BANNER SUPERIOR MODO PRUEBA (P2-02) === */
+/* Visible solo en staging: barra fija arriba, roja, imposible de perder.
+   No bloquea interacción (pointer-events: none) ni layout (width: 100%). */
+.na-banner-superior-prueba {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 36px;
+  line-height: 36px;
+  background: linear-gradient(90deg, var(--rojo2), var(--rojo));
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.5px;
+  text-align: center;
+  z-index: 2147483646;
+  pointer-events: none;
+  user-select: none;
+}
+
 /* === LAYOUT BASE === */
 body { min-height: 100vh; }
 .franja {
