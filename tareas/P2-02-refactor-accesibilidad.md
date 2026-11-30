@@ -86,9 +86,14 @@ Creados `css/base.css` (variables :root{}, body, .franja, .tarjeta, .btn, .codig
 - **cortesia, dashboard, estadisticas, reclamos:** enlazados css/base.css + css/componentes.css. Inline CSS conservado (reglas específicas de cada página).
 - Verificación CSP: 19 style-src verificados, 5 script-src, 0 desajustes.
 
-### P2-02 fase 5 — Migración CSS completa de las 4 páginas restantes (pendiente)
+### P2-02 fase 5 — Migración CSS completa de las 4 páginas restantes (COMPLETA 2026-11-30)
 
-Las páginas `cortesia`, `dashboard`, `estadisticas`, `reclamos` enlazan los CSS externos pero mantienen inline el bloque completo. Pendiente: extraer reglas comunes a los archivos externos y dejar solo las específicas inline, recalculando hashes CSP correctamente.
+Extraído CSS inline de las 4 páginas restantes a base.css/componentes.css:
+- **cortesia.html:** inline de 62→23 líneas (39 reglas comunes migradas)
+- **dashboard.html:** inline de 64→40 líneas (24 reglas comunes migradas)
+- **estadisticas.html:** inline de 63→41 líneas (22 reglas comunes migradas)
+- **reclamos.html:** inline de 50→28 líneas (22 reglas comunes migradas)
+- CSP verificado: 19 style-src, 5 script-src, 0 desajustes.
 
 ### P2-02 fase 2 — Migración de 5 páginas restantes (2026-11-30)
 
