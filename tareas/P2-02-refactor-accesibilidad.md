@@ -77,6 +77,19 @@ Reducir la duplicación, tener una sola implementación de las funciones crític
 - `js/aliado.js`: `modalAlert` y `modalConfirm` mejorados con `role="dialog"`, `aria-modal`, `aria-labelledby`, `tabindex`, Escape key. Contador `aliModalId` añadido.
 - `js/cortesias.js`: `abrirModal` mejorado con `role="dialog"`, `aria-modal`, `aria-labelledby`, `tabindex`, Escape key. Contador `cortModalId` añadido.
 
+### P2-02 fase 4 — CSS base.css y componentes.css (2026-11-30)
+
+Creados `css/base.css` (variables :root{}, body, .franja, .tarjeta, .btn, .codigo, .badge, .fila, utilidades, inputs, labels, helpers) y `css/componentes.css` (.modal, .cabecera, .logo, h[123], main, .pill, .filtros, .pestanas, .grid-2col, alertas, errores, .campo-modal, .mensaje-accion).
+
+- **coord-invitas.html:** inline CSS de 92→22 líneas (71 reglas comunes migradas). CSP hash actualizado a `sha256-trK41+lvu2QfCxiZuDB5LsQgWBl8U2gQlPPB9bmPWGg=`.
+- **coordinator.html:** inline CSS de 62→40 líneas (layout tarjeta centrada conservado). CSP hash `sha256-IXiKxldNYFPqcfcnVeOQQ1OTdv59kiS/BirMIHRbGJM=`.
+- **cortesia, dashboard, estadisticas, reclamos:** enlazados css/base.css + css/componentes.css. Inline CSS conservado (reglas específicas de cada página).
+- Verificación CSP: 19 style-src verificados, 5 script-src, 0 desajustes.
+
+### P2-02 fase 5 — Migración CSS completa de las 4 páginas restantes (pendiente)
+
+Las páginas `cortesia`, `dashboard`, `estadisticas`, `reclamos` enlazan los CSS externos pero mantienen inline el bloque completo. Pendiente: extraer reglas comunes a los archivos externos y dejar solo las específicas inline, recalculando hashes CSP correctamente.
+
 ### P2-02 fase 2 — Migración de 5 páginas restantes (2026-11-30)
 
 Se migraron las 5 páginas restantes a usar `js/ui-modals.js` como punto único de definición para modales accesibles:
