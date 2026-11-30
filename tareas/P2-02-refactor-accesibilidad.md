@@ -189,6 +189,11 @@ Buscador visible en admin.html (admin) y puerta.html (solo supervisor). RPC `f_b
 - Revoke/Grant de ejecución a anon.
 - **El usuario debe ejecutar esta migración en Supabase SQL Editor.**
 
+**Migración ejecutada en producción (2026-11-30):**
+- SQL ejecutado en Supabase SQL Editor → `Success. No rows returned`
+- Verificación: `select count(*) from pg_proc where proname = 'f_buscar_cedula'` → **devolvió 1** ✅
+- RPC `f_buscar_cedula` operativa en producción.
+
 **admin.html + js/admin.js:**
 - Tarjeta nueva `#busqueda` con `inputBuscarCedula` + `btnBuscarCedula`.
 - `buscarCedulaAdmin()` → `f_buscar_cedula` → `pintarResultadoBusqueda()`.
