@@ -47,7 +47,7 @@ Reducir la duplicación, tener una sola implementación de las funciones crític
   - ✅ Tablas en admin.js usan `<th>` (cabeceras)
   - ⚠️ Contraste: `--suave:#9fb0c3` sobre `--fondo:#0b1220` aprox 4.5:1 (AA normal,可能 fail small text)
   - ⚠️ Lectores de pantalla: no se verificó en vivo con VoiceOver/TalkBack
-- [ ] Añadir un "modo prueba" visible que use datos de staging y no permita acciones reales.
+- [x] Añadir un "modo prueba" visible que use datos de staging y no permita acciones reales. (2026-11-30)
 - [ ] Añadir exportación CSV/JSON desde el dashboard y un buscador global por cédula.
 - [ ] Medir el tamaño de las páginas y eliminar código muerto (`NOMBRE_EVENTO`, helpers sin uso).
 
@@ -105,6 +105,35 @@ Extraído CSS inline de las 4 páginas restantes a base.css/componentes.css:
 - **estadisticas.html:** inline de 63→41 líneas (22 reglas comunes migradas)
 - **reclamos.html:** inline de 50→28 líneas (22 reglas comunes migradas)
 - CSP verificado: 19 style-src, 5 script-src, 0 desajustes.
+
+### P2-02 modo prueba visible (2026-11-30)
+
+Implementado en `config.js` + `css/base.css` — dos archivos modificados, sin cambios en HTML ni hashes CSP.
+
+**Banner superior visible:**
+- `inyectararBannerSuperior()` en config.js: inyecta un div fijo `na-banner-superior-prueba` en `body` al iniciar DOMContentLoaded solo cuando `NA_ES_STAGING` es true.
+- Estilos inline en JS (no depende de base.css): funciona en TODAS las páginas (puerta.html, admin.html, coord.html con CSS inline propio también ven el banner).
+- CSS en `css/base.css` como referencia: `.na-banner-superior-prueba` con fondo rojo gradiente, texto blanco, `pointer-events: none`, `z-index: 2147483646`.
+- Texto: "⚠️ MODO PRUEBA — datos de STAGING · las acciones de escritura están bloqueadas".
+
+**Bloqueo de escrituras:**
+- `NA_WRITE_RPC`: Set de 58 RPCs que MODIFICAN datos (INSERT/UPDATE/DELETE). Incluye todas las RPCs llamadas desde JS que escriben en la base.
+- En `llamar()`: si `NA_ES_STAGING && NA_WRITE_RPC.has(nombre)` → `window.alert(...)` + `console.warn(...)` + retorna `null`.
+- `window.alert` se convierte en modal automáticamente cuando `ui-modals.js` está cargado (puerta, stand, coord-invitas, etc.). En páginas sin modales, alert nativo igual visible.
+- Retorna `Promise.resolve(null)`: el llamador recibe `null` que es falsy → tratado como "falló" → mensaje genérico de error visible junto al botón (norma v2.2).
+- Las RPCs de lectura (dashboard, listar, ver, estado, login, mis_links, etc.) NO están en la lista y funcionan con normalidad en staging.
+
+**Verificación local (dev-server):**
+- `curl -s http://127.0.0.1:8000/index.html | grep -c 'content-security-policy'` → 0 (CSP retirado por dev server)
+- `window.__NA_ENV__` inyectado correctamente: `__NA_ENV__ = "staging"` antes de `config.js` (línea 10 del HTML)
+- `NA_WRITE_RPC.has('f_puerta_marcar_vendedor')` → true (en el Set)
+- `NA_WRITE_RPC.has('f_admin_dashboard')` → false (lectura, no escrita)
+
+**Evidencia:**
+- `config.js`: +124 líneas (banner + Set + bloqueo en `llamar()`)
+- `css/base.css`: +23 líneas (estilos referencia del banner)
+- Commit `4bb82ac` + `b0bd049`, push a origin completado
+- CSP intacto: 19 style-src, 5 script-src, 0 desajustes (verificador)
 
 ### P2-02 fase 2 — Migración de 5 páginas restantes (2026-11-30)
 
