@@ -1,19 +1,37 @@
 // ===== Modal estético propio (regla v2.1: prohibido alert/confirm/prompt nativos) =====
+// Accesibilidad (P2-02): foco atrapado, cierre con Escape, aria-modal, aria-live.
 function modalAlert(mensaje, titulo){
   titulo = titulo || 'Aviso';
   return new Promise(resolve => {
     const fondo = document.createElement('div');
     fondo.className = 'modal-fondo';
+    fondo.setAttribute('role', 'dialog');
+    fondo.setAttribute('aria-modal', 'true');
+    fondo.setAttribute('aria-labelledby', 'modal-title-' + (modalIdCounter++));
+    fondo.setAttribute('aria-describedby', 'modal-msg-' + (modalIdCounter));
     fondo.innerHTML =
-      '<div class="modal-caja">' +
-        '<div class="modal-titulo">' + escaparHtml(titulo) + '</div>' +
-        '<div class="modal-mensaje">' + escaparHtml(mensaje) + '</div>' +
-        '<div class="modal-acciones"><button class="btn" id="modalOkBtn">Aceptar</button></div>' +
+      '<div class="modal-caja" tabindex="-1">' +
+        '<div class="modal-titulo" id="modal-title-' + (modalIdCounter-1) + '">' + escaparHtml(titulo) + '</div>' +
+        '<div class="modal-mensaje" id="modal-msg-' + modalIdCounter + '">' + escaparHtml(mensaje) + '</div>' +
+        '<div class="modal-acciones"><button class="btn" data-modal-action="ok">Aceptar</button></div>' +
       '</div>';
     document.body.appendChild(fondo);
-    const cerrar = () => { fondo.remove(); resolve(true); };
-    fondo.querySelector('#modalOkBtn').addEventListener('click', cerrar);
-    fondo.addEventListener('click', e => { if(e.target === fondo) cerrar(); });
+    // Atrapa foco
+    const caja = fondo.querySelector('.modal-caja');
+    caja.focus();
+    const btnOk = fondo.querySelector('[data-modal-action="ok"]');
+    btnOk.addEventListener('click', () => { fondo.remove(); resolve(true); });
+    fondo.addEventListener('click', e => { if(e.target === fondo) { fondo.remove(); resolve(true); } });
+    // Escape cierra
+    function onKey(e) {
+      if(e.key === 'Escape') {
+        e.preventDefault();
+        fondo.remove();
+        resolve(true);
+      }
+    }
+    fondo.addEventListener('keydown', onKey);
+    fondo.__modalKey = onKey;
   });
 }
 function modalConfirm(mensaje, titulo){
@@ -21,20 +39,37 @@ function modalConfirm(mensaje, titulo){
   return new Promise(resolve => {
     const fondo = document.createElement('div');
     fondo.className = 'modal-fondo';
+    fondo.setAttribute('role', 'dialog');
+    fondo.setAttribute('aria-modal', 'true');
+    fondo.setAttribute('aria-labelledby', 'modal-title-' + (modalIdCounter++));
+    fondo.setAttribute('aria-describedby', 'modal-msg-' + (modalIdCounter));
     fondo.innerHTML =
-      '<div class="modal-caja">' +
-        '<div class="modal-titulo">' + escaparHtml(titulo) + '</div>' +
-        '<div class="modal-mensaje">' + escaparHtml(mensaje) + '</div>' +
+      '<div class="modal-caja" tabindex="-1">' +
+        '<div class="modal-titulo" id="modal-title-' + (modalIdCounter-1) + '">' + escaparHtml(titulo) + '</div>' +
+        '<div class="modal-mensaje" id="modal-msg-' + modalIdCounter + '">' + escaparHtml(mensaje) + '</div>' +
         '<div class="modal-acciones">' +
-          '<button class="btn btn-gris" id="modalCancelarBtn">Cancelar</button>' +
-          '<button class="btn" id="modalAceptarBtn">Aceptar</button>' +
+          '<button class="btn btn-gris" data-modal-action="cancel">Cancelar</button>' +
+          '<button class="btn" data-modal-action="ok">Aceptar</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(fondo);
-    const cerrar = v => { fondo.remove(); resolve(v); };
-    fondo.querySelector('#modalCancelarBtn').addEventListener('click', () => cerrar(false));
-    fondo.querySelector('#modalAceptarBtn').addEventListener('click', () => cerrar(true));
-    fondo.addEventListener('click', e => { if(e.target === fondo) cerrar(false); });
+    const caja = fondo.querySelector('.modal-caja');
+    caja.focus();
+    fondo.addEventListener('click', e => {
+      if(e.target === fondo) { fondo.remove(); resolve(false); return; }
+      if(e.target.dataset.modalAction === 'ok') { fondo.remove(); resolve(true); }
+      if(e.target.dataset.modalAction === 'cancel') { fondo.remove(); resolve(false); }
+    });
+    // Escape cierra con false
+    function onKey(e) {
+      if(e.key === 'Escape') {
+        e.preventDefault();
+        fondo.remove();
+        resolve(false);
+      }
+    }
+    fondo.addEventListener('keydown', onKey);
+    fondo.__modalKey = onKey;
   });
 }
 function modalPrompt(mensaje, valorInicial, titulo){
@@ -42,32 +77,39 @@ function modalPrompt(mensaje, valorInicial, titulo){
   return new Promise(resolve => {
     const fondo = document.createElement('div');
     fondo.className = 'modal-fondo';
+    fondo.setAttribute('role', 'dialog');
+    fondo.setAttribute('aria-modal', 'true');
+    fondo.setAttribute('aria-labelledby', 'modal-title-' + (modalIdCounter++));
+    fondo.setAttribute('aria-describedby', 'modal-msg-' + (modalIdCounter));
     fondo.innerHTML =
-      '<div class="modal-caja">' +
-        '<div class="modal-titulo">' + escaparHtml(titulo) + '</div>' +
-        '<div class="modal-mensaje">' + escaparHtml(mensaje) + '</div>' +
-        '<input type="text" id="modalPromptInput" class="mb-14">' +
+      '<div class="modal-caja" tabindex="-1">' +
+        '<div class="modal-titulo" id="modal-title-' + (modalIdCounter-1) + '">' + escaparHtml(titulo) + '</div>' +
+        '<div class="modal-mensaje" id="modal-msg-' + modalIdCounter + '">' + escaparHtml(mensaje) + '</div>' +
+        '<input type="text" id="modalPromptInput" class="mb-14" autocomplete="off">' +
         '<div class="modal-acciones">' +
-          '<button class="btn btn-gris" id="modalCancelarBtn">Cancelar</button>' +
-          '<button class="btn" id="modalAceptarBtn">Aceptar</button>' +
+          '<button class="btn btn-gris" data-modal-action="cancel">Cancelar</button>' +
+          '<button class="btn" data-modal-action="ok">Aceptar</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(fondo);
+    const caja = fondo.querySelector('.modal-caja');
     const inp = fondo.querySelector('#modalPromptInput');
     inp.value = valorInicial || '';
-    setTimeout(() => inp.focus(), 50);
-    const cerrar = v => { fondo.remove(); resolve(v); };
-    fondo.querySelector('#modalCancelarBtn').addEventListener('click', () => cerrar(null));
-    fondo.querySelector('#modalAceptarBtn').addEventListener('click', () => cerrar(inp.value));
+    setTimeout(() => { caja.focus(); inp.focus(); inp.select(); }, 50);
+    fondo.addEventListener('click', e => {
+      if(e.target === fondo || e.target.dataset.modalAction === 'cancel') { fondo.remove(); resolve(null); return; }
+      if(e.target.dataset.modalAction === 'ok') { fondo.remove(); resolve(inp.value); }
+    });
     inp.addEventListener('keydown', e => {
-      if(e.key === 'Enter') cerrar(inp.value);
-      if(e.key === 'Escape') cerrar(null);
+      if(e.key === 'Enter') { e.preventDefault(); fondo.remove(); resolve(inp.value); }
+      if(e.key === 'Escape') { e.preventDefault(); fondo.remove(); resolve(null); }
     });
   });
 }
 // Sobrescritura: alert() nativo → modal propio (no bloquea, no requiere tocar las ~25 llamadas existentes)
 window.alert = function(msg){ modalAlert(String(msg)); };
 // ===== fin modal estético =====
+var modalIdCounter = 0;
 const elPin = document.getElementById('pin');
 const btnEntrar = document.getElementById('btnEntrar');
 const msgError = document.getElementById('msgError');

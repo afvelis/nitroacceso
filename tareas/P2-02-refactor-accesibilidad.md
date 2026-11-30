@@ -2,7 +2,7 @@
 id: "P2-02"
 titulo: "Refactor a módulos compartidos, accesibilidad y UX"
 prioridad: "P2"
-estado: "pendiente"
+estado: "en_progreso"
 area: "frontend"
 depende_de: ["P1-04"]
 archivos:
