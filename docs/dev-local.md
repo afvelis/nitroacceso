@@ -135,7 +135,7 @@ Los IDs de proyecto se leen de `config.js`; los códigos de demo, de `supabase/s
 | `aliados-concursos.html` | `?asig=` | `js/aliados-concursos.js:208` |
 | `talento.html` | `?t=` (lector generico) | `js/talento.js:34` |
 | `coordinator.html` | `?i=` (M-38) | `js/coordinator.js:10` |
-| `puerta.html` | `?lista=`, `?v=`, `?cl=`, `?ci=` | `js/puerta.js:1071-1074` (extraerCodigo: parsea QR/valor manual) y `js/puerta.js:1864-1865` (aplicarParametrosURL: pre-llena campo tras login, F-5) |
+| `puerta.html` | `?lista=`, `?v=`, `?cl=`, `?ci=` | `js/puerta.js:1102-1109` (extraerCodigo: parsea QR/valor manual) y `js/puerta.js:1898-1903` (aplicarParametrosURL: pre-llena campo tras login, F-5) |
 | Cualquier página que cargue `config.js` (13 de las 14; todas menos `acceso-denegado.html`) | `?env=` (`staging`, `produccion`, `prod`) | `config.js:41-43` |
 | `acceso-denegado.html` | ninguno | página estática, no carga `config.js` |
 
