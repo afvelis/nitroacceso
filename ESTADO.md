@@ -1,7 +1,7 @@
 # ESTADO.md — NitroSystem (control de acceso)
 
-Versión del archivo: **46** · Última actualización: **28/11/2026** · P1-02 COMPLETA (criterios 3 y 4 verificados en pantalla 28/11: pestaña puerta con PIN 200000 abierta, supervisor cerró Día 1 desde otra pestaña (PIN 12345678), pestaña puerta se actualizó sola a Día 2 sin F5 · Bug corregido: audit_log.check_constraint sin 'supervisor' (añadido a staging y producción) · P1-03 (0016, 0017, 0018) verificadas como APLICADAS en producción · P1-05 (0020) verificada como APLICADA en producción · Vuelta atrás (P0-07) probada A VOLUMEN: el volcado de producción (15 tablas, 317 filas) se restauró íntegro sobre staging con huella de contenido idéntica (`e3c3141c1914c4820cd9e4075da86166`), sello probado en ambos sentidos y pruebas destructiva controlada + re-restauración; huella reutilizable en `docs/sql/huella-contenido.sql`; segunda copia del volcado en el disco externo del usuario · P0-07 queda con solo dos criterios del generador en PENDIENTE · INCIDENTE cerrado: filtración del volcado en un chat → PINs de admin y puerta de producción ROTADOS el 17/11/2026 (ambos verificados funcionando)
-<!-- verificador:main-medido = d963e123eaea1a57b4b98c6432083a148afd0054 · 2026-11-14 -->
+Versión del archivo: **47** · Última actualización: **30/11/2026** · P1-02 COMPLETA (criterios 3 y 4 verificados en pantalla 28/11: pestaña puerta con PIN 200000 abierta, supervisor cerró Día 1 desde otra pestaña (PIN 12345678), pestaña puerta se actualizó sola a Día 2 sin F5 · Bug corregido: audit_log.check_constraint sin 'supervisor' (añadido a staging y producción) · P1-03 (0016, 0017, 0018) verificadas como APLICADAS en producción · P1-05 (0020) verificada como APLICADA en producción · Vuelta atrás (P0-07) probada A VOLUMEN: el volcado de producción (15 tablas, 317 filas) se restauró íntegro sobre staging con huella de contenido idéntica (`e3c3141c1914c4820cd9e4075da86166`), sello probado en ambos sentidos y pruebas destructiva controlada + re-restauración; huella reutilizable en `docs/sql/huella-contenido.sql`; segunda copia del volcado en el disco externo del usuario · P0-07 queda con solo dos criterios del generador en PENDIENTE · INCIDENTE cerrado: filtración del volcado en un chat → PINs de admin y puerta de producción ROTADOS el 17/11/2026 (ambos verificados funcionando)
+<!-- verificador:main-medido = d963e123eaea1a57b4b98c6432083a148afd0054 · 2026-11-30 -->
 
 > Este archivo SOLO lleva el ESTADO del proyecto. Las reglas de trabajo viven en `AGENTS.md` (+ sus anexos: continuidad v3 y estilo de trato). La arquitectura técnica vive en `ARQUITECTURA.md`. Los "por qués" viven en `DECISIONES.md`. Las tareas ejecutables viven en `tareas/`. Si este archivo contradice a `AGENTS.md`, manda `AGENTS.md`. Si contradice al repo, manda el repo.
 
@@ -157,10 +157,11 @@ Al iniciar cualquier sesión, se verifica en este orden. Cada punto dice quién 
 
 **Método de trabajo con PRs registrado (28/11/2026, PR #65):** el agente push, el usuario abre PR con URL/Título/Cuerpo/Prueba-del-objetivo exactos, el usuario fusiona. Documento en `DECISIONES.md` § "28/11/2026 · Método de trabajo con Pull Requests". `gh auth` no logueado.
 
-9. **Pendiente futuro (bloq. por P1-04):** P2-02 (refactor accesibilidad), M-37 (multi-evento). Se cierra deuda (P1-01…F-11, pendientes menores) primero.
+9. **Pendiente futuro (bloq. por P1-04):** M-37 (multi-evento). Se cierra deuda (P1-01…F-11, pendientes menores) primero.
+10. **P2-02 (en progreso, 30/11/2026, fase 5 pendiente):** modales accesibles unificados (`js/ui-modals.js`, 15 páginas, `js/modales.js` eliminado). Escapado HTML unificado (`config.js`, 9 copias eliminadas). CSS `base.css` + `componentes.css` creados, 2 páginas migradas (inline de 92→22 y 62→40 líneas), 4 más enlazadas (inline conservado). Fase 5: extraer CSS inline de las 4 páginas restantes.
 10. **Recordatorio:** los hashes de CSP se recalculan al cambiar CSS inline; el verificador lo detecta. `config` tiene `dia_activo = 2`.
 
-**Siguiente paso recomendado:** M-37 (multi-evento) — requiere P1-04 completado (staging estable). O P2-02 si se prefiere refactor accesibilidad.
+**Siguiente paso recomendado:** P2-02 (fase 5: extraer CSS inline de las 4 páginas restantes) — refactor accesibilidad en progreso con 3 de 4 fases completadas (15 modales, 0 esc() local, base.css + componentes.css creados). M-37 (multi-evento) — requiere P1-04 completado (staging estable).
 
 ## 5 · Transición v2.4 → v3 (histórico)
 
