@@ -225,3 +225,8 @@ Buscador visible en admin.html (admin) y puerta.html (solo supervisor). RPC `f_b
 **Sesión cerrada 2026-11-30, HEAD `96e703f`, push a origin completado.**
 
 ### P2-02 punto 7 — Accesibilidad (contraste, teclado, focus trapping) (2026-11-30)
+### 01/01/2027 — Despliegue y corrección de la 0023 en producción
+
+- PR #79 fusionado (`main` = `20ffe1b`): P2-02 y buscador ya en Pages (CI #253 y Pages #332 verdes).
+- **Bug de la 0023:** la primera versión consultaba `public.cortesias_personas` (plural) y la tabla real es `public.cortesia_personas`. Postgres no valida el cuerpo plpgsql al crear la función, por eso el `count: 1` inicial no lo detectó; se vio al probar el buscador en producción (`R42P01`). Corregido en el archivo (`2f7c9de`) y re-aplicado con `CREATE OR REPLACE` en `nitrotalentos`; prueba en pantalla con cédula inexistente → "No se encontraron resultados.".
+- Pendiente: llevar el arreglo a `main` (PR) y aplicar 0023 (corregida) en staging junto con 0014/0019/0022.
