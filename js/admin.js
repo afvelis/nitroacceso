@@ -2,11 +2,6 @@
 // No redefinir aqui.
 
 function $(id){ return document.getElementById(id); }
-function esc(t){
-  return String(t == null ? '' : t)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
 function aviso(id, texto, ok){
   var el = $(id);
   el.textContent = texto;
@@ -88,17 +83,18 @@ async function cargarSesiones(){
       var tipo = (s.rol === 'admin') ? 'Admin' : 'Puerta';
       var disp = textoCorto(s.device_label || 'Dispositivo desconocido', 60);
       var html =
-        '<div><strong>' + esc(tipo) + '</strong>' +
+        '<div><strong>' + escaparHtml(tipo) + '</strong>' +
         (s.propia ? '<span class="badge badge-ok">Esta sesion</span>' : '<span class="badge badge-tipo">Otra</span>') + '</div>' +
-        '<p class="suave">Sesion (hash): ' + esc(s.sesion_hash) + ' · Creada: ' + esc(fechaBonita(s.creada_at)) + '</p>' +
-        '<p class="suave">Expira: ' + esc(fechaBonita(s.expira_at)) +
-        (s.ultimo_uso_at ? ' · Ultimo uso: ' + esc(fechaBonita(s.ultimo_uso_at)) : ' · Sin usos registrados') + '</p>' +
-        '<p class="suave">Dispositivo: ' + esc(disp) + '</p>';
+        '<p class="suave">Sesion (hash): ' + escaparHtml(s.sesion_hash) + ' · Creada: ' + escaparHtml(fechaBonita(s.creada_at)) + '</p>' +
+        '<p class="suave">Expira: ' + escaparHtml(fechaBonita(s.expira_at)) +
+        (s.ultimo_uso_at ? ' · Ultimo uso: ' + escaparHtml(fechaBonita(s.ultimo_uso_at)) : ' · Sin usos registrados') + '</p>' +
+        '<p class="suave">Dispositivo: ' + escaparHtml(disp) + '</p>';
       div.innerHTML = html;
       cont.appendChild(div);
     });
   } catch (e) {
-    cont.innerHTML = '<p class="suave">No se pudo cargar: ' + esc(e.message) + '</p>';
+    console.error('No se pudo cargar la lista de sesiones:', e.message || e);
+    cont.textContent = 'No se pudo cargar la lista de sesiones. Recarga la pagina.';
   }
 }
 
@@ -106,10 +102,13 @@ async function revocarSesiones(){
   if (!await modalConfirm('Esto cerrara TODAS las demas sesiones activas (panel y puerta). ESTA sesion no se toca. Continuar?', 'Revocar sesiones')) return;
   try {
     var n = await llamar('f_admin_revocar_sesiones', { p_token: ses.token });
-    if (n === -1) { alert('Tu sesion expiro: entra de nuevo con tu PIN.'); return; }
-    alert('Listo: ' + n + ' sesion(es) revocada(s). Esta sesion sigue activa.');
+    if (n === -1) { await modalAlert('Tu sesion expiro. Ingresa de nuevo con tu PIN.', 'Sesion expirada'); return; }
+    await modalAlert(n + ' sesion(es) revocada(s). Esta sesion sigue activa.', 'Sesiones revocadas');
     await cargarSesiones();
-  } catch (e) { alert('Fallo: ' + e.message); }
+  } catch (e) {
+    console.error('Fallo al revocar sesiones:', e.message || e);
+    await modalAlert('Fallo al revocar sesiones. Intentalo de nuevo.', 'Error');
+  }
 }
 
 // P0-08: reabrir la puerta en pleno evento (borra solo los fallos de puerta, con auditoria)
@@ -118,7 +117,7 @@ async function reabrirPuerta(){
   var motivo = await modalPrompt('Motivo de la reapertura (minimo 10 caracteres). Queda registrado.', '', 'Motivo', false);
   if (motivo === null) return;
   motivo = motivo.trim();
-  if (motivo.length < 10) { alert('El motivo debe tener al menos 10 caracteres: queda registrado en la auditoria.'); return; }
+  if (motivo.length < 10) { await modalAlert('El motivo debe tener al menos 10 caracteres: queda registrado en la auditoria.', 'Formato invalido'); return; }
   var resultado = $('resultadoReabrir');
   try {
     var r = await llamar('f_admin_reabrir_puerta', { p_token: ses.token, p_motivo: motivo });
@@ -127,18 +126,19 @@ async function reabrirPuerta(){
       resultado.textContent = 'Puerta reabierta: se borraron los intentos fallidos. Ya se puede entrar con el PIN actual.';
       try { sessionStorage.setItem('na_ultima_reapertura', JSON.stringify({ ts: Date.now(), motivo: motivo })); } catch (e2) {}
     } else if (r === 'ERR_MOTIVO') {
-      alert('Motivo demasiado corto: minimo 10 caracteres.');
+      await modalAlert('El motivo debe tener al menos 10 caracteres: queda registrado en la auditoria.', 'Motivo corto');
       resultado.textContent = 'No se reabrio: el motivo era demasiado corto (minimo 10 caracteres).';
     } else if (r === 'ERR_TOKEN') {
-      alert('Tu sesion expiro o no es de administrador: entra de nuevo con tu PIN.');
+      await modalAlert('Tu sesion expiro o no es de administrador. Ingresa de nuevo con tu PIN.', 'Sesion expirada');
       resultado.textContent = 'No se reabrio: la sesion expiro o no es de administrador.';
     } else {
-      alert('No se pudo reabrir: ' + (r || 'respuesta inesperada'));
+      await modalAlert('No se pudo reabrir la puerta. Recarga e intenta de nuevo.', 'Error');
       resultado.textContent = 'No se pudo reabrir: ' + String(r || 'respuesta inesperada');
     }
   } catch (e) {
-    alert('Fallo: ' + e.message);
-    resultado.textContent = 'Fallo al reabrir: ' + String(e.message || e);
+    console.error('Fallo al reabrir puerta:', e.message || e);
+    await modalAlert('Fallo al reabrir la puerta. Intentalo de nuevo.', 'Error');
+    resultado.textContent = 'No se pudo reabrir la puerta. Intentalo de nuevo.';
   }
 }
 
@@ -164,21 +164,24 @@ async function rotarPin(objetivo){
   try {
     var r = await llamar('f_admin_rotar_pin', { p_token: ses.token, p_objetivo: objetivo, p_pin_actual: actual, p_pin_nuevo: nuevo });
     if (r === 'ok') {
-      alert('PIN ' + nombre + ' rotado. El anterior ya no sirve.');
+      await modalAlert('PIN de ' + nombre + ' rotado correctamente. El anterior ya no sirve.', 'PIN rotado');
     } else if (r === 'ERR_PIN_ACTUAL') {
-      alert('El PIN admin actual no coincide.');
+      await modalAlert('El PIN admin actual no coincide.', 'PIN incorrecto');
     } else if (r === 'ERR_FORMATO') {
-      alert('El nuevo PIN debe ser exactamente 8 digitos.');
+      await modalAlert('El nuevo PIN debe ser exactamente 8 digitos.', 'Formato invalido');
     } else if (r === 'ERR_IGUAL') {
-      alert('El nuevo PIN es igual al actual.');
+      await modalAlert('El nuevo PIN es igual al actual.', 'PIN igual');
     } else if (r === 'ERR_OBJETIVO') {
-      alert('Objetivo invalido.');
+      await modalAlert('Objetivo invalido.', 'Error de parametro');
     } else if (r === 'ERR_CONFIG') {
-      alert('Error de configuracion: falta el PIN en la base.');
+      await modalAlert('Error de configuracion: falta el PIN en la base. Contacta al administrador.', 'Error de configuracion');
     } else {
-      alert('No se pudo rotar el PIN (sesion expirada o error). Recarga e intenta de nuevo.');
+      await modalAlert('No se pudo rotar el PIN (sesion expirada o error). Recarga e intenta de nuevo.', 'Error');
     }
-  } catch (e) { alert('Fallo: ' + e.message); }
+  } catch (e) {
+    console.error('Fallo al rotar PIN:', e.message || e);
+    await modalAlert('No se pudo rotar el PIN. Intentalo de nuevo.', 'Error');
+  }
 }
 
 async function cargarEstado(){
@@ -191,7 +194,8 @@ async function cargarEstado(){
       aviso('estadoEdicion', 'Edicion CERRADA: los links externos no pueden modificar nada.', false);
     }
   } catch (e) {
-    aviso('estadoEdicion', 'No se pudo consultar el estado: ' + e.message, false);
+    console.error('No se pudo consultar el estado:', e.message || e);
+    aviso('estadoEdicion', 'No se pudo consultar el estado. Recarga la pagina.', false);
   }
 }
 
@@ -235,7 +239,7 @@ function htmlStats(s){
   if (Array.isArray(s.rubros) && s.rubros.length) {
     html += '<h3>Rubros que mas se repiten</h3><ul>';
     s.rubros.slice(0, 8).forEach(function(r){
-      html += '<li>' + esc(r.vende) + ': ' + n(r.total) + '</li>';
+      html += '<li>' + escaparHtml(r.vende) + ': ' + n(r.total) + '</li>';
     });
     html += '</ul>';
   }
@@ -246,13 +250,16 @@ async function guardarInforme(){
   var nombre = await modalPrompt('Nombre del evento para el historico (ej.: NitroSystem 2026):', 'NitroSystem ' + new Date().getFullYear(), 'Guardar informe');
   if (nombre === null) return;
   nombre = nombre.trim();
-  if (!nombre) { alert('Escribe un nombre para el informe.'); return; }
+  if (!nombre) { await modalAlert('Escribe un nombre para el informe.', 'Nombre requerido'); return; }
   try {
     var id = await llamar('f_admin_guardar_evento', { p_token: ses.token, p_nombre: nombre });
-    if (!id) { alert('No se pudo guardar el informe.'); return; }
-    alert('Informe guardado en el historial.');
+    if (!id) { await modalAlert('No se pudo guardar el informe. Intentalo de nuevo.', 'Error de guardado'); return; }
+    await modalAlert('Informe guardado en el historial.', 'Informe guardado');
     await cargarHistorial();
-  } catch (e) { alert('Fallo al guardar: ' + e.message); }
+  } catch (e) {
+    console.error('Fallo al guardar informe:', e.message || e);
+    await modalAlert('No se pudo guardar el informe. Intentalo de nuevo.', 'Error');
+  }
 }
 
 /* ====== P0-05 · Respaldo completo (JSON) + candados de la limpieza ======
@@ -279,10 +286,10 @@ async function exportarRespaldo(){
   var nombre = await modalPrompt('Nombre del evento para el respaldo (tambien se guarda como informe en el historial):', 'NitroSystem ' + new Date().getFullYear(), 'Descargar respaldo completo');
   if (nombre === null) return;
   nombre = nombre.trim();
-  if (!nombre) { alert('Escribe un nombre para el respaldo.'); return; }
+  if (!nombre) { await modalAlert('Escribe un nombre para el respaldo.', 'Nombre requerido'); return; }
   try {
     var id = await llamar('f_admin_guardar_evento', { p_token: ses.token, p_nombre: nombre });
-    if (!id) { alert('No se pudo guardar el informe del respaldo (sesion expirada o nombre vacio).'); return; }
+    if (!id) { await modalAlert('No se pudo guardar el informe del respaldo. Intentalo de nuevo.', 'Error de guardado'); return; }
     var base = await Promise.all([
       llamar('f_admin_ver_evento', { p_token: ses.token, p_id: id }),
       llamar('f_admin_listar_cortesias', { p_token: ses.token }),
@@ -292,7 +299,7 @@ async function exportarRespaldo(){
       llamar('f_admin_sesiones', { p_token: ses.token })
     ]);
     var informe = base[0];
-    if (!informe) { alert('No se pudo leer el informe recien guardado. Intentalo de nuevo.'); return; }
+    if (!informe) { await modalAlert('No se pudo leer el informe recien guardado. Intentalo de nuevo.', 'Error de lectura'); return; }
     var cortesias = base[1] || [];
     var aliados = base[2] || [];
     var coordinadores = base[3] || [];
@@ -306,7 +313,7 @@ async function exportarRespaldo(){
     for (var i = 0; i < cortesias.length; i++) {
       var det = null, errD = null;
       try { det = await llamar('f_admin_ver_cortesia', { p_token: ses.token, p_codigo_link: cortesias[i].codigo_link }); }
-      catch (e2) { errD = String(e2 && e2.message ? e2.message : e2); }
+      catch (e2) { errD = String(e2 && e2.message ? e2.message : e2); console.error('Error al leer cortesia:', errD); }
       cortesiasDetalle.push({ codigo_link: cortesias[i].codigo_link, detalle: det, error: errD });
     }
 
@@ -316,7 +323,7 @@ async function exportarRespaldo(){
       for (var k = 0; k < asigs.length; k++) {
         var ver = null, errC = null;
         try { ver = await llamar('f_admin_ver_concursos_aliado', { p_token: ses.token, p_asignacion_id: asigs[k].id }); }
-        catch (e3) { errC = String(e3 && e3.message ? e3.message : e3); }
+        catch (e3) { errC = String(e3 && e3.message ? e3.message : e3); console.error('Error al leer concursos:', errC); }
         concursosPorAsignacion.push({ asignacion_id: asigs[k].id, codigo_link: asigs[k].codigo_link, ver: ver, error: errC });
       }
     }
@@ -381,8 +388,11 @@ async function exportarRespaldo(){
     setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
     sessionStorage.setItem('na_respaldo', JSON.stringify({ ts: Date.now(), informe_id: id, nombre: nombre, archivo: archivo, conteos: conteos }));
     actualizarBotonLimpieza();
-    alert('Respaldo descargado: ' + archivo + '\n\nGuarda ese archivo en tu PC (o USB). Es el respaldo que exige la limpieza.');
-  } catch (e) { alert('Fallo al armar el respaldo: ' + e.message); }
+    await modalAlert('Respaldo descargado: ' + archivo + '. Guarda ese archivo en tu PC (o USB). Es el respaldo que exige la limpieza.', 'Respaldo descargado');
+  } catch (e) {
+    console.error('Fallo al armar el respaldo:', e.message || e);
+    await modalAlert('No se pudo armar el respaldo. Intentalo de nuevo.', 'Error');
+  }
 }
 
 async function cargarHistorial(){
@@ -399,7 +409,7 @@ async function cargarHistorial(){
       var div = document.createElement('div');
       div.className = 'item';
       div.innerHTML =
-        '<div><strong>' + esc(ev.nombre) + '</strong></div>' +
+        '<div><strong>' + escaparHtml(ev.nombre) + '</strong></div>' +
         '<p class="suave">Guardado el ' + fechaBonita(ev.creado_at) + '</p>' +
         '<div class="fila"></div>';
       div.querySelector('.fila').appendChild(boton('Ver informe / PDF', 'btn-gris', function(){ verInforme(ev); }));
@@ -407,7 +417,8 @@ async function cargarHistorial(){
     });
     actualizarBotonLimpieza();
   } catch (e) {
-    cont.innerHTML = '<p class="suave">No se pudo cargar el historial: ' + esc(e.message) + '</p>';
+    console.error('No se pudo cargar el historial:', e.message || e);
+    cont.textContent = 'No se pudo cargar el historial. Recarga la pagina.';
   }
 }
 
@@ -433,22 +444,25 @@ function actualizarBotonLimpieza(){
 async function verInforme(ev){
   try {
     var d = await llamar('f_admin_ver_evento', { p_token: ses.token, p_id: ev.id });
-    if (!d) { alert('No se pudo abrir el informe.'); return; }
+    if (!d) { await modalAlert('No se pudo abrir el informe. Intentalo de nuevo.', 'Error'); return; }
     var w = window.open('', '_blank');
-    if (!w) { alert('El navegador bloqueo la ventana del informe. Permite las ventanas emergentes de este sitio y vuelve a intentar.'); return; }
+    if (!w) { await modalAlert('El navegador bloqueo la ventana del informe. Permite las ventanas emergentes de este sitio y vuelve a intentar.', 'Ventana bloqueada'); return; }
     w.document.open();
     w.document.write(htmlInforme(d));
     w.document.close();
     // CSP: el boton se engancha aqui, dentro del documento del informe, no con onclick inline.
     var bImp = w.document.getElementById('btnImprimir');
     if (bImp) { bImp.addEventListener('click', function(){ w.print(); }); }
-  } catch (e) { alert('Fallo al abrir el informe: ' + e.message); }
+  } catch (e) {
+    console.error('Fallo al abrir el informe:', e.message || e);
+    await modalAlert('No se pudo abrir el informe. Intentalo de nuevo.', 'Error');
+  }
 }
 
 function tablaPersonas(rows){
   var h = '<table><tr><th>Nombre</th><th>Apellido</th><th>Cedula</th><th>Cargo</th><th>Estado</th></tr>';
   (rows || []).forEach(function(p){
-    h += '<tr><td>' + esc(p.nombre) + '</td><td>' + esc(p.apellido) + '</td><td>' + esc(cedulaMascara(p.cedula)) + '</td><td>' + esc(p.cargo) + '</td><td>' + esc(p.estado) + '</td></tr>';
+    h += '<tr><td>' + escaparHtml(p.nombre) + '</td><td>' + escaparHtml(p.apellido) + '</td><td>' + escaparHtml(cedulaMascara(p.cedula)) + '</td><td>' + escaparHtml(p.cargo) + '</td><td>' + escaparHtml(p.estado) + '</td></tr>';
   });
   h += '</table>';
   return h;
@@ -457,7 +471,7 @@ function tablaPersonas(rows){
 function tablaVendedores(rows){
   var h = '<table><tr><th>Nombre</th><th>Apellido</th><th>Cedula</th><th>Vende</th><th>Empresa</th><th>Dia 1</th><th>Dia 2</th></tr>';
   (rows || []).forEach(function(v){
-    h += '<tr><td>' + esc(v.nombre) + '</td><td>' + esc(v.apellido) + '</td><td>' + esc(cedulaMascara(v.cedula)) + '</td><td>' + esc(v.vende) + '</td><td>' + esc(v.empresa || '') + '</td><td>' + esc(v.estado_dia1) + '</td><td>' + esc(v.estado_dia2) + '</td></tr>';
+    h += '<tr><td>' + escaparHtml(v.nombre) + '</td><td>' + escaparHtml(v.apellido) + '</td><td>' + escaparHtml(cedulaMascara(v.cedula)) + '</td><td>' + escaparHtml(v.vende) + '</td><td>' + escaparHtml(v.empresa || '') + '</td><td>' + escaparHtml(v.estado_dia1) + '</td><td>' + escaparHtml(v.estado_dia2) + '</td></tr>';
   });
   h += '</table>';
   return h;
@@ -471,7 +485,7 @@ function tablaRankingStands(arr){
   arr.forEach(function(s){
     var totalDias = (s.aut_dia1 > 0 && s.aut_dia2 > 0) ? 2 : 1;
     var tasa = s.total_vendedores > 0 ? Math.round(((s.aut_dia1 + s.aut_dia2) / (s.total_vendedores * totalDias)) * 100) : 0;
-    h += '<tr><td>' + esc(s.nombre || ('Stand ' + s.numero)) + '</td><td>' + esc(s.empresa || '-') + '</td><td>' + esc(s.vende || '-') + '</td><td>' + s.cupo + '</td><td>' + s.total_vendedores + '</td><td>' + s.aut_dia1 + '</td><td>' + s.aut_dia2 + '</td><td>' + tasa + '%</td></tr>';
+    h += '<tr><td>' + escaparHtml(s.nombre || ('Stand ' + s.numero)) + '</td><td>' + escaparHtml(s.empresa || '-') + '</td><td>' + escaparHtml(s.vende || '-') + '</td><td>' + s.cupo + '</td><td>' + s.total_vendedores + '</td><td>' + s.aut_dia1 + '</td><td>' + s.aut_dia2 + '</td><td>' + tasa + '%</td></tr>';
   });
   h += '</table>';
   return h;
@@ -482,7 +496,7 @@ function tablaRankingTalentos(arr){
   var h = '<table><tr><th>Talento</th><th>Dias</th><th>Personas</th><th>Autorizados</th><th>Pendientes</th><th>Tasa</th></tr>';
   arr.forEach(function(t){
     var tasa = t.total_personas > 0 ? Math.round((t.autorizados / t.total_personas) * 100) : 0;
-    h += '<tr><td>' + esc(t.nombre) + '</td><td>' + diasTexto(t.dia1, t.dia2) + '</td><td>' + t.total_personas + '</td><td>' + t.autorizados + '</td><td>' + t.pendientes + '</td><td>' + tasa + '%</td></tr>';
+    h += '<tr><td>' + escaparHtml(t.nombre) + '</td><td>' + diasTexto(t.dia1, t.dia2) + '</td><td>' + t.total_personas + '</td><td>' + t.autorizados + '</td><td>' + t.pendientes + '</td><td>' + tasa + '%</td></tr>';
   });
   h += '</table>';
   return h;
@@ -514,7 +528,7 @@ function htmlSegmentacion(seg){
   if (seg.rubros && seg.rubros.length) {
     h += '<h3>Rubros mas promocionados</h3><table><tr><th>Rubro</th><th>Cantidad</th></tr>';
     seg.rubros.slice(0, 10).forEach(function(r){
-      h += '<tr><td>' + esc(r.vende) + '</td><td>' + r.cantidad + '</td></tr>';
+      h += '<tr><td>' + escaparHtml(r.vende) + '</td><td>' + r.cantidad + '</td></tr>';
     });
     h += '</table>';
   }
@@ -527,7 +541,7 @@ function htmlSegmentacion(seg){
     h += '<table><tr><th>Beneficiario</th><th>Tipo</th><th>Razon</th><th>Dias</th><th>Estado</th><th>Personas</th><th>Dia 1</th><th>Dia 2</th></tr>';
     cortesias.forEach(function(c){
       var nombre = c.tipo === 'lista' ? (c.nombre_organizacion || 'Lista') : 'Pase individual';
-      h += '<tr><td>' + esc(nombre) + '</td><td>' + (c.tipo === 'lista' ? 'Lista' : 'Individual') + '</td><td>' + esc(razonLegible(c.razon, c.causa)) + '</td><td>' + diasTexto(c.dia1, c.dia2) + '</td><td>' + esc(c.estado) + '</td><td>' + c.total_personas + '</td><td>' + c.aut_dia1 + '</td><td>' + c.aut_dia2 + '</td></tr>';
+      h += '<tr><td>' + escaparHtml(nombre) + '</td><td>' + (c.tipo === 'lista' ? 'Lista' : 'Individual') + '</td><td>' + escaparHtml(razonLegible(c.razon, c.causa)) + '</td><td>' + diasTexto(c.dia1, c.dia2) + '</td><td>' + escaparHtml(c.estado) + '</td><td>' + c.total_personas + '</td><td>' + c.aut_dia1 + '</td><td>' + c.aut_dia2 + '</td></tr>';
     });
     h += '</table>';
   }
@@ -539,7 +553,7 @@ function htmlSegmentacion(seg){
   } else {
     h += '<table><tr><th>Tipo</th><th>Nombre</th><th>Codigo</th><th>Estado</th></tr>';
     coords.forEach(function(c){
-      h += '<tr><td>' + (c.tipo === 'talentos' ? 'Talentos' : 'Stands') + '</td><td>' + esc(c.nombre) + '</td><td>' + esc(c.codigo) + '</td><td>' + (c.activo ? 'Activo' : 'Revocado') + '</td></tr>';
+      h += '<tr><td>' + (c.tipo === 'talentos' ? 'Talentos' : 'Stands') + '</td><td>' + escaparHtml(c.nombre) + '</td><td>' + escaparHtml(c.codigo) + '</td><td>' + (c.activo ? 'Activo' : 'Revocado') + '</td></tr>';
     });
     h += '</table>';
   }
@@ -557,7 +571,7 @@ function htmlTiempos(t){
   if (coords.length) {
     h += '<table><tr><th>Coordinador</th><th>Tipo</th><th>Talentos</th><th>Stands</th><th>Reaccion (horas)</th></tr>';
     coords.forEach(function(c){
-      h += '<tr><td>' + esc(c.nombre) + '</td><td>' + (c.tipo === 'talentos' ? 'Talentos' : 'Stands') + '</td><td>' + c.num_talentos + '</td><td>' + c.num_stands + '</td><td>' + (c.horas_reaccion == null ? '-' : c.horas_reaccion) + '</td></tr>';
+      h += '<tr><td>' + escaparHtml(c.nombre) + '</td><td>' + (c.tipo === 'talentos' ? 'Talentos' : 'Stands') + '</td><td>' + c.num_talentos + '</td><td>' + c.num_stands + '</td><td>' + (c.horas_reaccion == null ? '-' : c.horas_reaccion) + '</td></tr>';
     });
     h += '</table>';
   } else { h += '<p>Sin coordinadores.</p>'; }
@@ -566,7 +580,7 @@ function htmlTiempos(t){
   if (talT.length) {
     h += '<table><tr><th>Talento</th><th>Coordinador</th><th>Personas</th><th>Hasta 1ra (h)</th><th>Hasta ultima (h)</th><th>Registro a entrada (h)</th></tr>';
     talT.forEach(function(x){
-      h += '<tr><td>' + esc(x.nombre) + '</td><td>' + esc(x.coordinador || '-') + '</td><td>' + x.total_personas + '</td><td>' + (x.horas_hasta_primera == null ? '-' : x.horas_hasta_primera) + '</td><td>' + (x.horas_hasta_ultima == null ? '-' : x.horas_hasta_ultima) + '</td><td>' + (x.horas_prom_registro_entrada == null ? '-' : x.horas_prom_registro_entrada) + '</td></tr>';
+      h += '<tr><td>' + escaparHtml(x.nombre) + '</td><td>' + escaparHtml(x.coordinador || '-') + '</td><td>' + x.total_personas + '</td><td>' + (x.horas_hasta_primera == null ? '-' : x.horas_hasta_primera) + '</td><td>' + (x.horas_hasta_ultima == null ? '-' : x.horas_hasta_ultima) + '</td><td>' + (x.horas_prom_registro_entrada == null ? '-' : x.horas_prom_registro_entrada) + '</td></tr>';
     });
     h += '</table>';
   } else { h += '<p>Sin talentos.</p>'; }
@@ -575,7 +589,7 @@ function htmlTiempos(t){
   if (staT.length) {
     h += '<table><tr><th>Stand</th><th>Tipo</th><th>Coordinador</th><th>Vendedores</th><th>Hasta 1ro (h)</th><th>Hasta ultimo (h)</th><th>Registro a entrada (h)</th></tr>';
     staT.forEach(function(x){
-      h += '<tr><td>' + esc(x.nombre || ('Stand ' + x.numero)) + '</td><td>' + (x.tipo === 'patrocinante' ? 'Patrocinante' : 'Pagado') + '</td><td>' + esc(x.coordinador || '-') + '</td><td>' + x.total_vendedores + '</td><td>' + (x.horas_hasta_primero == null ? '-' : x.horas_hasta_primero) + '</td><td>' + (x.horas_hasta_ultimo == null ? '-' : x.horas_hasta_ultimo) + '</td><td>' + (x.horas_prom_registro_entrada == null ? '-' : x.horas_prom_registro_entrada) + '</td></tr>';
+      h += '<tr><td>' + escaparHtml(x.nombre || ('Stand ' + x.numero)) + '</td><td>' + (x.tipo === 'patrocinante' ? 'Patrocinante' : 'Pagado') + '</td><td>' + escaparHtml(x.coordinador || '-') + '</td><td>' + x.total_vendedores + '</td><td>' + (x.horas_hasta_primero == null ? '-' : x.horas_hasta_primero) + '</td><td>' + (x.horas_hasta_ultimo == null ? '-' : x.horas_hasta_ultimo) + '</td><td>' + (x.horas_prom_registro_entrada == null ? '-' : x.horas_prom_registro_entrada) + '</td></tr>';
     });
     h += '</table>';
   } else { h += '<p>Sin stands.</p>'; }
@@ -585,7 +599,7 @@ function htmlTiempos(t){
 /* ====== FIN NUEVAS SECCIONES ====== */
 
 function htmlInforme(d){
-  var h = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Informe ' + esc(d.nombre) + '</title><style>' +
+  var h = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Informe ' + escaparHtml(d.nombre) + '</title><style>' +
     'body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;color:#111;background:#fff;margin:28px;}' +
     'h1{font-size:26px;margin:0 0 4px;} h2{font-size:21px;margin:24px 0 8px;border-bottom:2px solid #111;padding-bottom:4px;} h3{font-size:18px;margin:16px 0 6px;}' +
     'table{border-collapse:collapse;width:100%;margin:8px 0;} th,td{border:1px solid #777;padding:6px 8px;text-align:left;font-size:17px;} th{background:#eee;}' +
@@ -596,7 +610,7 @@ function htmlInforme(d){
     '</style></head><body>' +
     '<div class="nota noprint">Para sacar el PDF: pulsa el boton y en la ventana de impresion elige como destino "Guardar como PDF".</div>' +
     '<div class="noprint"><button id="btnImprimir">Imprimir / Guardar PDF</button></div>' +
-    '<h1>Informe del evento: ' + esc(d.nombre) + '</h1>' +
+    '<h1>Informe del evento: ' + escaparHtml(d.nombre) + '</h1>' +
     '<p>Guardado el: ' + fechaBonita(d.creado_at) + '</p>' +
     '<h2>Estadisticas generales</h2>' + htmlStats(d.stats || {});
 
@@ -616,16 +630,16 @@ function htmlInforme(d){
   if (!talentos.length) { h += '<p>Sin talentos registrados.</p>'; }
   talentos.forEach(function(t){
     var dias = (t.dia1 ? 'Dia 1' : '') + (t.dia1 && t.dia2 ? ' y ' : '') + (t.dia2 ? 'Dia 2' : '');
-    h += '<h3>' + esc(t.talento) + ' (' + dias + ')</h3>';
+    h += '<h3>' + escaparHtml(t.talento) + ' (' + dias + ')</h3>';
     (t.listas || []).forEach(function(l){
-      h += '<p>Dia ' + l.dia + ' - estado: ' + esc(l.estado) + ' - codigo corto: ' + esc(l.codigo_corto) + '</p>';
+      h += '<p>Dia ' + l.dia + ' - estado: ' + escaparHtml(l.estado) + ' - codigo corto: ' + escaparHtml(l.codigo_corto) + '</p>';
       h += tablaPersonas(l.personas);
     });
   });
   h += '<h2>Stands y sus vendedores (detalle)</h2>';
   if (!stands.length) { h += '<p>Sin stands registrados.</p>'; }
   stands.forEach(function(s){
-    h += '<h3>Stand ' + esc(s.numero) + ' (' + esc(s.tipo) + ', cupo ' + esc(s.cupo) + ')</h3>';
+    h += '<h3>Stand ' + escaparHtml(s.numero) + ' (' + escaparHtml(s.tipo) + ', cupo ' + escaparHtml(s.cupo) + ')</h3>';
     h += tablaVendedores(s.vendedores);
   });
   h += '</body></html>';
@@ -639,11 +653,11 @@ function modalConfirmarLimpieza(r){
     var fondo = document.createElement('div');
     fondo.className = 'modal-fondo';
     var c = r.conteos;
-    function linea(nombre, valor){ return '<div>' + esc(nombre) + ': <b>' + esc(String(valor)) + '</b></div>'; }
+    function linea(nombre, valor){ return '<div>' + escaparHtml(nombre) + ': <b>' + escaparHtml(String(valor)) + '</b></div>'; }
     fondo.innerHTML =
       '<div class="modal-caja">' +
         '<div class="modal-titulo">Limpiar todo: ultima revision</div>' +
-        '<div class="modal-mensaje">Respaldo verificado: <b>' + esc(r.archivo) + '</b> (hace ' + esc(haceMinutos(r.ts)) + '). Esto se borrara, segun ese respaldo:</div>' +
+        '<div class="modal-mensaje">Respaldo verificado: <b>' + escaparHtml(r.archivo) + '</b> (hace ' + escaparHtml(haceMinutos(r.ts)) + '). Esto se borrara, segun ese respaldo:</div>' +
         '<div class="codigo">' +
           linea('personas', c.personas) +
           linea('listas', c.listas) +
@@ -657,7 +671,7 @@ function modalConfirmarLimpieza(r){
           linea('login_intentos', 'todos') +
         '</div>' +
         '<div class="modal-mensaje suave">NO se borran: los informes guardados y los aliados con sus asignaciones y concursos. La config queda con la edicion abierta y el dia activo en 1. Despues de limpiar tu sesion se cierra.</div>' +
-        '<div class="modal-mensaje">Escribe el nombre del evento (<b>' + esc(r.nombre) + '</b>) para confirmar:</div>' +
+        '<div class="modal-mensaje">Escribe el nombre del evento (<b>' + escaparHtml(r.nombre) + '</b>) para confirmar:</div>' +
         '<input type="text" id="modalNombreLimpieza" class="campo-modal">' +
         '<div class="modal-acciones">' +
           '<button class="btn btn-gris" id="modalCancelarBtn">Cancelar</button>' +
@@ -678,11 +692,11 @@ function modalConfirmarLimpieza(r){
 }
 
 async function limpiarTodo(){
-  if (!historialHay) { alert('Primero guarda un informe del evento: es tu candado de seguridad.'); return; }
+  if (!historialHay) { await modalAlert('Primero guarda un informe del evento: es tu candado de seguridad.', 'Informe requerido'); return; }
   var r = leerRespaldo();
-  if (!r) { alert('Respaldo requerido: descarga primero el respaldo completo (JSON). Es el respaldo que protege estos datos.'); return; }
+  if (!r) { await modalAlert('Respaldo requerido: descarga primero el respaldo completo (JSON). Es el respaldo que protege estos datos.', 'Respaldo requerido'); return; }
   if ((Date.now() - r.ts) > 30 * 60 * 1000) {
-    alert('Tu respaldo tiene mas de 30 minutos (hace ' + haceMinutos(r.ts) + '). Descarga uno nuevo antes de limpiar.');
+    await modalAlert('Tu respaldo tiene mas de 30 minutos (hace ' + haceMinutos(r.ts) + '). Descarga uno nuevo antes de limpiar.', 'Respaldo expirado');
     return;
   }
   if (!await modalConfirmarLimpieza(r)) return;
@@ -693,21 +707,88 @@ async function limpiarTodo(){
     var tok = (lr && lr.length) ? lr[0].token : null;
     var rol = (lr && lr.length) ? lr[0].rol : null;
     if (tok) llamar('f_logout', { p_token: tok }).catch(function(){});
-    if (rol !== 'admin') { alert('Ese PIN no es del administrador. Limpieza cancelada.'); return; }
+    if (rol !== 'admin') { await modalAlert('Ese PIN no es del administrador. Limpieza cancelada.', 'PIN invalido'); return; }
   } catch (e4) {
     var m = String(e4 && e4.message ? e4.message : e4);
-    if (m.indexOf('BLOQUEADO') !== -1) { alert('Bloqueado por demasiados intentos fallidos (15 min). Limpieza cancelada.'); return; }
-    alert('No se pudo verificar el PIN. Limpieza cancelada.');
+    if (m.indexOf('BLOQUEADO') !== -1) { await modalAlert('Bloqueado por demasiados intentos fallidos (15 min). Limpieza cancelada.', 'Temporalmente bloqueado'); return; }
+    console.error('No se pudo verificar el PIN:', m);
+    await modalAlert('No se pudo verificar el PIN. Limpieza cancelada.', 'Error de autenticacion');
     return;
   }
   try {
     var ok = await llamar('f_admin_limpiar_todo', { p_token: ses.token });
-    if (!ok) { alert('No se pudo limpiar. Recuerda: debe existir al menos un informe guardado.'); return; }
+    if (!ok) { await modalAlert('No se pudo limpiar. Recuerda: debe existir al menos un informe guardado.', 'Error de limpieza'); return; }
     sessionStorage.removeItem('na_respaldo');
     borrarSesion();
-    alert('Limpieza completada. Entra de nuevo con tu PIN para empezar el proximo evento.');
+    await modalAlert('Limpieza completada. Ingresa de nuevo con tu PIN para empezar el proximo evento.', 'Limpieza completada');
     location.replace('index.html');
-  } catch (e) { alert('Fallo al limpiar: ' + e.message); }
+  } catch (e) {
+    console.error('Fallo al limpiar todo:', e.message || e);
+    await modalAlert('No se pudo limpiar. Intentalo de nuevo.', 'Error');
+  }
+}
+
+// P2-02.c: Buscador global por cédula (admin + supervisor)
+// Llama a f_buscar_cedula y muestra los resultados en #resultadoBusqueda.
+// Formato: por cada ocurrencia se muestra una ficha compacta con nombre,
+// origen (talento/vendedor/cortesía) y estado de entrada.
+
+function pintarResultadoBusqueda(filas){
+  var el = $('resultadoBusqueda');
+  if(!el) return;
+  if(!filas || filas.length === 0){
+    el.innerHTML = '<p>No se encontraron resultados para esa cédula.</p>';
+    return;
+  }
+  el.innerHTML = '';
+  el.innerHTML = '<p class="suave">' + filas.length + ' resultado(s) encontrado(s):</p>';
+  filas.forEach(function(f, idx){
+    var tipo = f.origen === 'vendedor' ? '🏪 Stand' : f.origen === 'talento' ? '🎭 Talento' : '🎁 Cortesía';
+    var estado = f.estado_dia1 || f.estado || 'pendiente';
+    var badgeCls = estado === 'autorizado' ? 'badge-ok' : estado === 'pendiente' ? 'badge-tipo' : 'badge-no';
+    var html = '<div class="item" data-busqueda-idx="' + idx + '">'
+      + '<strong>' + escaparHtml(f.nombre || '') + ' ' + escaparHtml(f.apellido || '') + '</strong>'
+      + '<span class="badge ' + badgeCls + '">' + escaparHtml(estado) + '</span>'
+      + '<span class="badge badge-tipo">' + escaparHtml(tipo) + '</span>'
+      + '<div class="suave asig-linea">Cédula: ' + escaparHtml(f.cedula || '') + '</div>';
+    if(f.origen === 'vendedor'){
+      html += '<div class="suave asig-linea">Stand: ' + (f.stand_numero ? '#'+f.stand_numero : '?') + ' · Empresa: ' + escaparHtml(f.empresa || '—') + ' · Vende: ' + escaparHtml(f.vende || '') + '</div>';
+    } else if(f.origen === 'talento'){
+      html += '<div class="suave asig-linea">Cargo: ' + escaparHtml(f.cargo || '') + '</div>';
+    } else if(f.origen === 'cortesia'){
+      html += '<div class="suave asig-linea">Código QR: ' + escaparHtml(f.codigo_qr || '—') + '</div>';
+    }
+    if(f.marcado_dia1_at){ html += '<div class="suave asig-linea">Entró Día 1: ' + f.marcado_dia1_at + '</div>'; }
+    if(f.marcado_dia2_at){ html += '<div class="suave asig-linea">Entró Día 2: ' + f.marcado_dia2_at + '</div>'; }
+    html += '</div>';
+    el.innerHTML += html;
+  });
+}
+
+async function buscarCedulaAdmin(){
+  var input = $('inputBuscarCedula');
+  var btn = $('btnBuscarCedula');
+  var el = $('resultadoBusqueda');
+  if(!input || !btn) return;
+  var ced = input.value.trim();
+  if(!ced){ el.innerHTML = '<p class="suave">Escribe una cédula para buscar.</p>'; return; }
+  btn.disabled = true;
+  btn.textContent = 'Buscando...';
+  el.innerHTML = '<p class="suave">Buscando...</p>';
+  try{
+    var r = await llamar('f_buscar_cedula', { p_token: ses.token, p_cedula: ced });
+    if(r && r.resultados){
+      pintarResultadoBusqueda(r.resultados);
+    } else {
+      el.innerHTML = '<p class="suave">No se encontraron resultados.</p>';
+    }
+  } catch (e){
+    console.error('Fallo en busqueda por cedula:', e.message || e);
+    el.innerHTML = '<p class="suave texto-rojo">Error al buscar: ' + escaparHtml(e.message || e) + '</p>';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Buscar';
+  }
 }
 
 if (!ses || ses.rol !== 'admin') {
@@ -727,6 +808,10 @@ if (!ses || ses.rol !== 'admin') {
   $('btnRotarPuerta').onclick = function(){ rotarPin('puerta'); };
   $('btnRotarSupervisor').onclick = function(){ rotarPin('supervisor'); };
   $('btnVolver').onclick = function(){ location.replace('dashboard.html'); };
+  $('btnBuscarCedula').onclick = buscarCedulaAdmin;
+  $('inputBuscarCedula').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); buscarCedulaAdmin(); }
+  });
   cargarEstado();
   cargarHistorial();
 }

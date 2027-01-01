@@ -1,9 +1,4 @@
 function $(id){ return document.getElementById(id); }
-function esc(t){
-  return String(t == null ? '' : t)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
 function boton(texto, clase, fn){
   var b = document.createElement('button');
   b.className = 'btn ' + clase;
@@ -26,7 +21,7 @@ function abrirModal(opts){
     var caja = document.createElement('div');
     caja.className = 'modal-caja' + (opts.grande ? ' modal-caja-grande' : '');
     caja.innerHTML =
-      '<h3 class="modal-titulo">' + esc(opts.titulo || '') + '</h3>' +
+      '<h3 class="modal-titulo">' + escaparHtml(opts.titulo || '') + '</h3>' +
       '<div class="modal-mensaje">' + (opts.mensaje || '') + '</div>' +
       '<div class="modal-botones"></div>';
     var contB = caja.querySelector('.modal-botones');
@@ -44,13 +39,6 @@ function abrirModal(opts){
     document.body.appendChild(fondo);
   });
 }
-function modalAlert(titulo, mensaje){ return abrirModal({titulo: titulo, mensaje: mensaje, botones: [{texto:'Aceptar', clase:'btn-verde', valor:true}]}); }
-function modalConfirm(titulo, mensaje, textoOk, textoCancel){
-  return abrirModal({titulo: titulo, mensaje: mensaje, botones: [
-    {texto: textoCancel || 'Cancelar', clase:'btn-gris', valor:false},
-    {texto: textoOk || 'Aceptar', clase:'btn-verde', valor:true}
-  ]});
-}
 
 function modalCompartirLink(opts){
   return new Promise(function(resolve){
@@ -59,12 +47,12 @@ function modalCompartirLink(opts){
     var caja = document.createElement('div');
     caja.className = 'modal-caja modal-caja-grande';
     caja.innerHTML =
-      '<h3 class="modal-titulo">' + esc(opts.titulo) + '</h3>' +
+      '<h3 class="modal-titulo">' + escaparHtml(opts.titulo) + '</h3>' +
       '<div class="modal-seccion">' +
         (opts.subtitulo ? '<p>' + opts.subtitulo + '</p>' : '') +
-        (opts.codigo ? '<p><b>Código:</b> ' + esc(opts.codigo) + '</p>' : '') +
+        (opts.codigo ? '<p><b>Código:</b> ' + escaparHtml(opts.codigo) + '</p>' : '') +
         '<p><b>Link:</b></p>' +
-        '<div class="codigo codigo-chico">' + esc(opts.link) + '</div>' +
+        '<div class="codigo codigo-chico">' + escaparHtml(opts.link) + '</div>' +
         (opts.ayuda ? '<p class="nota-form">' + opts.ayuda + '</p>' : '') +
       '</div>' +
       '<div class="fila fila-ini" id="filaShare"></div>' +
@@ -124,9 +112,9 @@ function modalDuplicados(duplicados){
                   : d.tipo === 'telefono' ? 'Teléfono' : d.tipo;
       var estadoTxt = d.activo ? '' : ' <span class="badge badge-no">Anulado</span>';
       return '<div class="dup-item">' +
-        '<span class="dup-tipo">' + esc(tipoTxt) + '</span>' +
-        '<span class="dup-org">' + esc(d.nombre_organizacion || '(sin nombre)') + '</span>' + estadoTxt +
-        '<div class="dup-sub">Responsable: ' + esc(d.responsable || '-') + '</div>' +
+        '<span class="dup-tipo">' + escaparHtml(tipoTxt) + '</span>' +
+        '<span class="dup-org">' + escaparHtml(d.nombre_organizacion || '(sin nombre)') + '</span>' + estadoTxt +
+        '<div class="dup-sub">Responsable: ' + escaparHtml(d.responsable || '-') + '</div>' +
       '</div>';
     }).join('');
 
@@ -269,16 +257,16 @@ function renderAliado(a){
     ? '<span class="badge badge-ok">🟢 Activo</span>'
     : '<span class="badge badge-no">🔴 Anulado</span>';
   var notaBadge = a.nota_duplicado
-    ? ' <span class="badge badge-nota">🏢 ' + esc(a.nota_duplicado) + '</span>'
+    ? ' <span class="badge badge-nota">🏢 ' + escaparHtml(a.nota_duplicado) + '</span>'
     : '';
-  head.innerHTML = '<strong>' + esc(a.nombre_organizacion || '(sin nombre)') + '</strong> ' + estadoBadge + notaBadge;
+  head.innerHTML = '<strong>' + escaparHtml(a.nombre_organizacion || '(sin nombre)') + '</strong> ' + estadoBadge + notaBadge;
   div.appendChild(head);
 
   var info = document.createElement('div');
   info.innerHTML =
-    '<p class="asig-linea">Responsable: <b>' + esc(a.responsable || '-') + '</b></p>' +
-    '<p class="asig-linea">Correo: <b>' + esc(a.correo || '-') + '</b></p>' +
-    '<p class="asig-linea">Teléfono: <b>' + esc(a.telefono || '-') + '</b></p>' +
+    '<p class="asig-linea">Responsable: <b>' + escaparHtml(a.responsable || '-') + '</b></p>' +
+    '<p class="asig-linea">Correo: <b>' + escaparHtml(a.correo || '-') + '</b></p>' +
+    '<p class="asig-linea">Teléfono: <b>' + escaparHtml(a.telefono || '-') + '</b></p>' +
     '<p class="asig-linea">Creado: ' + fechaCorta(a.creada_at) + '</p>';
   div.appendChild(info);
 
@@ -338,7 +326,7 @@ function renderAliado(a){
     var estBadge = (asi.estado === 'activa')
       ? '<span class="badge badge-ok">Activa</span>'
       : '<span class="badge badge-no">Anulada</span>';
-    top.innerHTML = '<span class="codigo codigo-chico codigo-mini6">' + esc(asi.codigo_link || '-') + '</span> ' + poolBadge + ' ' + estBadge;
+    top.innerHTML = '<span class="codigo codigo-chico codigo-mini6">' + escaparHtml(asi.codigo_link || '-') + '</span> ' + poolBadge + ' ' + estBadge;
     box.appendChild(top);
 
     var l1 = document.createElement('p');
@@ -355,7 +343,7 @@ function renderAliado(a){
       var raz = document.createElement('p');
       raz.className = 'asig-linea';
       raz.style.color = 'var(--rojo)';
-      raz.innerHTML = 'Razón de anulación: <b>' + esc(asi.razon_anulacion) + '</b>';
+      raz.innerHTML = 'Razón de anulación: <b>' + escaparHtml(asi.razon_anulacion) + '</b>';
       box.appendChild(raz);
     }
 
@@ -428,7 +416,7 @@ async function cargarAliados(){
     }
     renderAliados(arr);
   } catch (e) {
-    $('contenedorAliados').innerHTML = '<p class="suave centrado">No se pudo cargar la lista: ' + esc(e.message) + '</p>';
+    $('contenedorAliados').innerHTML = '<p class="suave centrado">No se pudo cargar la lista: ' + escaparHtml(e.message) + '</p>';
   }
 }
 
@@ -452,7 +440,7 @@ function abrirModalAmpliar(a, asi){
 
     caja.innerHTML = 
       '<h3 class="modal-titulo">➕ Ampliar cupones</h3>' +
-      '<p class="asig-linea">Aliado: <b>' + esc(a.nombre_organizacion) + '</b> · Asignación: <b>' + esc(asi.codigo_link) + '</b></p>' +
+      '<p class="asig-linea">Aliado: <b>' + escaparHtml(a.nombre_organizacion) + '</b> · Asignación: <b>' + escaparHtml(asi.codigo_link) + '</b></p>' +
       '<p class="asig-linea suave mb-12">' + textoPool(asi) + '</p>' +
       '<div class="modal-seccion">' +
         '<h4>Nuevos cupones</h4>' +
@@ -530,11 +518,9 @@ function abrirModalAmpliar(a, asi){
         if (fondo.parentNode) fondo.parentNode.removeChild(fondo);
         resolve(r);
         
-        await modalAlert('✅ Cupones ampliados', 
-          'Se agregaron cupones correctamente.<br><br>' +
+        await modalAlert('Se agregaron cupones correctamente.<br><br>' +
           'Antes: <b>' + r.cupones_antes + '</b><br>' +
-          'Ahora: <b>' + r.cupones_despues + '</b>'
-        );
+          'Ahora: <b>' + r.cupones_despues + '</b>', '✅ Cupones ampliados');
         await cargarAliados();
         
       } catch (e) {
@@ -562,7 +548,7 @@ function abrirModalAnularAsignacion(a, asi){
 
     caja.innerHTML =
       '<h3 class="modal-titulo titulo-rojo">🚫 Anular asignación</h3>' +
-      '<p class="asig-linea">Aliado: <b>' + esc(a.nombre_organizacion) + '</b> · Asignación: <b>' + esc(asi.codigo_link) + '</b></p>' +
+      '<p class="asig-linea">Aliado: <b>' + escaparHtml(a.nombre_organizacion) + '</b> · Asignación: <b>' + escaparHtml(asi.codigo_link) + '</b></p>' +
       '<div class="aviso-rojo-box">' +
         '<b>⚠️ Esta acción no se puede deshacer desde esta pantalla.</b><br>' +
         'La asignación quedará anulada y sus cupones no usados quedarán sin efecto. ' +
@@ -628,10 +614,8 @@ function abrirModalAnularAsignacion(a, asi){
         if (fondo.parentNode) fondo.parentNode.removeChild(fondo);
         resolve(r);
 
-        await modalAlert('✅ Asignación anulada',
-          'La asignación <b>' + esc(asi.codigo_link || '') + '</b> quedó anulada.<br><br>' +
-          'Premios anulados: <b>' + paTxt + '</b>'
-        );
+        await modalAlert('La asignación <b>' + escaparHtml(asi.codigo_link || '') + '</b> quedó anulada.<br><br>' +
+          'Premios anulados: <b>' + paTxt + '</b>', '✅ Asignación anulada');
         await cargarAliados();
 
       } catch (e){
@@ -661,7 +645,7 @@ function abrirModalAnularAliado(a){
 
     caja.innerHTML =
       '<h3 class="modal-titulo titulo-rojo">🚫 Dar de baja al aliado</h3>' +
-      '<p class="asig-linea">Aliado: <b>' + esc(a.nombre_organizacion) + '</b> · Responsable: <b>' + esc(a.responsable || '-') + '</b></p>' +
+      '<p class="asig-linea">Aliado: <b>' + escaparHtml(a.nombre_organizacion) + '</b> · Responsable: <b>' + escaparHtml(a.responsable || '-') + '</b></p>' +
       '<div class="nota-info">' +
         '<b>¿Para qué sirve?</b> Da de baja al aliado del <b>programa completo</b>: él y todos sus pools dejan de operar. Úsala solo cuando el aliado sale definitivamente.<br>' +
         '<b>¿En qué se diferencia de "Anular"?</b> El botón Anular vive dentro de una asignación y retira un solo pool, dejando al aliado activo. Esta opción los retira a todos de una vez.' +
@@ -733,11 +717,9 @@ function abrirModalAnularAliado(a){
         if (fondo.parentNode) fondo.parentNode.removeChild(fondo);
         resolve(r);
 
-        await modalAlert('✅ Aliado dado de baja',
-          'El aliado <b>' + esc(a.nombre_organizacion || '') + '</b> quedó dado de baja.<br><br>' +
+        await modalAlert('El aliado <b>' + escaparHtml(a.nombre_organizacion || '') + '</b> quedó dado de baja.<br><br>' +
           'Asignaciones anuladas: <b>' + cnt(r.asignaciones_anuladas) + '</b><br>' +
-          'Premios anulados: <b>' + cnt(r.premios_anulados) + '</b>'
-        );
+          'Premios anulados: <b>' + cnt(r.premios_anulados) + '</b>', '✅ Aliado dado de baja');
         await cargarAliados();
 
       } catch (e){
@@ -763,7 +745,7 @@ function abrirModalAgregarAsignacion(a){
     caja.className = 'modal-caja modal-caja-grande';
     caja.innerHTML =
       '<h3 class="modal-titulo">➕ Agregar asignación</h3>' +
-      '<p class="asig-linea">Aliado: <b>' + esc(a.nombre_organizacion) + '</b> · Responsable: <b>' + esc(a.responsable || '-') + '</b></p>' +
+      '<p class="asig-linea">Aliado: <b>' + escaparHtml(a.nombre_organizacion) + '</b> · Responsable: <b>' + escaparHtml(a.responsable || '-') + '</b></p>' +
       '<div class="nota-info">' +
         'Se creará una <b>asignación nueva</b> con su propio código ASI- y su propio link. ' +
         'Sus cupones son independientes de las asignaciones anteriores del aliado.' +
@@ -787,8 +769,7 @@ function abrirModalAgregarAsignacion(a){
     var selPool = caja.querySelector('#gPool');
     selPool.onchange = async function(){
       if (selPool.value === 'por_dia'){
-        await modalAlert('Disponible próximamente',
-          'El pool <b>por día</b> se habilitará en una próxima etapa.<br><br>Por ahora se trabaja solo con pool <b>Único</b>.');
+        await modalAlert('El pool <b>por día</b> se habilitará en una próxima etapa.<br><br>Por ahora se trabaja solo con pool <b>Único</b>.', 'Disponible próximamente');
         selPool.value = 'unico';
       }
     };
@@ -850,7 +831,7 @@ function abrirModalAgregarAsignacion(a){
 
         await modalCompartirLink({
           titulo: '✅ Asignación creada',
-          subtitulo: '<b>' + esc(a.nombre_organizacion || '') + '</b>',
+          subtitulo: '<b>' + escaparHtml(a.nombre_organizacion || '') + '</b>',
           codigo: codigo,
           link: link,
           ayuda: 'Este link es la llave de esta asignación nueva. Compártelo con el aliado.',
@@ -913,8 +894,7 @@ function abrirModalNuevoAliado(){
     var selPool = caja.querySelector('#nPool');
     selPool.onchange = async function(){
       if (selPool.value === 'por_dia'){
-        await modalAlert('Disponible próximamente',
-          'El pool <b>por día</b> se habilitará en una próxima etapa.<br><br>Por ahora se trabaja solo con pool <b>Único</b>.');
+        await modalAlert('El pool <b>por día</b> se habilitará en una próxima etapa.<br><br>Por ahora se trabaja solo con pool <b>Único</b>.', 'Disponible próximamente');
         selPool.value = 'unico';
       }
     };
@@ -965,7 +945,8 @@ function abrirModalNuevoAliado(){
         });
         if (Array.isArray(rDup)) dup = rDup;
       } catch (e){
-        msg.textContent = 'No se pudo verificar duplicados: ' + e.message;
+        console.error('No se pudo verificar duplicados:', e.message || e);
+        msg.textContent = 'No se pudo verificar duplicados. Intenta de nuevo.';
         msg.style.color = 'var(--rojo)';
         bCrear.disabled = false;
         bCrear.textContent = 'Crear aliado';
@@ -1019,7 +1000,8 @@ function abrirModalNuevoAliado(){
           nota_duplicado: notaDup
         }}));
       } catch (e){
-        msg.textContent = 'Fallo: ' + e.message;
+        console.error('No se pudo crear aliado:', e.message || e);
+        msg.textContent = 'No se pudo crear el aliado. Intenta de nuevo.';
         msg.style.color = 'var(--rojo)';
         bCrear.disabled = false;
         bCrear.textContent = 'Crear aliado';
@@ -1043,7 +1025,7 @@ async function nuevoAliado(){
 
   await modalCompartirLink({
     titulo: '✅ Aliado creado',
-    subtitulo: '<b>' + esc(org) + '</b> · ' + esc(resp),
+    subtitulo: '<b>' + escaparHtml(org) + '</b> · ' + escaparHtml(resp),
     codigo: codigo,
     link: link,
     ayuda: 'Este link es la llave del aliado. Compártelo con él.',

@@ -1,9 +1,4 @@
 function $(id){ return document.getElementById(id); }
-function esc(t){
-  return String(t == null ? '' : t)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
 function aviso(id, texto, ok){
   var el = $(id);
   el.textContent = texto;
@@ -36,7 +31,7 @@ function abrirModal(opts){
     caja.className = 'modal-caja' + (opts.grande ? ' modal-caja-grande' : '');
     caja.setAttribute('tabindex', '-1');
     caja.innerHTML =
-      '<h3 class="modal-titulo" id="modal-t-cort-' + id + '">' + esc(opts.titulo || '') + '</h3>' +
+      '<h3 class="modal-titulo" id="modal-t-cort-' + id + '">' + escaparHtml(opts.titulo || '') + '</h3>' +
       '<div class="modal-mensaje">' + (opts.mensaje || '') + '</div>' +
       '<div class="modal-botones"></div>';
     var contB = caja.querySelector('.modal-botones');
@@ -238,7 +233,7 @@ async function crearCortesia(){
 
     var soloDia1 = await modalConfirm(
       'Premiación',
-      'Se creará la premiación de <strong>' + esc(pnom + ' ' + pape) + '</strong> (' + pcup + ' cupones).<br><br>¿Es <strong>solo para el Día 1</strong> (por defecto) o también para el <strong>Día 2</strong>?',
+      'Se creará la premiación de <strong>' + escaparHtml(pnom + ' ' + pape) + '</strong> (' + pcup + ' cupones).<br><br>¿Es <strong>solo para el Día 1</strong> (por defecto) o también para el <strong>Día 2</strong>?',
       'Solo Día 1',
       'Día 1 y Día 2'
     );
@@ -251,13 +246,13 @@ async function crearCortesia(){
         p_concurso: pcon, p_cupones_total: pcup, p_aliado: pali, p_dia1: d1, p_dia2: d2
       });
       if (!codigoP) { await modalAlert('Sesión expirada', 'Entra de nuevo con tu PIN.'); return; }
-      if (String(codigoP).indexOf('ERR_') === 0) { await modalAlert('Error', esc(msgErrorCortesia(codigoP))); return; }
+      if (String(codigoP).indexOf('ERR_') === 0) { await modalAlert('Error', escaparHtml(msgErrorCortesia(codigoP))); return; }
       aviso('msgCortesia', 'Premiación creada (' + diasTexto(d1, d2) + '). La verás en "⭐ Última cortesía creada".', true);
       $('kPNom').value = ''; $('kPApe').value = ''; $('kPCed').value = ''; $('kPCon').value = ''; $('kPAli').value = ''; $('kPCup').value = '';
       flashCodigo = codigoP;
       await cargarCortesias();
     } catch (e) {
-      await modalAlert('Error al crear', esc('Fallo: ' + e.message));
+      await modalAlert('Error al crear', escaparHtml('Fallo: ' + e.message));
     }
     return;
   }
@@ -290,12 +285,12 @@ async function crearCortesia(){
       var org = $('kOrg').value.trim();
       if (!org) { await modalAlert('Falta la organización', 'Escriba el nombre de la organización.'); return; }
       var r1 = leerFilas('rowsDia1');
-      if (r1.error) { await modalAlert('Datos incompletos', esc(r1.error)); return; }
+      if (r1.error) { await modalAlert('Datos incompletos', escaparHtml(r1.error)); return; }
       if (r1.personas.length === 0) { await modalAlert('Lista vacía', 'Agregue al menos una persona a la lista del Día 1.'); return; }
       var personas2 = [];
       if (d2) {
         var r2 = leerFilas('rowsDia2');
-        if (r2.error) { await modalAlert('Datos incompletos', esc(r2.error)); return; }
+        if (r2.error) { await modalAlert('Datos incompletos', escaparHtml(r2.error)); return; }
         personas2 = (r2.personas.length > 0) ? r2.personas : r1.personas.slice();
       }
       codigo = await llamar('f_admin_crear_cortesia_lista', {
@@ -304,14 +299,14 @@ async function crearCortesia(){
       });
     }
     if (!codigo) { await modalAlert('Sesión expirada', 'Entra de nuevo con tu PIN.'); return; }
-    if (String(codigo).indexOf('ERR_') === 0) { await modalAlert('Error', esc(msgErrorCortesia(codigo))); return; }
+    if (String(codigo).indexOf('ERR_') === 0) { await modalAlert('Error', escaparHtml(msgErrorCortesia(codigo))); return; }
     aviso('msgCortesia', 'Cortesía creada (' + diasTexto(d1, d2) + '). La verás abajo en "⭐ Última cortesía creada".', true);
     $('rowsDia1').innerHTML = ''; $('rowsDia2').innerHTML = '';
     $('kOrg').value = ''; $('kNom').value = ''; $('kApe').value = ''; $('kCed').value = '';
     flashCodigo = codigo;
     await cargarCortesias();
   } catch (e) {
-    await modalAlert('Error al crear', esc('Fallo al crear: ' + e.message));
+    await modalAlert('Error al crear', escaparHtml('Fallo al crear: ' + e.message));
   }
 }
 
@@ -334,15 +329,15 @@ function renderUltimaCreada(){
 
   var extra = '';
   if (c.tipo === 'premiacion'){
-    extra = '<p class="suave">🏆 Concurso: ' + esc(c.concurso || '-') + (c.aliado ? ' · 🤝 Aliado: ' + esc(c.aliado) : '') + ' · 🎟️ ' + (c.cupones_total || 0) + ' cupones · Canjeados: ' + (c.cupones_consumidos || 0) + (c.canjeado_at ? ' el ' + fechaBonita(c.canjeado_at) + ' (Día ' + (c.canjeado_dia||'-') + ')' : '') + '</p>';
+    extra = '<p class="suave">🏆 Concurso: ' + escaparHtml(c.concurso || '-') + (c.aliado ? ' · 🤝 Aliado: ' + escaparHtml(c.aliado) : '') + ' · 🎟️ ' + (c.cupones_total || 0) + ' cupones · Canjeados: ' + (c.cupones_consumidos || 0) + (c.canjeado_at ? ' el ' + fechaBonita(c.canjeado_at) + ' (Día ' + (c.canjeado_dia||'-') + ')' : '') + '</p>';
   }
 
   var info = document.createElement('div');
   info.innerHTML =
-    '<div><strong>' + esc(tituloCortesia(c)) + '</strong> ' + badgeTipo + ' ' +
-    '<span class="badge badge-morado">' + esc(c.tipo === 'premiacion' ? 'Premiación' : razonLegible(c.razon, c.causa)) + '</span> ' +
+    '<div><strong>' + escaparHtml(tituloCortesia(c)) + '</strong> ' + badgeTipo + ' ' +
+    '<span class="badge badge-morado">' + escaparHtml(c.tipo === 'premiacion' ? 'Premiación' : razonLegible(c.razon, c.causa)) + '</span> ' +
     badgeEstado + ' ' + badgeCongelada + '</div>' +
-    '<p class="suave">' + esc(diasTexto(c.dia1, c.dia2)) + ' · ' + c.total_personas + ' persona(s) · Creada el ' + fechaBonita(c.creada_at) + '</p>' + extra;
+    '<p class="suave">' + escaparHtml(diasTexto(c.dia1, c.dia2)) + ' · ' + c.total_personas + ' persona(s) · Creada el ' + fechaBonita(c.creada_at) + '</p>' + extra;
   contU.appendChild(info);
 
   var cajaLink = document.createElement('div');
@@ -391,7 +386,7 @@ function renderHistorico(){
     return textoBuscable(c).indexOf(filtro) !== -1;
   });
   if (!visibles.length){
-    cont.innerHTML = '<p class="suave">No hay cortesías que coincidan con "' + esc(filtro) + '".</p>';
+    cont.innerHTML = '<p class="suave">No hay cortesías que coincidan con "' + escaparHtml(filtro) + '".</p>';
     actualizarContador(0, cortesiasCache.length);
     return;
   }
@@ -421,15 +416,15 @@ function renderHistorico(){
     else { estado = '<span class="badge badge-ok">Activa</span>'; }
     var tipoTxt = (c.tipo === 'lista') ? 'Lista' : (c.tipo === 'premiacion' ? 'Premiación' : 'Individual');
     var razonOConcurso;
-    if (c.tipo === 'premiacion'){ razonOConcurso = '🏆 ' + esc(c.concurso || '-'); }
-    else { razonOConcurso = esc(razonLegible(c.razon, c.causa)); }
-    var aliadoTxt = c.aliado ? esc(c.aliado) : '-';
+    if (c.tipo === 'premiacion'){ razonOConcurso = '🏆 ' + escaparHtml(c.concurso || '-'); }
+    else { razonOConcurso = escaparHtml(razonLegible(c.razon, c.causa)); }
+    var aliadoTxt = c.aliado ? escaparHtml(c.aliado) : '-';
     tr.innerHTML =
-      '<td>' + esc(tituloCortesia(c)) + '<div class="estado-mini">' + esc(c.codigo_link) + '</div></td>' +
+      '<td>' + escaparHtml(tituloCortesia(c)) + '<div class="estado-mini">' + escaparHtml(c.codigo_link) + '</div></td>' +
       '<td>' + tipoTxt + '</td>' +
       '<td>' + razonOConcurso + '</td>' +
       '<td>' + aliadoTxt + '</td>' +
-      '<td>' + esc(diasTexto(c.dia1, c.dia2)) + '</td>' +
+      '<td>' + escaparHtml(diasTexto(c.dia1, c.dia2)) + '</td>' +
       '<td class="reclamadas">' + textoReclamadas(c) + '</td>' +
       '<td>' + estado + '</td>' +
       '<td class="acciones"></td>';
@@ -490,7 +485,7 @@ async function cargarCortesias(){
     renderUltimaCreada();
     renderHistorico();
   } catch (e) {
-    $('contenedorHistorico').innerHTML = '<p class="suave">No se pudo cargar la lista: ' + esc(e.message) + '</p>';
+    $('contenedorHistorico').innerHTML = '<p class="suave">No se pudo cargar la lista: ' + escaparHtml(e.message) + '</p>';
   }
 }
 
@@ -516,7 +511,7 @@ async function abrirModalEdicion(c){
   var caja = document.createElement('div');
   caja.className = 'modal-caja modal-caja-grande';
   caja.innerHTML =
-    '<h3 class="modal-titulo">' + (soloLectura ? '👁️ Detalle' : '✏️ Editar') + (esPremiacion ? ' premiación' : ' cortesía') + ' — ' + esc(tituloCortesia(c)) + '</h3>' +
+    '<h3 class="modal-titulo">' + (soloLectura ? '👁️ Detalle' : '✏️ Editar') + (esPremiacion ? ' premiación' : ' cortesía') + ' — ' + escaparHtml(tituloCortesia(c)) + '</h3>' +
     '<div class="modal-seccion">' +
       '<h4>' + (esPremiacion ? 'Datos del ganador y concurso' : 'Datos generales') + '</h4>' +
       (esPremiacion ? (
@@ -626,11 +621,11 @@ async function abrirModalEdicion(c){
       bloq.className = 'dia-bloque' + (cerrado ? ' cerrado' : '');
       var personas = l.personas || [];
       var headerBadge = cerrado ? ' <span class="badge badge-congelada">🔒 Cerrado</span>' : '';
-      var html = '<h5>Día ' + l.dia + ' — código ' + esc(l.codigo_corto) + ' (' + personas.length + ')' + headerBadge + '</h5>';
+      var html = '<h5>Día ' + l.dia + ' — código ' + escaparHtml(l.codigo_corto) + ' (' + personas.length + ')' + headerBadge + '</h5>';
       if (!personas.length){ html += '<p class="suave">Sin personas.</p>'; }
       else {
         personas.forEach(function(p){
-          html += '<div class="persona-lista">' + esc(p.nombre) + ' ' + esc(p.apellido) + ' — CI ' + esc(cedulaMascara(p.cedula)) + ' <span class="estado-mini">(' + esc(p.estado) + ')</span></div>';
+          html += '<div class="persona-lista">' + escaparHtml(p.nombre) + ' ' + escaparHtml(p.apellido) + ' — CI ' + escaparHtml(cedulaMascara(p.cedula)) + ' <span class="estado-mini">(' + escaparHtml(p.estado) + ')</span></div>';
         });
       }
       if (cerrado){ html += '<p class="aviso-dia-cerrado">🔒 Día ' + l.dia + ' cerrado. No admite cambios.</p>'; }
@@ -657,7 +652,7 @@ async function abrirModalEdicion(c){
       var nom = fila.querySelector('.aNom').value.trim(); var ape = fila.querySelector('.aApe').value.trim(); var ced = fila.querySelector('.aCed').value.trim();
       if (!nom || !ape || !ced){ await modalAlert('Faltan datos', 'Nombre, apellido y cédula son obligatorios.'); return; }
       var r = await llamar('f_admin_cortesia_agregar_persona', { p_token: ses.token, p_codigo_link: c.codigo_link, p_dia: dia, p_nombre: nom, p_apellido: ape, p_cedula: ced });
-      if (r !== 'ok'){ await modalAlert('Error', esc(msgErrorCortesia(r))); return; }
+      if (r !== 'ok'){ await modalAlert('Error', escaparHtml(msgErrorCortesia(r))); return; }
       flashCodigo = c.codigo_link; await cargarCortesias(); abrirModalEdicion(c);
     };
   });
@@ -679,7 +674,7 @@ async function abrirModalEdicion(c){
         } catch(e){ errCount++; lastErr = e.message; }
       }
       flashCodigo = c.codigo_link; await cargarCortesias();
-      if (errCount > 0){ await modalAlert('Copia parcial', 'Se copiaron ' + okCount + '. ' + errCount + ' no. Último: ' + esc(msgErrorCortesia(lastErr))); }
+      if (errCount > 0){ await modalAlert('Copia parcial', 'Se copiaron ' + okCount + '. ' + errCount + ' no. Último: ' + escaparHtml(msgErrorCortesia(lastErr))); }
       abrirModalEdicion(c);
     };
   });
@@ -713,26 +708,26 @@ async function abrirModalEdicion(c){
             p_token: ses.token, p_codigo_link: c.codigo_link,
             p_nombre: pnom, p_apellido: pape, p_cedula: pced, p_concurso: pcon, p_cupones_total: pcup, p_aliado: pali
           });
-          if (rP !== 'ok'){ await modalAlert('Error', esc(msgErrorCortesia(rP))); return; }
+          if (rP !== 'ok'){ await modalAlert('Error', escaparHtml(msgErrorCortesia(rP))); return; }
         } else {
           var razon = selR.value;
           var causa = eCausa.value.trim();
           if (razon === 'otros' && !causa){ await modalAlert('Falta la causa', 'Debe indicar la causa.'); return; }
           var r1 = await llamar('f_admin_editar_cortesia', { p_token: ses.token, p_codigo_link: c.codigo_link, p_razon: razon, p_causa: causa || null });
-          if (r1 !== 'ok'){ await modalAlert('Error', esc(msgErrorCortesia(r1))); return; }
+          if (r1 !== 'ok'){ await modalAlert('Error', escaparHtml(msgErrorCortesia(r1))); return; }
           if (d.tipo === 'lista'){
             var r2 = await llamar('f_admin_editar_cortesia_datos', { p_token: ses.token, p_codigo_link: c.codigo_link, p_nombre_organizacion: eOrg.value.trim() });
-            if (r2 !== 'ok'){ await modalAlert('Error', esc(msgErrorCortesia(r2))); return; }
+            if (r2 !== 'ok'){ await modalAlert('Error', escaparHtml(msgErrorCortesia(r2))); return; }
           } else {
             var r3 = await llamar('f_admin_editar_cortesia_datos', { p_token: ses.token, p_codigo_link: c.codigo_link, p_nombre: eNom.value.trim(), p_apellido: eApe.value.trim(), p_cedula: eCed.value.trim() });
-            if (r3 !== 'ok'){ await modalAlert('Error', esc(msgErrorCortesia(r3))); return; }
+            if (r3 !== 'ok'){ await modalAlert('Error', escaparHtml(msgErrorCortesia(r3))); return; }
           }
         }
         if (fondo.parentNode) fondo.parentNode.removeChild(fondo);
         modalEdicionAbierto = null;
         flashCodigo = c.codigo_link;
         await cargarCortesias();
-      } catch (e) { await modalAlert('Error al guardar', esc('Fallo: ' + e.message)); }
+      } catch (e) { await modalAlert('Error al guardar', escaparHtml('Fallo: ' + e.message)); }
     };
     contB.appendChild(bGuardar);
   }
@@ -748,7 +743,7 @@ async function extenderDia(c, dia){
     'Sí, extender', 'Cancelar');
   if (!ok) return;
   var r = await llamar('f_admin_cortesia_agregar_dia', { p_token: ses.token, p_codigo_link: c.codigo_link, p_dia: dia });
-  if (r !== 'ok'){ await modalAlert('Error', esc(msgErrorCortesia(r))); return; }
+  if (r !== 'ok'){ await modalAlert('Error', escaparHtml(msgErrorCortesia(r))); return; }
   flashCodigo = c.codigo_link; await cargarCortesias(); abrirModalEdicion(c);
 }
 async function quitarDia(c, dia){
@@ -757,7 +752,7 @@ async function quitarDia(c, dia){
     'Sí, quitar', 'Cancelar');
   if (!ok) return;
   var r = await llamar('f_admin_cortesia_quitar_dia', { p_token: ses.token, p_codigo_link: c.codigo_link, p_dia: dia });
-  if (r !== 'ok'){ await modalAlert('Error', esc(msgErrorCortesia(r))); return; }
+  if (r !== 'ok'){ await modalAlert('Error', escaparHtml(msgErrorCortesia(r))); return; }
   flashCodigo = c.codigo_link; await cargarCortesias(); abrirModalEdicion(c);
 }
 async function anularCortesia(c){
@@ -775,9 +770,9 @@ async function anularCortesia(c){
   if (!ok) return;
   try {
     var r = await llamar('f_admin_anular_cortesia', { p_token: ses.token, p_codigo_link: c.codigo_link });
-    if (r !== 'ok'){ await modalAlert('Error', esc(msgErrorCortesia(r))); return; }
+    if (r !== 'ok'){ await modalAlert('Error', escaparHtml(msgErrorCortesia(r))); return; }
     flashCodigo = c.codigo_link; await cargarCortesias();
-  } catch (e) { await modalAlert('Error al anular', esc('Fallo: ' + e.message)); }
+  } catch (e) { await modalAlert('Error al anular', escaparHtml('Fallo: ' + e.message)); }
 }
 
 if (!ses || ses.rol !== 'admin') {

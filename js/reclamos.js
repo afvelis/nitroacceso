@@ -168,7 +168,7 @@
         setMensaje(zonaMsg, texto, true);
         // C1 (norma v2.2): la sesión expirada impide continuar: modal propio.
         if(error === 'SESION'){
-          try{ await NA.avisar(texto, 'Sesión expirada'); }catch(e2){ /* sin modal: queda el mensaje en la tarjeta */ }
+          try{ await modalAlert(texto, 'Sesión expirada'); }catch(e2){ /* sin modal: queda el mensaje en la tarjeta */ }
         }
       }catch(e){
         btn.disabled = false;
@@ -205,9 +205,9 @@
       aviso.textContent = 'Tu sesión expiró. Entra de nuevo con tu PIN.';
       zona.appendChild(aviso);
       // C1 (norma v2.2): la sesión expirada impide continuar: además del mensaje
-      // en la tarjeta, aviso con el modal propio de la app (NA.avisar, del
-      // helper compartido js/modales.js, cargado por la página).
-      try{ await NA.avisar('Tu sesión expiró. Entra de nuevo con tu PIN.', 'Sesión expirada'); }catch(e2){ /* sin modal: queda el mensaje en la tarjeta */ }
+      // en la tarjeta, aviso con el modal propio de la app (modalAlert, del
+      // helper compartido js/ui-modals.js, cargado por la página).
+      try{ await modalAlert('Tu sesión expiró. Entra de nuevo con tu PIN.', 'Sesión expirada'); }catch(e2){ /* sin modal: queda el mensaje en la tarjeta */ }
       return;
     }
     if(!lista.length){

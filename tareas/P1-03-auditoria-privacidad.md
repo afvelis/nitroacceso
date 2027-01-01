@@ -237,3 +237,5 @@ despliegue obligatorio: migración primero (staging y producción), frontend des
 **Evidencia:** `pg_get_functiondef` de las 4 RPC de 0016 (confirmadas con `f_cedula_mascara`), conteo de `audit_log` (0 filas), consulta de `proname like 'registrar_auditoria'` (existe), consulta de `pg_get_functiondef` like `%registrar_auditoria%` (8 RPCs).
 
 **P1-03 marcada como COMPLETA.**
+
+**01/01/2027 — 0018 RE-APLICADA en producción tras aplicar la 0010:** la 0010 (que faltaba en producción) pisa `f_login` y `f_puerta_cerrar_lista` con versiones sin auditoría; se re-aplicó la 0018 completa en `nitrotalentos` y se verificó: `f_login_audita=true`, `f_login_usa_pin_supervisor=true`, `cerrar_lista_audita=true`, `cerrar_lista_usa_acciones=true`, `rpcs_con_auditoria_de_8=8`. El 28/11 la 0018 se había dado por aplicada "por catálogo" sin probar login real (ver `DECISIONES.md` 01/01/2027).

@@ -1,9 +1,4 @@
 function $(id){ return document.getElementById(id); }
-function esc(t){
-  return String(t == null ? '' : t)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
 function avisoMsg(id, texto, ok){
   var el = $(id);
   el.textContent = texto;
@@ -171,9 +166,9 @@ function renderLinkItem(item, cont, idx){
   div.className = 'item';
   var renovado = !!linksRenovados[item.codigo];
   div.innerHTML =
-    '<div><strong>' + esc(item.titulo) + '</strong>' +
+    '<div><strong>' + escaparHtml(item.titulo) + '</strong>' +
     (renovado ? '<span class="badge-renov">Renovado</span>' : '') + '</div>' +
-    '<div class="codigo">' + esc(link) + '</div>' +
+    '<div class="codigo">' + escaparHtml(link) + '</div>' +
     (renovado ? '<p class="suave nota-renovado">El link anterior de este registro quedo anulado: usa y reenvia solo este.</p>' : '') +
     '<div class="fila"></div>' +
     '<div class="panel-edit" hidden></div>';
@@ -291,7 +286,7 @@ async function abrirPanelEdit(panel, item, idx){
           p_cupo: parseInt(iC.value, 10),
           p_tipo: iT.value
         });
-      } catch (e) { msg.textContent = 'No se pudo conectar: ' + e.message; msg.style.color = 'var(--aviso)'; return; }
+      } catch (e) { console.error('No se pudo conectar:', e.message || e); msg.textContent = 'No se pudo conectar con la base. Intenta de nuevo.'; msg.style.color = 'var(--aviso)'; return; }
       if (r && r.indexOf('STD-') === 0) {
         linksRenovados[r] = true;
         avisoMsg('msgLinks', 'Guardado. Usted modifico este link con parametros nuevos: se genero un link nuevo y el anterior quedo anulado. Reenvie el link nuevo al contacto del stand.', false);
@@ -308,7 +303,7 @@ async function abrirPanelEdit(panel, item, idx){
         p_codigo_link: item.codigo,
         p_nombre: iNT.value.trim()
       });
-    } catch (e) { msg.textContent = 'No se pudo conectar: ' + e.message; msg.style.color = 'var(--aviso)'; return; }
+    } catch (e) { console.error('No se pudo conectar:', e.message || e); msg.textContent = 'No se pudo conectar con la base. Intenta de nuevo.'; msg.style.color = 'var(--aviso)'; return; }
     if (r === 'ok') {
       avisoMsg('msgLinks', 'Cambios guardados correctamente.', true);
       await cargarMisLinks();
@@ -401,4 +396,61 @@ function salir(){
   avisoMsg('msgTalento', '', true);
   avisoMsg('msgStand', '', true);
   avisoMsg('msgLinks', '', true);
+}
+
+// ===== Inicializacion: event listeners =====
+$('btnEntrar').onclick = entrar;
+$('inCodigo').addEventListener('keydown', function(e) {
+  if(e.key === 'Enter') { e.preventDefault(); btnEntrar.click(); }
+});
+
+// Form talentos
+$('btnCrearTalento').onclick = async function(){
+  var nombre = $('tNombre').value.trim();
+  var correo = $('tCorreo').value.trim();
+  var dia1 = $('tDia1').checked;
+  var dia2 = $('tDia2').checked;
+  if(!nombre){ avisoMsg('msgTalento', 'Escribe el nombre del talento.', false); return; }
+  if(!dia1 && !dia2){ avisoMsg('msgTalento', 'Marca al menos un dia.', false); return; }
+  if(!correo){ avisoMsg('msgTalento', 'Escribe el correo unico del representante.', false); return; }
+  var dias = [];
+  if(dia1) dias.push(1);
+  if(dia2) dias.push(2);
+  await crearTalento(nombre, correo, dias);
+};
+
+// Form stands
+$('btnCrearStand').onclick = async function(){
+  var nombre = $('sNombre').value.trim();
+  var numero = $('sNumero').value.trim();
+  var cupo = parseInt($('sCupo').value, 10);
+  var tipo = $('sTipo').value;
+  var correo = $('sCorreo').value.trim();
+  if(!nombre){ avisoMsg('msgStand', 'Escribe el nombre del stand.', false); return; }
+  if(!numero){ avisoMsg('msgStand', 'Escribe el numero del stand.', false); return; }
+  if(!cupo || cupo < 1){ avisoMsg('msgStand', 'El cupo debe ser al menos 1.', false); return; }
+  if(!correo){ avisoMsg('msgStand', 'Escribe el correo unico del contacto.', false); return; }
+  await crearStand(nombre, numero, cupo, tipo, correo);
+};
+
+// Salir
+$('btnSalirCoord').onclick = salir;
+
+// Cargar datos desde sessionStorage si ya logueado
+if(sessionStorage.getItem('na_coord')){
+  (async function(){
+    try {
+      var saved = JSON.parse(sessionStorage.getItem('na_coord'));
+      if(saved && saved.codigo){
+        coord = saved;
+        misLinks = saved.misLinks || [];
+        mostrarTrabajo();
+        if(misLinks.length){
+          await cargarMisLinks();
+        }
+      }
+    } catch(e) {
+      sessionStorage.removeItem('na_coord');
+    }
+  })();
 }

@@ -74,6 +74,16 @@ li{margin:4px 0;}
     <a href="dashboard.html" class="btn btn-gris">← Volver al dashboard</a>
   </div>
 
+  <section class="tarjeta" id="busqueda">
+    <h2>🔍 Buscar por cédula</h2>
+    <p class="suave">Escribe una cédula para ver todas las ocurrencias en vendedores, talentos y cortesías.</p>
+    <div class="fila fila-mt0">
+      <input type="text" id="inputBuscarCedula" placeholder="Escribe la cédula..." autocomplete="off">
+      <button class="btn" id="btnBuscarCedula">Buscar</button>
+    </div>
+    <div id="resultadoBusqueda" class="suave" style="margin-top:10px" role="status" aria-live="polite"></div>
+  </section>
+
   <section class="tarjeta" id="edicion">
     <h2>Edicion de listas</h2>
     <p id="estadoEdicion" class="suave">Consultando estado...</p>

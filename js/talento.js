@@ -1,9 +1,4 @@
 function $(id){ return document.getElementById(id); }
-function esc(t){
-  return String(t == null ? '' : t)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
 function pinta(el, texto, ok){
   el.textContent = texto;
   // P0-04 fase 4b: el color se aplica por clase (texto-ok / texto-aviso) y no por
@@ -85,8 +80,8 @@ function modalAviso(mensaje, titulo){
     fondo.setAttribute('aria-modal', 'true');
     fondo.innerHTML =
       '<div class="modal-caja">' +
-        '<div class="modal-titulo">' + esc(titulo) + '</div>' +
-        '<div class="modal-mensaje">' + esc(mensaje) + '</div>' +
+        '<div class="modal-titulo">' + escaparHtml(titulo) + '</div>' +
+        '<div class="modal-mensaje">' + escaparHtml(mensaje) + '</div>' +
         '<div class="modal-acciones"><button class="btn" data-modal-ok>Aceptar</button></div>' +
       '</div>';
     document.body.appendChild(fondo);
@@ -106,8 +101,8 @@ function modalConfirmar(mensaje, titulo){
     fondo.setAttribute('aria-modal', 'true');
     fondo.innerHTML =
       '<div class="modal-caja">' +
-        '<div class="modal-titulo">' + esc(titulo) + '</div>' +
-        '<div class="modal-mensaje">' + esc(mensaje) + '</div>' +
+        '<div class="modal-titulo">' + escaparHtml(titulo) + '</div>' +
+        '<div class="modal-mensaje">' + escaparHtml(mensaje) + '</div>' +
         '<div class="modal-acciones">' +
           '<button class="btn btn-gris" data-modal-cancelar>Cancelar</button>' +
           '<button class="btn" data-modal-aceptar>Aceptar</button>' +
@@ -622,7 +617,7 @@ function tablaPersonas(rows){
   t.innerHTML = '<tr><th>Nombre</th><th>Apellido</th><th>Cedula</th><th>Cargo</th><th>Estado</th></tr>';
   (rows || []).forEach(function(p){
     var tr = document.createElement('tr');
-    tr.innerHTML = '<td>' + esc(p.nombre) + '</td><td>' + esc(p.apellido) + '</td><td>' + esc(cedulaMascara(p.cedula)) + '</td><td>' + esc(p.cargo) + '</td><td>' + esc(p.estado) + '</td>';
+    tr.innerHTML = '<td>' + escaparHtml(p.nombre) + '</td><td>' + escaparHtml(p.apellido) + '</td><td>' + escaparHtml(cedulaMascara(p.cedula)) + '</td><td>' + escaparHtml(p.cargo) + '</td><td>' + escaparHtml(p.estado) + '</td>';
     t.appendChild(tr);
   });
   if (!(rows || []).length) {

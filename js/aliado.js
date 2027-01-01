@@ -80,11 +80,6 @@ function modalConfirm(mensaje, titulo, opciones){
 // ============================================================
 // HELPERS
 // ============================================================
-function esc(t){
-  return String(t == null ? '' : t)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
 
 function diasTexto(d1, d2){
   if(d1 && d2) return 'Día 1 y Día 2';
@@ -176,7 +171,7 @@ function pintarAvisos(){
     html +=
       '<div class="alerta-sub alerta-sub-azul">' +
         '<span class="alerta-sub-titulo">📨 Premios pendientes de enviar (' + sinEnviar.length + ')</span>' +
-        'Aún no has enviado el link del premio a: ' + esc(nombres) + '. Recuerda que el ganador necesita el link para poder entrar al evento.' +
+        'Aún no has enviado el link del premio a: ' + escaparHtml(nombres) + '. Recuerda que el ganador necesita el link para poder entrar al evento.' +
         '<div class="acciones">' +
           '<button class="btn btn-azul btn-mini" id="btnAbrirEnvios">📨 Abrir cola de envíos</button>' +
         '</div>' +
@@ -186,7 +181,7 @@ function pintarAvisos(){
   if(proximos.length > 0){
     let lista = '';
     proximos.forEach(c => {
-      lista += '<li><strong>' + esc(c.nombre) + '</strong> — se ejecuta el ' + fmtFecha(c.fecha_concurso) + ' y aún no tiene ganador.</li>';
+      lista += '<li><strong>' + escaparHtml(c.nombre) + '</strong> — se ejecuta el ' + fmtFecha(c.fecha_concurso) + ' y aún no tiene ganador.</li>';
     });
     html +=
       '<div class="alerta-sub alerta-sub-amarilla">' +
@@ -199,7 +194,7 @@ function pintarAvisos(){
   if(vencidos.length > 0){
     let lista = '';
     vencidos.forEach(c => {
-      lista += '<li><strong>' + esc(c.nombre) + '</strong> — ya pasó su fecha (' + fmtFecha(c.fecha_concurso) + ') y no tiene ganador asignado. Asígnale uno o edítalo/elimínalo.</li>';
+      lista += '<li><strong>' + escaparHtml(c.nombre) + '</strong> — ya pasó su fecha (' + fmtFecha(c.fecha_concurso) + ') y no tiene ganador asignado. Asígnale uno o edítalo/elimínalo.</li>';
     });
     html +=
       '<div class="alerta-sub alerta-sub-roja">' +
@@ -231,11 +226,11 @@ function pintarConcursos(){
       ? '<span class="pill pill-verde">Abierto · sin ganador</span>'
       : '<span class="pill pill-morado">Cerrado · ganador asignado</span>';
     const razonAnulTxt = c.razon_anulacion
-      ? '<div class="desc-suave13 rojo">⚠️ ' + esc(c.razon_anulacion) + '</div>'
+      ? '<div class="desc-suave13 rojo">⚠️ ' + escaparHtml(c.razon_anulacion) + '</div>'
       : '';
     const fechaCreaTxt = c.creada_at ? fmtFecha(c.creada_at.substring(0, 10)) : '-';
     const fechaEjecTxt = c.fecha_concurso ? fmtFecha(c.fecha_concurso) : '—';
-    const descTxt = c.descripcion ? '<div class="desc-suave13">' + esc(c.descripcion) + '</div>' : '';
+    const descTxt = c.descripcion ? '<div class="desc-suave13">' + escaparHtml(c.descripcion) + '</div>' : '';
 
     let botones = '';
     if(abierto){
@@ -262,7 +257,7 @@ function pintarConcursos(){
       '<div class="concurso-item">' +
         '<div class="cab">' +
           '<div>' +
-            '<div class="nom">' + esc(c.nombre) + '</div>' +
+            '<div class="nom">' + escaparHtml(c.nombre) + '</div>' +
             '<div class="meta">' + c.cupones_reservados + (abierto ? ' entrada(s) reservada(s)' : ' entrada(s) asignada(s)') + '</div>' +
             '<div class="meta">📅 Creado: ' + fechaCreaTxt + ' · 🎯 Ejecución: ' + fechaEjecTxt + '</div>' +
             descTxt +
@@ -342,13 +337,13 @@ function abrirModalConcurso(existente){
         '<span class="lbl">' + (editando ? 'entradas disponibles para este concurso' : 'entradas disponibles para reservar') + '</span>' +
       '</div>' +
       '<label>Nombre del concurso *' +
-        '<input id="inNomConc" maxlength="80" value="' + esc(c.nombre) + '" placeholder="Ej.: Cosplay Nitro 2026">' +
+        '<input id="inNomConc" maxlength="80" value="' + escaparHtml(c.nombre) + '" placeholder="Ej.: Cosplay Nitro 2026">' +
       '</label>' +
       '<label>Descripción (opcional)' +
-        '<textarea id="inDescConc" rows="2" maxlength="300" placeholder="Ej.: Concurso de disfraces temáticos.">' + esc(c.descripcion || '') + '</textarea>' +
+        '<textarea id="inDescConc" rows="2" maxlength="300" placeholder="Ej.: Concurso de disfraces temáticos.">' + escaparHtml(c.descripcion || '') + '</textarea>' +
       '</label>' +
       '<label>Fecha de ejecución del concurso *' +
-        '<input id="inFechaConc" type="date" value="' + esc(c.fecha_concurso || '') + '">' +
+        '<input id="inFechaConc" type="date" value="' + escaparHtml(c.fecha_concurso || '') + '">' +
         '<div class="hint-fecha12">Indica cuándo se realizará el concurso y se elegirá al ganador. Podrás editarla mientras el evento siga vigente. Si el calendario no funciona, escribe la fecha en formato AAAA-MM-DD (debe ser hoy o posterior).</div>' +
       '</label>' +
       '<label>Entradas reservadas para este concurso *' +
@@ -443,7 +438,7 @@ async function abrirModalGanador(concurso){
   fondo.innerHTML =
     '<div class="modal-caja">' +
       '<div class="modal-titulo">🏆 Datos del ganador</div>' +
-      '<div class="modal-sub">Concurso: <strong>' + esc(concurso.nombre) + '</strong> · Reservadas: ' + concurso.cupones_reservados + ' entrada(s).</div>' +
+      '<div class="modal-sub">Concurso: <strong>' + escaparHtml(concurso.nombre) + '</strong> · Reservadas: ' + concurso.cupones_reservados + ' entrada(s).</div>' +
       '<div class="grid2">' +
         '<label>Nombre *<input id="gNombre" maxlength="60" placeholder="Ej.: María"></label>' +
         '<label>Apellido *<input id="gApellido" maxlength="60" placeholder="Ej.: Pérez"></label>' +
@@ -560,12 +555,12 @@ function abrirModalDetallesGanador(concurso){
   fondo.innerHTML =
     '<div class="modal-caja">' +
       '<div class="modal-titulo">🔍 Detalles del ganador</div>' +
-      '<div class="modal-sub">Concurso: <strong>' + esc(concurso.nombre) + '</strong></div>' +
+      '<div class="modal-sub">Concurso: <strong>' + escaparHtml(concurso.nombre) + '</strong></div>' +
       '<div class="bloque-datos">' +
         '<div class="bloque-titulo">👤 Datos del ganador</div>' +
-        '<div class="dato-gan"><strong>Nombre</strong><span>' + esc(g.nombre) + ' ' + esc(g.apellido) + '</span></div>' +
-        '<div class="dato-gan"><strong>Cédula</strong><span>' + esc(cedulaMascara(g.cedula)) + '</span></div>' +
-        '<div class="dato-gan"><strong>Teléfono</strong><span>' + (g.telefono ? esc(g.telefono) : '—') + '</span></div>' +
+        '<div class="dato-gan"><strong>Nombre</strong><span>' + escaparHtml(g.nombre) + ' ' + escaparHtml(g.apellido) + '</span></div>' +
+        '<div class="dato-gan"><strong>Cédula</strong><span>' + escaparHtml(cedulaMascara(g.cedula)) + '</span></div>' +
+        '<div class="dato-gan"><strong>Teléfono</strong><span>' + (g.telefono ? escaparHtml(g.telefono) : '—') + '</span></div>' +
       '</div>' +
       '<div class="bloque-datos">' +
         '<div class="bloque-titulo">🎟️ Premio</div>' +
@@ -630,10 +625,10 @@ function abrirModalColaEnvios(){
         const diasTxt = diasTexto(g.dia1, g.dia2) + (fechaTxt ? ' (' + fechaTxt + ')' : '');
         html +=
           '<div class="cola-item">' +
-            '<div class="cola-cab">🏆 ' + esc(c.nombre) + '</div>' +
-            '<div class="dato-gan"><strong>Ganador</strong><span>' + esc(g.nombre) + ' ' + esc(g.apellido) + '</span></div>' +
-            '<div class="dato-gan"><strong>Cédula</strong><span>' + esc(cedulaMascara(g.cedula)) + '</span></div>' +
-            '<div class="dato-gan"><strong>Teléfono</strong><span>' + (g.telefono ? esc(g.telefono) : '—') + '</span></div>' +
+            '<div class="cola-cab">🏆 ' + escaparHtml(c.nombre) + '</div>' +
+            '<div class="dato-gan"><strong>Ganador</strong><span>' + escaparHtml(g.nombre) + ' ' + escaparHtml(g.apellido) + '</span></div>' +
+            '<div class="dato-gan"><strong>Cédula</strong><span>' + escaparHtml(cedulaMascara(g.cedula)) + '</span></div>' +
+            '<div class="dato-gan"><strong>Teléfono</strong><span>' + (g.telefono ? escaparHtml(g.telefono) : '—') + '</span></div>' +
             '<div class="dato-gan"><strong>Premio</strong><span>' + diasTxt + ' · ' + g.cupones_total + ' entrada(s)</span></div>' +
             '<div class="cola-acciones">' +
               '<button class="btn btn-azul btn-mini" data-copiar="' + c.id + '">📋 Copiar link</button>' +
@@ -649,9 +644,9 @@ function abrirModalColaEnvios(){
         const fechaEnv = g.enviado_at ? new Date(g.enviado_at).toLocaleString('es-VE') : '';
         html +=
           '<div class="cola-item enviado">' +
-            '<div class="cola-cab">🏆 ' + esc(c.nombre) + '</div>' +
-            '<div class="dato-gan"><strong>Ganador</strong><span>' + esc(g.nombre) + ' ' + esc(g.apellido) + '</span></div>' +
-            '<div class="dato-gan"><strong>Enviado</strong><span>' + esc(fechaEnv) + '</span></div>' +
+            '<div class="cola-cab">🏆 ' + escaparHtml(c.nombre) + '</div>' +
+            '<div class="dato-gan"><strong>Ganador</strong><span>' + escaparHtml(g.nombre) + ' ' + escaparHtml(g.apellido) + '</span></div>' +
+            '<div class="dato-gan"><strong>Enviado</strong><span>' + escaparHtml(fechaEnv) + '</span></div>' +
             '<div class="cola-acciones">' +
               '<button class="btn btn-gris btn-mini" data-copiar="' + c.id + '">📋 Copiar link de nuevo</button>' +
             '</div>' +
@@ -788,7 +783,7 @@ async function cargar(){
     pintarTodo();
     document.getElementById('panelPrincipal').style.display = 'block';
   }catch(e){
-    document.getElementById('panelCarga').innerHTML = '<p class="texto-rojo">Error al cargar: ' + esc(e.message || e) + '</p>';
+    document.getElementById('panelCarga').innerHTML = '<p class="texto-rojo">Error al cargar: ' + escaparHtml(e.message || e) + '</p>';
   }
 }
 

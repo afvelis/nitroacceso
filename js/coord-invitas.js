@@ -14,11 +14,6 @@ if (!ses || ses.rol !== 'admin') {
 }
 
 function $(id){ return document.getElementById(id); }
-function esc(t){
-  return String(t == null ? '' : t)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
 function fechaBonita(iso){
   try {
     return new Date(iso).toLocaleDateString('es-VE', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
@@ -136,7 +131,8 @@ async function crearInvitacion(){
     $('msgCrear').textContent = 'Invitación creada. Copia o envía el LINK de abajo: la persona debe abrirlo para aceptar.';
     await cargarInvitaciones();
   } catch (e) {
-    $('msgCrear').textContent = 'Fallo al crear la invitación: ' + String(e.message || e);
+    console.error('Fallo al crear invitación:', e.message || e);
+    $('msgCrear').textContent = 'Fallo al crear la invitación. Intenta de nuevo.';
   } finally {
     btn.disabled = false;
   }
@@ -148,7 +144,7 @@ function pintarLinkInvitacion(codigoInvit, tipo){
   var caja = document.createElement('div');
   caja.className = 'codigo';
   var pTitulo = document.createElement('p');
-  pTitulo.innerHTML = 'Invitación ' + esc(tipo) + ': <strong>' + esc(codigoInvit) + '</strong>';
+  pTitulo.innerHTML = 'Invitación ' + escaparHtml(tipo) + ': <strong>' + escaparHtml(codigoInvit) + '</strong>';
   var link = BASE + 'coordinator.html?i=' + codigoInvit;
   var pLink = document.createElement('p');
   pLink.className = 'codigo codigo-enlace';
@@ -218,7 +214,7 @@ async function cargarInvitaciones(){
     }
     invitaciones = Array.isArray(r && r.filas) ? r.filas : [];
   } catch (e) {
-    cont.innerHTML = '<p class="suave">No se pudo cargar la lista: ' + esc(e.message || e) + '</p>';
+    cont.innerHTML = '<p class="suave">No se pudo cargar la lista: ' + escaparHtml(e.message || e) + '</p>';
     return;
   }
   listaExpandida = false;
@@ -349,9 +345,9 @@ function verDetalles(inv, nota){
   fondo.className = 'modal-fondo';
   fondo.innerHTML =
     '<div class="modal-caja">' +
-      '<div class="modal-titulo">Invitación ' + esc(inv.nombre) + '</div>' +
-      '<div class="modal-mensaje">' + esc(nota) + '</div>' +
-      '<div class="codigo">' + esc(
+      '<div class="modal-titulo">Invitación ' + escaparHtml(inv.nombre) + '</div>' +
+      '<div class="modal-mensaje">' + escaparHtml(nota) + '</div>' +
+      '<div class="codigo">' + escaparHtml(
         'Fecha de creación: ' + fechaBonita(inv.creada_at) + '\n' +
         'Nombre: ' + inv.nombre) +
       '</div>' +
@@ -382,7 +378,7 @@ function modalAceptar(inv, avisoCard){
   fondo.className = 'modal-fondo';
   fondo.innerHTML =
     '<div class="modal-caja">' +
-      '<div class="modal-titulo">Aceptar invitación de ' + esc(inv.nombre) + '</div>' +
+      '<div class="modal-titulo">Aceptar invitación de ' + escaparHtml(inv.nombre) + '</div>' +
       '<div class="modal-mensaje">El sistema genera el código COORD- de la persona. Confirma nombre y contacto (se pueden corregir):</div>' +
       '<input type="text" id="mAceptNombre" class="campo-modal" aria-label="Nombre y apellido">' +
       '<input type="email" id="mAceptCorreo" class="campo-modal" aria-label="Correo (opcional)" placeholder="Correo (opcional)">' +
@@ -418,7 +414,7 @@ function modalAceptar(inv, avisoCard){
       var r = await llamar('f_admin_aceptar_invitacion', {
         p_token: ses.token, p_id: inv.id, p_nombre: nombre, p_email: correo || null, p_telefono: tel || null
       });
-      if (!r || r.error === 'SESION') { await NA.avisar('Tu sesión expiró: entra de nuevo con tu PIN.'); cerrar(); return; }
+      if (!r || r.error === 'SESION') { await modalAlert('Tu sesión expiró: entra de nuevo con tu PIN.'); cerrar(); return; }
       if (!r.ok) {
         var mapa = {
           YA_ACEPTADA: 'Esta invitación ya fue aceptada antes.',
@@ -438,7 +434,8 @@ function modalAceptar(inv, avisoCard){
       avisoCard('Invitación aceptada. Código generado: ' + r.codigo, true);
       await mostrarCodigoCreado(inv, r.codigo, r.tipo, nombre);
     } catch (e) {
-      err.textContent = 'Fallo: ' + String(e.message || e);
+      console.error('Fallo al aceptar invitación:', e.message || e);
+      err.textContent = 'No se pudo completar la operación. Intenta de nuevo.';
       btnOk.disabled = false;
     }
   });
@@ -448,7 +445,7 @@ function modalAceptar(inv, avisoCard){
 async function mostrarCodigoCreado(inv, codigo, tipo, nombre){
   var textoWA = 'Hola ' + nombre + ', ya aceptamos tu invitación para coordinar ' + tipo + ' en NitroSystem. Tu código de acceso es: ' + codigo + ' — entra en ' + BASE + 'coord.html y escribe ese código.';
   var textoMail = 'Hola ' + nombre + ',\n\nYa aceptamos tu invitación para coordinar ' + tipo + ' en NitroSystem.\n\nTu código de acceso es: ' + codigo + '\nLink: ' + BASE + 'coord.html?c=' + codigo;
-  await NA.avisar(
+  await modalAlert(
     'Invitación aceptada.\n\n' +
     'Nombre: ' + nombre + '\n' +
     'Código generado: ' + codigo + '\n\n' +
@@ -492,7 +489,7 @@ function modalRechazar(inv, avisoCard){
   fondo.className = 'modal-fondo';
   fondo.innerHTML =
     '<div class="modal-caja">' +
-      '<div class="modal-titulo">Rechazar invitación de ' + esc(inv.nombre) + '</div>' +
+      '<div class="modal-titulo">Rechazar invitación de ' + escaparHtml(inv.nombre) + '</div>' +
       '<div class="modal-mensaje">El link deja de servir y el motivo queda registrado. Escribe el motivo (mínimo 10 letras):</div>' +
       '<input type="text" id="mRechMotivo" class="campo-modal" aria-label="Motivo del rechazo">' +
       '<div class="modal-mensaje" id="mRechError" style="color:var(--aviso)"></div>' +
@@ -516,7 +513,7 @@ function modalRechazar(inv, avisoCard){
     btnOk.disabled = true;
     try {
       var r = await llamar('f_admin_rechazar_invitacion', { p_token: ses.token, p_id: inv.id, p_motivo: motivo });
-      if (!r || r.error === 'SESION') { await NA.avisar('Tu sesión expiró: entra de nuevo con tu PIN.'); cerrar(); return; }
+      if (!r || r.error === 'SESION') { await modalAlert('Tu sesión expiró: entra de nuevo con tu PIN.'); cerrar(); return; }
       if (!r.ok) {
         var mapa = {
           MOTIVO_INVALIDO: 'El motivo debe tener entre 10 y 500 letras.',
@@ -532,7 +529,8 @@ function modalRechazar(inv, avisoCard){
       await cargarInvitaciones();
       avisoCard('Invitación rechazada (motivo registrado).', true);
     } catch (e) {
-      err.textContent = 'Fallo: ' + String(e.message || e);
+      console.error('Fallo al rechazar invitación:', e.message || e);
+      err.textContent = 'No se pudo completar la operación. Intenta de nuevo.';
       btnOk.disabled = false;
     }
   });
@@ -579,7 +577,7 @@ async function cargarLista(){
     if (!arr.length) { cont.innerHTML = '<p class="suave">Todavía no hay coordinadores creados. Hazlo con una invitación en la primera pestaña.</p>'; return; }
     arr.forEach(function(c){ cont.appendChild(tarjetaCoord(c)); });
   } catch (e) {
-    cont.innerHTML = '<p class="suave">No se pudo cargar la lista: ' + esc(e.message) + '</p>';
+    cont.innerHTML = '<p class="suave">No se pudo cargar la lista: ' + escaparHtml(e.message) + '</p>';
   }
 }
 
@@ -591,13 +589,13 @@ function tarjetaCoord(c){
   var linkEntrada = BASE + 'coord.html?c=' + c.codigo;
 
   div.innerHTML =
-    '<div><strong>' + esc(c.nombre) + '</strong>' +
+    '<div><strong>' + escaparHtml(c.nombre) + '</strong>' +
     '<span class="badge-tipo">' + tipoTxt + '</span>' +
     (c.activo ? ' <span class="pill pill-aceptada">Activo</span>' : ' <span class="pill pill-rechazada">Revocado</span>') + '</div>' +
-    '<div class="codigo">' + esc(c.codigo) + '</div>' +
-    '<p class="suave">' + (c.correo ? esc(c.correo) : 'Sin correo registrado') + (fecha ? ' · Creado el ' + fecha : '') + '</p>' +
+    '<div class="codigo">' + escaparHtml(c.codigo) + '</div>' +
+    '<p class="suave">' + (c.correo ? escaparHtml(c.correo) : 'Sin correo registrado') + (fecha ? ' · Creado el ' + fecha : '') + '</p>' +
     '<div class="fila fila-compacta"></div>' +
-    '<div class="codigo codigo-enlace">' + esc(linkEntrada) + '</div>' +
+    '<div class="codigo codigo-enlace">' + escaparHtml(linkEntrada) + '</div>' +
     '<div class="fila"></div>';
 
   var filas = div.querySelectorAll('.fila');
@@ -649,14 +647,14 @@ function mostrarEdicion(div, c){
   fila.appendChild(boton('Guardar cambios', 'btn-verde', async function(){
     var nom = i1.value.trim();
     var cor = i2.value.trim();
-    if (!nom) { await NA.avisar('El nombre no puede quedar vacío.'); return; }
+    if (!nom) { await modalAlert('El nombre no puede quedar vacío.'); return; }
     try {
       var ok = await llamar('f_admin_editar_coordinador', {
         p_token: ses.token, p_id: c.id, p_nombre: nom, p_correo: cor || null
       });
-      if (!ok) { await NA.avisar('No se pudo guardar el cambio.'); return; }
+      if (!ok) { await modalAlert('No se pudo guardar el cambio.'); return; }
       await cargarLista();
-    } catch (e) { await NA.avisar('Fallo al guardar: ' + e.message); }
+    } catch (e) { await modalAlert('Fallo al guardar: ' + e.message); }
   }));
   fila.appendChild(boton('Cancelar', 'btn-gris', function(){ panel.remove(); }));
   panel.appendChild(l1);
@@ -669,25 +667,25 @@ async function revocar(c, activo){
   var pregunta = activo
     ? '¿Reactivar el código de ' + c.nombre + '? Podrá volver a entrar y crear links nuevos.'
     : '¿Revocar la llave de ' + c.nombre + '? Ya no podrá entrar ni crear links nuevos. Lo que ya creó queda intacto.';
-  if (!await NA.confirmar(pregunta, 'Confirmar')) return;
+  if (!await modalConfirm(pregunta, 'Confirmar')) return;
   try {
     var ok = await llamar('f_admin_activar_coordinador', { p_token: ses.token, p_id: c.id, p_activo: activo });
-    if (!ok) { await NA.avisar('No se pudo completar la acción.'); return; }
+    if (!ok) { await modalAlert('No se pudo completar la acción.'); return; }
     await cargarLista();
-  } catch (e) { await NA.avisar('Fallo: ' + e.message); }
+  } catch (e) { await modalAlert('Fallo: ' + e.message); }
 }
 
 async function borrarDefinitivo(c){
-  if (!await NA.confirmar('¿Borrar DEFINITIVAMENTE a ' + c.nombre + ' de la lista? Esta acción no se puede deshacer. Si ya creó talentos o stands, el sistema no lo dejará borrar para proteger el evento.', 'Eliminar definitivamente')) return;
+  if (!await modalConfirm('¿Borrar DEFINITIVAMENTE a ' + c.nombre + ' de la lista? Esta acción no se puede deshacer. Si ya creó talentos o stands, el sistema no lo dejará borrar para proteger el evento.', 'Eliminar definitivamente')) return;
   try {
     var r = await llamar('f_admin_borrar_coordinador', { p_token: ses.token, p_id: c.id });
     if (r === 'ok') { await cargarLista(); return; }
     if (r === 'protegido') {
-      await NA.avisar('No se pudo borrar definitivamente: este coordinador ya creó talentos o stands. Déjalo como revocado: así su llave queda inútil y los datos del evento quedan protegidos.');
+      await modalAlert('No se pudo borrar definitivamente: este coordinador ya creó talentos o stands. Déjalo como revocado: así su llave queda inútil y los datos del evento quedan protegidos.');
       return;
     }
-    await NA.avisar('No se pudo borrar. Puede que tu sesión expirara o que el coordinador ya no exista. Recarga la página.');
-  } catch (e) { await NA.avisar('Fallo al borrar: ' + e.message); }
+    await modalAlert('No se pudo borrar. Puede que tu sesión expirara o que el coordinador ya no exista. Recarga la página.');
+  } catch (e) { await modalAlert('Fallo al borrar: ' + e.message); }
 }
 
 // ===== Arranque =====

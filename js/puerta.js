@@ -16,9 +16,9 @@ function modalAlert(mensaje, titulo){
         '<div class="modal-acciones"><button class="btn" data-modal-action="ok">Aceptar</button></div>' +
       '</div>';
     document.body.appendChild(fondo);
-    // Atrapa foco
     const caja = fondo.querySelector('.modal-caja');
     caja.focus();
+    modalFocusTrap(fondo, caja);
     const btnOk = fondo.querySelector('[data-modal-action="ok"]');
     btnOk.addEventListener('click', () => { fondo.remove(); resolve(true); });
     fondo.addEventListener('click', e => { if(e.target === fondo) { fondo.remove(); resolve(true); } });
@@ -55,6 +55,7 @@ function modalConfirm(mensaje, titulo){
     document.body.appendChild(fondo);
     const caja = fondo.querySelector('.modal-caja');
     caja.focus();
+    modalFocusTrap(fondo, caja);
     fondo.addEventListener('click', e => {
       if(e.target === fondo) { fondo.remove(); resolve(false); return; }
       if(e.target.dataset.modalAction === 'ok') { fondo.remove(); resolve(true); }
@@ -96,6 +97,7 @@ function modalPrompt(mensaje, valorInicial, titulo){
     const inp = fondo.querySelector('#modalPromptInput');
     inp.value = valorInicial || '';
     setTimeout(() => { caja.focus(); inp.focus(); inp.select(); }, 50);
+    modalFocusTrap(fondo, caja);
     fondo.addEventListener('click', e => {
       if(e.target === fondo || e.target.dataset.modalAction === 'cancel') { fondo.remove(); resolve(null); return; }
       if(e.target.dataset.modalAction === 'ok') { fondo.remove(); resolve(inp.value); }
@@ -106,6 +108,31 @@ function modalPrompt(mensaje, valorInicial, titulo){
     });
   });
 }
+// Focus trapping: Tab cicla entre primer/ultimo focusable del modal.
+function modalFocusTrap(fondo, caja) {
+  var focusables = caja.querySelectorAll(
+    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+  );
+  if (!focusables.length) return;
+  var first = focusables[0];
+  var last = focusables[focusables.length - 1];
+  function onKey(e) {
+    if (e.key !== 'Tab') return;
+    if (e.shiftKey) {
+      if (document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else {
+      if (document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  }
+  fondo.addEventListener('keydown', onKey);
+}
+
 // Sobrescritura: alert() nativo → modal propio (no bloquea, no requiere tocar las ~25 llamadas existentes)
 window.alert = function(msg){ modalAlert(String(msg)); };
 // ===== fin modal estético =====
@@ -983,6 +1010,14 @@ function siguienteEscaneo(){
 
 btnSiguiente.addEventListener('click', siguienteEscaneo);
 
+// ===== Teclado: Enter en campos de entrada =====
+elPin.addEventListener('keydown', function(e) {
+  if(e.key === 'Enter') { e.preventDefault(); btnEntrar.click(); }
+});
+inputManual.addEventListener('keydown', function(e) {
+  if(e.key === 'Enter') { e.preventDefault(); btnBuscarManual.click(); }
+});
+
 function cargarJsQR(callback){
   if(window.jsQR){ callback(true); return; }
   const script = document.createElement('script');
@@ -1856,6 +1891,64 @@ async function mostrarListaCompleta(lista){
   }
 }
 
+// P2-02.c: Buscador global por cédula (solo supervisor desde puerta.html)
+// Visible solo si rol === 'supervisor'. No interfiere con el flujo normal.
+function inicializarBusquedaCedula(){
+  var panel = document.getElementById('panelBusquedaCedula');
+  if(!panel) return;
+  if(esSupervisor()){
+    panel.classList.remove('oculto');
+    var btn = document.getElementById('btnBuscarCedulaPuerta');
+    var input = document.getElementById('inputBuscarCedulaPuerta');
+    if(btn && input){
+      btn.addEventListener('click', buscarCedulaPuerta);
+      input.addEventListener('keydown', function(e){
+        if(e.key === 'Enter'){ e.preventDefault(); buscarCedulaPuerta(); }
+      });
+    }
+  }
+}
+
+async function buscarCedulaPuerta(){
+  var input = document.getElementById('inputBuscarCedulaPuerta');
+  var btn = document.getElementById('btnBuscarCedulaPuerta');
+  var el = document.getElementById('resultadoBusquedaPuerta');
+  if(!input || !btn || !el) return;
+  var ced = input.value.trim();
+  if(!ced){ el.textContent = 'Escribe una cédula.'; return; }
+  btn.disabled = true;
+  btn.textContent = 'Buscando...';
+  el.innerHTML = '<p>Buscando...</p>';
+  try{
+    var r = await llamar('f_buscar_cedula', { p_token: tokenSesion, p_cedula: ced });
+    if(r && r.resultados){
+      if(r.resultados.length === 0){
+        el.innerHTML = '<p>No se encontraron resultados.</p>';
+      } else {
+        var html = '<p class="suave">' + r.resultados.length + ' resultado(s):</p>';
+        r.resultados.forEach(function(f){
+          var tipo = f.origen === 'vendedor' ? 'Stand' : f.origen === 'talento' ? 'Talento' : 'Cortesía';
+          var estado = f.estado_dia1 || f.estado || 'pendiente';
+          html += '<div style="margin:6px 0"><strong>' + escaparHtml(f.nombre || '') + ' ' + escaparHtml(f.apellido || '') + '</strong> <span class="badge badge-tipo">' + escaparHtml(tipo) + '</span> <span class="badge ' + (estado === 'autorizado' ? 'badge-ok' : 'badge-tipo') + '">' + escaparHtml(estado) + '</span><br>';
+          if(f.origen === 'vendedor') html += '<span class="suave">Stand #' + (f.stand_numero || '?') + ' · ' + escaparHtml(f.empresa || '—') + '</span>';
+          if(f.marcado_dia1_at) html += ' · Entró D1: ' + f.marcado_dia1_at;
+          if(f.marcado_dia2_at) html += ' · Entró D2: ' + f.marcado_dia2_at;
+          html += '</div>';
+        });
+        el.innerHTML = html;
+      }
+    } else {
+      el.innerHTML = '<p>No se encontraron resultados.</p>';
+    }
+  } catch (e){
+    console.error('Fallo en busqueda por cedula:', e.message || e);
+    el.innerHTML = '<p class="texto-rojo">Error: ' + escaparHtml(e.message || e) + '</p>';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Buscar';
+  }
+}
+
 // F-5 (tareas/F-5-parametros-url-puerta.md): al entrar (login nuevo o sesión ya
 // guardada), pre-llena el campo manual con el código que venga en el link
 // compartido: ?v= → ?lista= → ?cl= → ?ci=. Solo pre-llena el campo: NO lanza
@@ -1881,6 +1974,7 @@ function aplicarParametrosURL(){
     borrarSesion();
   }
   if(tokenSesion){
+    inicializarBusquedaCedula();
     aplicarParametrosURL();
   }
 })();

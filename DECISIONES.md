@@ -530,3 +530,27 @@
 - El agente NO pregunta «¿listo para crear el PR?» ni «¿qué número de PR es?». Entrega los datos, el usuario los pega, el usuario confirma `creado` o `fusionado`. El agente verifica con `git fetch origin && git log origin/main --oneline` que el merge está en el historial.
 - Este método quedó registrado con el PR #64 (P0-09). Future sesiones deben encontrar este registro y aplicar el mismo patrón sin necesidad de que el agente lo explique.
 - Bloqueo de seguridad: el agente `gh` no tiene autenticación (`gh auth status` → not logged in). Este registro evita que nuevas sesiones pierdan el método.
+
+---
+
+**30/11/2026 · Sesión P2-02 puntos 6 y 7**
+
+P2-02 continuó con dos puntos más de la lista de pendientes:
+
+- **Punto 6 — Unificar manejo de errores:** 0 `alert()` nativos restantes, 0 `innerHTML`/`textContent` con `e.message` sin `escaparHtml`. Se reemplazaron alertas de admin.js por `modalAlert()`, se añadieron `console.error` con contexto en 25 puntos de error, se añadieron mensajes genéricos de error al usuario. Archivos: admin.js, aliados.js, coord-invitas.js, coord.js, estadisticas.js, stand.js.
+- **Punto 7 — Accesibilidad:** se implementó focus trapping real en modales (Tab cicla entre primer/último focusable) en ui-modals.js (15 páginas) y puerta.js (modales inline). Se añadieron Enter key handlers en puerta.html (pin/búsqueda) y coord.html (login). Se reparó login de coord.html (btnEntrar sin handler). Se añadieron handlers para forms de coord (talento/stand/salir). Touch targets con `min-height:44px` en base.css y puerta.html inline. CSP hash recalculado para puerta.html tras cambios CSS.
+
+Correcciones al cierre: CSP hash desactualizado (puerta.html) y dev-local.md §9 desactualizado (líneas de puerta.js). Ambos corregidos y verificados con `scripts/verificar-arranque.py` (15 OK, 3 AVISOS, 0 FALLAS).
+
+**17 commits** en rama `agente/2026-11-28-m38-coordinadores` (HEAD `96e703f`), push a origin completado. Pendientes para próxima sesión: modo prueba visible, export CSV/JSON desde dashboard, buscador global por cédula.
+
+---
+
+**01/01/2027 · Incidente y reparación de producción: faltaba la migración 0010**
+
+- **Qué pasó:** el login de producción (`nitrotalentos`) respondía 400 aunque el PIN fuera correcto. Causa medida (`information_schema` + `pg_proc`): `f_login` en producción era la versión de la **0018**, que consulta `config.pin_supervisor`; esa columna (y la tabla `acciones_supervisor`) las crea la **0010**, que se había aplicado **solo en staging** (así lo decía `tareas/P1-02:74`) y nunca en producción. La 0011 y la 0018 se fueron aplicando a producción sin notar la ausencia de la 0010; la verificación del 28/11 fue "por catálogo", no probando un login real en producción.
+- **Por qué no se detectó antes:** el proyecto quedó pausado tras el cierre del 30/11/2026 (último commit `ab57f78`) y staging (adoqujnnnrlgmvwbnwbl) fue pausado por Supabase tras inactividad (~1 mes). Nadie volvió a abrir la app de producción.
+- **Las claves no se perdieron:** los PIN de admin y puerta seguían guardados como bcrypt (verificado con booleanos). Como bcrypt es irreversible, se fijaron PIN nuevos de 8 dígitos con `extensions.crypt(..., gen_salt('bf', 12))` por SQL directo (el usuario los eligió y ejecutó; no se escriben en el repo).
+- **Secuencia aplicada y verificada en producción (01/01/2027):** `0010` (crea `pin_supervisor` + `acciones_supervisor`, verificado 5 booleanos) → **re-aplicar `0018`** (la 0010 pisa `f_login` y `f_puerta_cerrar_lista` con versiones sin auditoría; la 0018 es la vigente y depende de la 0010; verificado 8/8 RPC con `registrar_auditoria`) → `0019` (F-2 orden de Mis links) → `0022` (M-38 invitaciones: tabla + 6 RPC).
+- **Regla derivada:** una migración aplicada solo en staging NO cuenta como aplicada; el orden de las migraciones es parte de la migración. Antes de dar por aplicada una migración en producción, verificar con booleanos el objeto que crea y **probar el flujo real** (login/RPC) en producción, no solo "el catálogo".
+- **Estado tras la reparación:** login admin en producción entra al dashboard (verificado en pantalla). Staging quedó con huecos propios: `0014`, `0019`, `0022` y `0023` (se igualará aparte). El frontend de producción (Pages, `main` = `61caf7d`) sigue sin el resto de P2-02 ni el buscador (26 commits en la rama, sin PR ni merge).
