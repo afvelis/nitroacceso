@@ -235,3 +235,7 @@ Buscador visible en admin.html (admin) y puerta.html (solo supervisor). RPC `f_b
 
 - **Problema detectado al probar el botón Quitar del stand en staging:** el bloqueo `NA_WRITE_RPC` interceptaba TODA escritura estando en staging, justo el entorno donde se prueban los flujos (el modal "MODO PRUEBA" impedía llegar a la RPC). Bloquear escrituras en staging contradecía el objetivo: producción ya queda protegida por el proyecto Supabase separado y por el blindaje `*.github.io` de `resolverEntorno`.
 - **Cambio:** eliminado `NA_WRITE_RPC` y la interceptación en `llamar()` (`config.js`). Banner superior se mantiene, con texto honesto: "⚠️ MODO PRUEBA — datos ficticios de STAGING (no es producción)". El banner inferior de staging sigue igual. Las escrituras en staging vuelven a funcionar para pruebas; las de producción no cambian.
+
+### 01/01/2027 — Fix CSS de modales en stand.html (detectado en prueba en pantalla)
+
+- `stand.html` era la única página con `ui-modals.js` **sin reglas `.modal-*`**: el antiguo `js/modales.js` aplicaba estilos por CSSOM y al migrar a clases se quedó sin estilos (el modal salía al pie de la página). Se añadió al `<style>` de `stand.html` el bloque `.modal-fondo/.modal-caja/.modal-titulo/.modal-mensaje/.modal-acciones` (con `.modal-acciones .btn` en `display:inline-block;width:auto;margin-top:0` porque en esta página `.btn` es block 100%) y se recalculó el hash CSP (`sha256-qGnzKC5zPdL2ExgkwK3Txb/uMvMF0aObrOUdGEpvKUw=`). Verificador: CSP OK.
