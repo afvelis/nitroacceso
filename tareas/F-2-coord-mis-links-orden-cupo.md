@@ -64,3 +64,5 @@ Prueba manual con un coordinador de prueba: crear 3-4 links seguidos y confirmar
 - **Limpiar referencia obsoleta:** `docs/dev-local.md` §9 eliminó la fila `coord.html | ?c= | js/coord.js:355` (coord.html no usa parámetros de URL).
 
 Evidencia: `js/coord.js` refactorizado (función `renderLinks` + nueva `renderLinkItem`), migración `0019`, commit `4eab5ee`.
+
+**01/01/2027 — 0019 aplicada en PRODUCCIÓN (faltaba):** verificada por booleanos: `f_coord_mis_links` devuelve `creada_at` y ordena `creada_at DESC` (`true`, `true`). El 28/11 se había implementado el archivo pero no se había aplicado en `nitrotalentos`.

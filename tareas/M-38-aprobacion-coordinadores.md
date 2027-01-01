@@ -82,3 +82,5 @@ Que la creación de un coordinador pase por una solicitud que el admin aprueba o
 - Verificación hecha: `node --check` OK en `js/coord-invitas.js`, `js/coordinator.js`, `js/dashboard.js`, `js/admin.js` y `js/puerta.js` (puerta.html/js NO tocados); hashes CSP de las 2 páginas nuevas calculados y verificados con el recuento del verificador de arranque (los 2 FALLAs que quedan son los previos de main, proyectos P0-10 y la sección "relevo" de puerta de casos de "?lista=/?v=...").
 
 - **PENDIENTE (colgado del flujo normal): el usuario ejecuta el SQL 0022 en staging y se verifica por catálogo (conteo, no por el "Success"): tabla `coordinator_invitations` con 0 policies y grants; 6 RPC nuevas; prueba en pantalla de crear → aceptar (link) → rechazar (motivo) y de un 2do intento con el mismo contacto (LIMITE_DIARIO).**
+
+**01/01/2027 — 0022 aplicada en PRODUCCIÓN (seguía pendiente):** verificada por catálogo: tabla `coordinator_invitations` existe (`true`), 6 RPC (`6/6`), 0 policies, RLS activa (`true`). En staging sigue pendiente (ver mapa de staging del 01/01/2027).
