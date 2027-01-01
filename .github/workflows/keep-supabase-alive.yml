@@ -2,20 +2,24 @@ name: Keep Supabase Alive
 
 on:
   schedule:
-    # Se ejecuta cada 3 días a las 12:00 UTC (08:00 en Venezuela)
+    # Cada 3 días a las 12:00 UTC (08:00 en Venezuela)
     - cron: '0 12 */3 * *'
-  workflow_dispatch: # Permite ejecutarlo manualmente para probar
+  workflow_dispatch:
 
 jobs:
   ping-supabase:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Supabase via RPC
-        run: |
-          curl -X POST "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/f_cortesia_ver" \
-            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
-            -H "Content-Type: application/json" \
-            -d '{"p_codigo_link":"keepalive-ping"}' \
-            --fail --silent --show-error
-          echo "✅ Supabase despierto y activo"
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # Pinga produccion Y staging leyendo config.js (URLs y claves publicables
+      # del repo; sin secretos de Actions). Con 3 reintentos y codigo HTTP en el
+      # log. Evita que staging se pause por inactividad (rompia el CI al retomar).
+      - name: Ping Supabase (produccion y staging)
+        run: node scripts/keepalive.mjs

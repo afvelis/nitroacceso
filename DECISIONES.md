@@ -554,3 +554,11 @@ Correcciones al cierre: CSP hash desactualizado (puerta.html) y dev-local.md §9
 - **Secuencia aplicada y verificada en producción (01/01/2027):** `0010` (crea `pin_supervisor` + `acciones_supervisor`, verificado 5 booleanos) → **re-aplicar `0018`** (la 0010 pisa `f_login` y `f_puerta_cerrar_lista` con versiones sin auditoría; la 0018 es la vigente y depende de la 0010; verificado 8/8 RPC con `registrar_auditoria`) → `0019` (F-2 orden de Mis links) → `0022` (M-38 invitaciones: tabla + 6 RPC).
 - **Regla derivada:** una migración aplicada solo en staging NO cuenta como aplicada; el orden de las migraciones es parte de la migración. Antes de dar por aplicada una migración en producción, verificar con booleanos el objeto que crea y **probar el flujo real** (login/RPC) en producción, no solo "el catálogo".
 - **Estado tras la reparación:** login admin en producción entra al dashboard (verificado en pantalla). Staging quedó con huecos propios: `0014`, `0019`, `0022` y `0023` (se igualará aparte). El frontend de producción (Pages, `main` = `61caf7d`) sigue sin el resto de P2-02 ni el buscador (26 commits en la rama, sin PR ni merge).
+
+---
+
+**01/01/2027 · Keep-alive: pinga producción y staging leyendo config.js**
+
+- **Diagnóstico:** las 3 corridas fallidas de "Keep Supabase Alive" (25, 28 y 31 dic) murieron en `curl: (6) Could not resolve host: exrbwctegkzxurzwihvh.supabase.co`. El workflow apuntaba a producción; el host no resolvía (coherente con el proyecto pausado en esos días). El keep-alive no puede despertar un proyecto pausado y, como solo pingaba producción, staging se pausó por inactividad (rompiendo el CI al retomar).
+- **Cambio:** `scripts/keepalive.mjs` lee `config.js` y pinga **producción y staging** con `fetch` (3 intentos, log del código HTTP; nunca imprime claves). El workflow ya no usa secretos de Actions: hace checkout + Node 20 + `node scripts/keepalive.mjs`.
+- **Verificado local:** `OK produccion ... HTTP 200` y `OK staging ... HTTP 200`.
