@@ -2,7 +2,7 @@
 -- P2-02.c: Buscador global por cédula (admin + supervisor)
 -- RPC: f_buscar_cedula(p_token uuid, p_cedula text)
 -- Devuelve todas las ocurrencias de una cédula en vendedores, personas y
--- cortesias_personas. Solo lectura (STABLE), no escribe nada.
+-- cortesia_personas. Solo lectura (STABLE), no escribe nada.
 
 -- 1) RPC que cruza las tres tablas
 CREATE OR REPLACE FUNCTION public.f_buscar_cedula(p_token uuid, p_cedula text)
@@ -96,7 +96,7 @@ begin
     )
   )
   into v_cortesias
-  from public.cortesias_personas c
+  from public.cortesia_personas c
   where c.cedula = v_cedula_limpo;
 
   -- Unir todo en un solo array ordenado: talento, vendedor, cortesía.
