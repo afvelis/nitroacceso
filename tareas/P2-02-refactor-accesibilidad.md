@@ -230,3 +230,8 @@ Buscador visible en admin.html (admin) y puerta.html (solo supervisor). RPC `f_b
 - PR #79 fusionado (`main` = `20ffe1b`): P2-02 y buscador ya en Pages (CI #253 y Pages #332 verdes).
 - **Bug de la 0023:** la primera versión consultaba `public.cortesias_personas` (plural) y la tabla real es `public.cortesia_personas`. Postgres no valida el cuerpo plpgsql al crear la función, por eso el `count: 1` inicial no lo detectó; se vio al probar el buscador en producción (`R42P01`). Corregido en el archivo (`2f7c9de`) y re-aplicado con `CREATE OR REPLACE` en `nitrotalentos`; prueba en pantalla con cédula inexistente → "No se encontraron resultados.".
 - Pendiente: llevar el arreglo a `main` (PR) y aplicar 0023 (corregida) en staging junto con 0014/0019/0022.
+
+### 01/01/2027 — Corrección del modo prueba: se quita el bloqueo de escrituras en staging
+
+- **Problema detectado al probar el botón Quitar del stand en staging:** el bloqueo `NA_WRITE_RPC` interceptaba TODA escritura estando en staging, justo el entorno donde se prueban los flujos (el modal "MODO PRUEBA" impedía llegar a la RPC). Bloquear escrituras en staging contradecía el objetivo: producción ya queda protegida por el proyecto Supabase separado y por el blindaje `*.github.io` de `resolverEntorno`.
+- **Cambio:** eliminado `NA_WRITE_RPC` y la interceptación en `llamar()` (`config.js`). Banner superior se mantiene, con texto honesto: "⚠️ MODO PRUEBA — datos ficticios de STAGING (no es producción)". El banner inferior de staging sigue igual. Las escrituras en staging vuelven a funcionar para pruebas; las de producción no cambian.

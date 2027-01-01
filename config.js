@@ -94,7 +94,7 @@ function inyectarBannerSuperior() {
   const banda = document.createElement("div");
   banda.id = "na-banner-superior-prueba";
   banda.className = "na-banner-superior-prueba";
-  banda.textContent = "⚠️ MODO PRUEBA — datos de STAGING · las acciones de escritura están bloqueadas";
+  banda.textContent = "⚠️ MODO PRUEBA — datos ficticios de STAGING (no es producción)";
   // Estilos inline: no requieren base.css, funcionan en cualquier página.
   banda.style.position = "fixed";
   banda.style.top = "0";
@@ -224,98 +224,10 @@ function telefonoValido(valor) {
   return v.length >= 7 && v.length <= 30 && /^[0-9+\s().-]+$/.test(v);
 }
 
-// ===== P2-02 · Modo prueba: bloqueo automático de escrituras en staging =====
-// Conjunto de RPCs que MODIFICAN datos (INSERT/UPDATE/DELETE). En modo staging
-// estas llamadas se interceptan: se muestra un aviso visible y NO se envía
-// nada al servidor. Las RPCs de lectura (dashboard, listar, ver, estado, etc.)
-// NO están en esta lista y funcionan con normalidad en staging.
-// Si una RPC nueva escribe datos, añadir su nombre aquí.
-const NA_WRITE_RPC = new Set([
-  // Puerta - marcar autorizados
-  'f_puerta_marcar_vendedor',
-  'f_puerta_marcar_cortesia',
-  'f_puerta_marcar_persona',
-  // Puerta - canjear/cerrar
-  'f_puerta_canjear_premiacion',
-  'f_puerta_cerrar_dia_y_activar_siguiente',
-  'f_puerta_cerrar_lista',
-  // Admin - escribir datos
-  'f_admin_toggle_edicion',
-  'f_admin_rotar_pin',
-  'f_admin_revocar_sesiones',
-  'f_admin_limpiar_todo',
-  'f_admin_reabrir_puerta',
-  'f_admin_crear_aliado',
-  'f_admin_anular_aliado',
-  'f_admin_crear_asignacion',
-  'f_admin_anular_asignacion',
-  'f_admin_crear_cortesia_individual',
-  'f_admin_crear_cortesia_lista',
-  'f_admin_crear_cortesia_premiacion',
-  'f_admin_cortesia_agregar_dia',
-  'f_admin_cortesia_agregar_persona',
-  'f_admin_cortesia_editar_persona',
-  'f_admin_cortesia_quitar_dia',
-  'f_admin_cortesia_quitar_persona',
-  'f_admin_editar_cortesia',
-  'f_admin_editar_cortesia_datos',
-  'f_admin_editar_cortesia_dias',
-  'f_admin_editar_cortesia_premiacion',
-  'f_admin_anular_cortesia',
-  'f_admin_guardar_evento',
-  'f_admin_chequear_duplicados_aliado',
-  'f_admin_crear_coordinador',
-  'f_admin_editar_coordinador',
-  'f_admin_borrar_coordinador',
-  'f_admin_activar_coordinador',
-  // Admin - invitaciones / coordinadores
-  'f_admin_crear_invitacion',
-  'f_admin_aceptar_invitacion',
-  'f_admin_rechazar_invitacion',
-  // Admin - reclamos
-  'f_admin_resolver_reclamo',
-  // Admin - ampliaciones
-  'f_admin_ampliar_cupones',
-  // Aliado - escribir
-  'f_aliado_asignar_ganador',
-  'f_aliado_crear_concurso',
-  'f_aliado_editar_concurso',
-  'f_aliado_eliminar_concurso',
-  'f_aliado_marcar_enviado',
-  // Reclamos (aliado crea, admin resuelve)
-  'f_reclamo_crear',
-  // Coordinador — aceptar rol
-  'f_coordinador_aceptar',
-  // Coord - crear/editar
-  'f_coord_crear_talento',
-  'f_coord_crear_stand',
-  'f_coord_editar_talento',
-  'f_coord_editar_stand',
-  // Stand/Talento links - escribir
-  'f_link_stand_registrar',
-  'f_link_stand_registrar_lote',
-  'f_link_stand_quitar_vendedor',
-  'f_link_talento_copiar',
-  'f_link_talento_guardar'
-]);
-
 async function llamar(nombre, args) {
-  // P2-02: en staging, interceptar llamadas de escritura.
-  if (NA_ES_STAGING && NA_WRITE_RPC.has(nombre)) {
-    // Se usa window.alert: si ui-modals.js se cargó (puerta, stand, etc.)
-    // convierte esto en modal; si no, usa alert nativo (seguirá visible).
-    if (typeof window.alert === 'function') {
-      window.alert(
-        '⚠️ MODO PRUEBA\n\n' +
-        'Esta acción no se puede ejecutar en modo staging:\n' +
-        '• Se muestran datos reales de prueba\n' +
-        '• NO se modifican datos de ningún modo\n' +
-        '\nAcción bloqueada: ' + nombre
-      );
-    }
-    console.warn('NA: escritura bloqueada en staging:', nombre);
-    return Promise.resolve(null);
-  }
+  // P2-02: en staging las escrituras SÍ se permiten (es el entorno de
+  // pruebas con datos ficticios). Produccion queda protegida por el proyecto
+  // Supabase separado y por el blindaje *.github.io de resolverEntorno.
   const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + nombre, {
     method: "POST",
     headers: {
