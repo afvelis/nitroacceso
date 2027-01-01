@@ -172,3 +172,11 @@ Las cuatro pruebas las ejecutó el usuario el 11/11/2026 en local contra staging
 ### Cierre: PR #14 fusionado (12/11/2026)
 
 PR #14 («F-7: modales propios en lugar de los 13 diálogos nativos») fusionado el 12/11/2026 a las 11:33 UTC; commit de merge `ea6ecec`, main anterior `7f8ea40` (último commit de la rama `agente/2026-11-11-f7-modales-nativos`: `907286a`). La tarea queda cerrada con `estado: hecho` (pruebas de pantalla del 11/11/2026, arriba). El «PENDIENTE DECLARADO» de CA2 sigue vigente como deuda registrada, y el hallazgo del botón «Quitar» del stand queda pendiente de decisión del usuario como tarea aparte, fuera de F-7.
+
+---
+
+**01/01/2027 — Hallazgo del botón «Quitar» del stand: aclarado y resuelto (opción A)**
+
+- **Aclaración:** la tabla «Lista de personas autorizadas» del stand es la **lista de espera previa al registro** (`listaPersonas` en memoria); esas personas aún no tienen QR. El botón «Quitar» de esa tabla (`quitarPersona`) hace lo correcto: saca a la persona del borrador. La nota anterior que decía que «el QR quitado sigue funcionando» era incorrecta (el código ya era así en `7f8ea40`).
+- **Hueco real resuelto:** las personas ya registradas (con QR) no se podían quitar desde el link del stand. Se agregó en `stand.html` la tarjeta **`#cardRegistrados` «Ya registrados (con QR)»** (visible en edición, incluso con cupo lleno), con botón **Quitar** por persona que llama a `quitarVendedor(v)` → RPC `f_link_stand_quitar_vendedor`. El mensaje se pinta en `#msgReg` dentro de esa tarjeta (norma v2.2) y sobrevive al repintado; se refresca `f_link_stand_ver` y se actualizan contadores. Sin cambios en `<style>` → hash CSP intacto. Manual `docs/manual-usuario/04-stand.md` actualizado (paso 6 nuevo y numeración).
+- **Probado en staging (backend, 01/01/2027):** alta temporal vía `f_link_stand_registrar_lote` → `f_link_stand_ver` total 4 con la persona; `f_link_stand_quitar_vendedor` → `ok`; `f_link_stand_ver` total 3 sin la persona; edición restaurada a su estado previo. Falta la prueba en pantalla del flujo (usuario, en staging).

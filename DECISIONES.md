@@ -562,3 +562,10 @@ Correcciones al cierre: CSP hash desactualizado (puerta.html) y dev-local.md §9
 - **Diagnóstico:** las 3 corridas fallidas de "Keep Supabase Alive" (25, 28 y 31 dic) murieron en `curl: (6) Could not resolve host: exrbwctegkzxurzwihvh.supabase.co`. El workflow apuntaba a producción; el host no resolvía (coherente con el proyecto pausado en esos días). El keep-alive no puede despertar un proyecto pausado y, como solo pingaba producción, staging se pausó por inactividad (rompiendo el CI al retomar).
 - **Cambio:** `scripts/keepalive.mjs` lee `config.js` y pinga **producción y staging** con `fetch` (3 intentos, log del código HTTP; nunca imprime claves). El workflow ya no usa secretos de Actions: hace checkout + Node 20 + `node scripts/keepalive.mjs`.
 - **Verificado local:** `OK produccion ... HTTP 200` y `OK staging ... HTTP 200`.
+
+---
+
+**01/01/2027 · Botón «Quitar» del stand:-corrección del hallazgo y opción elegida**
+
+- El hallazgo de F-7 («quitar en el stand no anula el QR») se basaba en una lectura incorrecta: la tabla del stand es la lista de espera (sin QR); el botón de esa tabla hace lo correcto. El hueco real es que no había forma de quitar a una persona **ya registrada** desde el link.
+- Se resuelve con la opción A: tarjeta «Ya registrados (con QR)» en `stand.html` + botón que llama a `quitarVendedor` (RPC `f_link_stand_quitar_vendedor`), mensaje en la propia tarjeta y refresco del stand. Probado el backend en staging; prueba en pantalla pendiente del usuario.

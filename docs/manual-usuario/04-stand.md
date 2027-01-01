@@ -31,6 +31,7 @@ La pantalla **"Registro de Stand"** es la página que abre el **link del stand**
 Esto confunde a muchos, léelo con calma:
 
 - La tabla **"Lista de personas autorizadas"** con botones **"Agregar a la lista"**, "Modificar" y "Quitar" es **la lista de espera de esta tanda**: son las personas que estás preparando para registrar, **todavía no tienen QR**.
+- Las personas **ya registradas (con QR)** aparecen en la tarjeta **"Ya registrados (con QR)"**, con su botón **"Quitar"** cada una (ver paso 6). Si quitas a una de ahí, su QR queda anulado y el lugar se libera.
 - Los QR de las personas **ya registradas** NO se ven en esa tabla. Se ven pulsando **"✅ Terminé: ver mis QR"** (la barra fija de abajo, que aparece cuando ya hay gente registrada) o inmediatamente después de registrar.
 - La línea **"Cupo total: X · Registrados: Y · En lista: N · Disponibles: Z."** te separa las dos cosas: "Registrados" es lo que ya tiene QR; "En lista" es lo que aún falta confirmar. **"Disponibles" es lo que de verdad queda por agregar descontando la lista de espera: por eso puede ser menor que la diferencia entre Cupo y Registrados.**
 
@@ -60,15 +61,24 @@ La confirmación de registro parcial (con **"Aceptar"** y **"Cancelar"**) y los 
 5. Comparte cada brazalete con sus botones: **"📋 Copiar QR"**, **"💬 WhatsApp"**, **"✉️ Correo"**.
 6. Pulsa **"Cerrar"** para volver a la pantalla de registro y agregar más personas (el botón **"✅ Terminé: ver mis QR"** siempre te devuelve a los brazaletes).
 
-**6. Recuperar un QR perdido**
+**6. Quitar una persona ya registrada (con QR)**
+
+En la tarjeta **"Ya registrados (con QR)"** (visible mientras la edición está abierta, aunque el cupo esté lleno):
+
+1. Pulsa **"Quitar"** en la fila de la persona.
+2. Aparece la ventana de confirmación **"Quitar a NOMBRE APELLIDO del stand? Su QR quedara anulado de inmediato y su lugar quedara libre para otra persona. Esta accion no se puede deshacer."**
+3. Pulsa **"Aceptar"**. El QR de esa persona queda anulado (ya no entra en puerta) y el lugar se libera; la tarjeta muestra **"Se quitó a NOMBRE APELLIDO y su QR quedó anulado. El lugar quedó libre."** y los contadores se actualizan.
+4. Si pulsas **"Cancelar"**, no se cambia nada.
+
+**7. Recuperar un QR perdido**
 
 En la tarjeta **"¿Ya te registraste?"**, escribe la cédula de la persona y pulsa **"Recuperar mi QR"**. La página muestra su brazalete para copiar o compartir otra vez.
 
-**7. Cerrar la sesión en un equipo prestado**
+**8. Cerrar la sesión en un equipo prestado**
 
 Pulsa **"🚪 Finalizar sesión"**: la pantalla se limpia y muestra el aviso "Sesión finalizada en este equipo...". Tus QR guardados siguen siendo válidos. Este botón solo aparece mientras la edición está abierta: con la edición cerrada el link es de solo consulta y no muestra ese botón (se cierra la pestaña).
 
-**8. Cuando la edición ya está cerrada**
+**9. Cuando la edición ya está cerrada**
 
 El link sigue sirviendo para ver los QR: la página muestra **"Las inscripciones para este stand están cerradas. Aquí están tus QR para entrar al evento."** Si aún nadie se registró, dice **"Las inscripciones para este stand están cerradas y aún no hay vendedores registrados."**
 
@@ -76,6 +86,7 @@ El link sigue sirviendo para ver los QR: la página muestra **"Las inscripciones
 
 - La tarjeta del stand con **"Cupo: N | Registrados: N | Quedan: N"**.
 - La línea **"Cupo total: X · Registrados: Y · En lista: N · Disponibles: Z."** al armar la lista de espera.
+- La tarjeta **"Ya registrados (con QR)"** con una fila por persona registrada y su botón **"Quitar"**.
 - El mensaje de confirmación cuando registras parcialmente (texto del paso 5).
 - La pantalla de brazaletes con **"✅ Registro completado..."**, el sello **"Válido Día 1 y Día 2"** y el QR de cada persona.
 - Si el cupo se llenó: **"El cupo de este stand está lleno."**
@@ -89,6 +100,9 @@ El link sigue sirviendo para ver los QR: la página muestra **"Las inscripciones
 - **"Las inscripciones acaban de cerrarse."**: el administrador cerró la edición entre tu registro y tu clic; los QR pendientes no se generaron.
 - **"No encontramos esa cédula en este stand."**: en recuperar QR, revisa que sea la cédula correcta del stand.
 - **"Link modificado"**: el coordinador corrigió este stand y el viejo quedó anulado; usa el link nuevo que él te reenvió.
+- **"Se quitó a NOMBRE APELLIDO y su QR quedó anulado. El lugar quedó libre."**: la persona ya registrada salió del stand y su QR ya no sirve.
+- **"La edición está cerrada: ya no se puede quitar personas."**: el administrador cerró la edición; ya no se pueden quitar registrados.
+- **"Esa persona ya no aparece registrada. Recarga la página."**: la persona ya no estaba en el stand; recarga para ver el estado actual.
 - **"Enlace inválido...", "Enlace inválido o stand no encontrado."**: el link quedó incompleto o mal copiado; pide el link completo.
 
 ## Que no hacer

@@ -115,6 +115,16 @@ th { color: var(--suave); font-weight: 600; }
     <div id="msgError" class="error"></div>
   </div>
 
+  <div id="cardRegistrados" class="tarjeta oculto">
+    <h3>Ya registrados (con QR)</h3>
+    <p class="suave-m0">Estas personas ya tienen su QR. Si quitas a una, su QR queda anulado y el lugar se libera.</p>
+    <table>
+      <thead><tr><th>Nombre</th><th>Apellido</th><th>Cédula</th><th>Acciones</th></tr></thead>
+      <tbody id="cuerpoRegistrados"></tbody>
+    </table>
+    <div id="msgReg" class="error"></div>
+  </div>
+
   <div id="recuperarQR" class="tarjeta oculto">
     <h2>¿Ya te registraste?</h2>
     <p>Escribe tu cédula para recuperar tu QR.</p>
