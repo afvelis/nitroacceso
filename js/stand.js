@@ -67,6 +67,8 @@ function renderStand() {
   document.getElementById('cardAdios').style.display = 'none';
   document.getElementById('inCedulaRec').value = '';
   document.getElementById('msgRec').textContent = '';
+  document.getElementById('msgReg').textContent = '';
+  document.getElementById('msgReg').style.color = '';
 
   document.getElementById('stTitulo').textContent = nombreStand();
   document.getElementById('stTipo').textContent = datosStand.tipo;
@@ -78,6 +80,7 @@ function renderStand() {
   // ============ EVENTO CERRADO ============
   if (!datosStand.edicion_abierta) {
     document.getElementById('formLote').style.display = 'none';
+    document.getElementById('cardRegistrados').style.display = 'none';
     document.getElementById('recuperarQR').style.display = 'none';
     document.getElementById('cardFinalizar').style.display = 'none';
     document.getElementById('barraFija').style.display = 'none';
@@ -102,6 +105,8 @@ function renderStand() {
   document.getElementById('recuperarQR').style.display = 'block';
   document.getElementById('cardFinalizar').style.display = 'block';
   document.getElementById('pantallaQR').style.display = 'none';
+  document.getElementById('cardRegistrados').style.display = 'block';
+  renderRegistrados();
 
   if (lugaresRestantes() === 0) {
     document.getElementById('avisoCerrado').textContent = 'El cupo de este stand está lleno.';
@@ -118,19 +123,22 @@ function renderStand() {
 }
 
 async function quitarVendedor(v) {
-  const msg = document.getElementById('msgRec');
-  msg.style.color = 'var(--suave)';
+  const msg = document.getElementById('msgReg');
   msg.textContent = '';
+  msg.style.color = '';
   const seguro = await modalConfirm('Quitar a ' + v.nombre + ' ' + v.apellido + ' del stand? Su QR quedara anulado de inmediato y su lugar quedara libre para otra persona. Esta accion no se puede deshacer.');
   if (!seguro) return;
   try {
     const r = await llamar('f_link_stand_quitar_vendedor', { p_codigo_link: codigoLink, p_cedula: v.cedula });
     if (r === 'ok') {
-      msg.style.color = 'var(--acento)';
-      msg.textContent = 'Se quitó a ' + v.nombre + ' ' + v.apellido + ' y su QR quedó anulado. El lugar quedó libre.';
       loteActual = null;
       try { datosStand = await llamar('f_link_stand_ver', { p_codigo_link: codigoLink }); } catch (e) {}
       renderStand();
+      // El mensaje va en la tarjeta de registrados, junto a la accion (norma v2.2),
+      // y se pinta DESPUES de renderStand para que sobreviva al repintado.
+      const msg2 = document.getElementById('msgReg');
+      msg2.style.color = 'var(--acento)';
+      msg2.textContent = 'Se quitó a ' + v.nombre + ' ' + v.apellido + ' y su QR quedó anulado. El lugar quedó libre.';
       return;
     }
     if (r === 'ERR_EDICION_CERRADA') msg.textContent = 'La edición está cerrada: ya no se puede quitar personas.';
@@ -175,6 +183,30 @@ function quitarPersona(i) {
   if (editIndex === i) { salirDeEdicion(); limpiarInputs(); }
   else if (editIndex > i) { editIndex--; }
   renderTabla();
+}
+
+function renderRegistrados() {
+  const tbody = document.getElementById('cuerpoRegistrados');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  if (!datosStand.vendedores.length) {
+    tbody.innerHTML = '<tr><td colspan="4" class="suave">Todavía no hay personas registradas.</td></tr>';
+    return;
+  }
+  datosStand.vendedores.forEach(function(v){
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td></td><td></td><td></td><td class="celd-acciones"></td>';
+    tr.children[0].textContent = v.nombre;
+    tr.children[1].textContent = v.apellido;
+    tr.children[2].textContent = cedulaMascara(v.cedula);
+    const td = tr.children[3];
+    const bQ = document.createElement('button');
+    bQ.className = 'btn btn-rojo btn-mini';
+    bQ.textContent = 'Quitar';
+    bQ.onclick = function(){ quitarVendedor(v); };
+    td.appendChild(bQ);
+    tbody.appendChild(tr);
+  });
 }
 
 function renderTabla() {
@@ -315,12 +347,12 @@ document.getElementById('btnRecuperar').onclick = async function(){
 function mostrarResultados(soloLectura) {
   if (soloLectura) {
     // Modo cerrado: mantener info + aviso visibles, ocultar el resto
-    ['formLote','recuperarQR','cardFinalizar','barraFija'].forEach(id => {
+    ['formLote','cardRegistrados','recuperarQR','cardFinalizar','barraFija'].forEach(id => {
       document.getElementById(id).style.display = 'none';
     });
   } else {
     // Modo normal: ocultar todo excepto pantallaQR
-    ['infoStand','avisoCerrado','formLote','recuperarQR','barraFija','cardFinalizar'].forEach(id => {
+    ['infoStand','avisoCerrado','formLote','cardRegistrados','recuperarQR','barraFija','cardFinalizar'].forEach(id => {
       document.getElementById(id).style.display = 'none';
     });
   }
@@ -418,6 +450,7 @@ document.getElementById('btnFinalizar').onclick = function(){
   document.getElementById('infoStand').style.display = 'none';
   document.getElementById('avisoCerrado').style.display = 'none';
   document.getElementById('formLote').style.display = 'none';
+  document.getElementById('cardRegistrados').style.display = 'none';
   document.getElementById('recuperarQR').style.display = 'none';
   document.getElementById('cardFinalizar').style.display = 'none';
   document.getElementById('barraFija').style.display = 'none';
