@@ -19,50 +19,7 @@ function botonMini(texto, clase, fn){
   return b;
 }
 
-function abrirModal(opts){
-  return new Promise(function(resolve){
-    var id = ++cortModalId;
-    var fondo = document.createElement('div');
-    fondo.className = 'modal-fondo';
-    fondo.setAttribute('role', 'dialog');
-    fondo.setAttribute('aria-modal', 'true');
-    fondo.setAttribute('aria-labelledby', 'modal-t-cort-' + id);
-    var caja = document.createElement('div');
-    caja.className = 'modal-caja' + (opts.grande ? ' modal-caja-grande' : '');
-    caja.setAttribute('tabindex', '-1');
-    caja.innerHTML =
-      '<h3 class="modal-titulo" id="modal-t-cort-' + id + '">' + escaparHtml(opts.titulo || '') + '</h3>' +
-      '<div class="modal-mensaje">' + (opts.mensaje || '') + '</div>' +
-      '<div class="modal-botones"></div>';
-    var contB = caja.querySelector('.modal-botones');
-    (opts.botones || []).forEach(function(b){
-      var btn = document.createElement('button');
-      btn.className = 'btn ' + (b.clase || 'btn-gris');
-      btn.setAttribute('data-cort-action', 'ok');
-      btn.textContent = b.texto;
-      btn.onclick = function(){
-        if (fondo.parentNode) fondo.parentNode.removeChild(fondo);
-        resolve(b.valor);
-      };
-      contB.appendChild(btn);
-    });
-    fondo.appendChild(caja);
-    document.body.appendChild(fondo);
-    caja.focus();
-    fondo.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ fondo.remove(); resolve(false); } });
-    fondo.addEventListener('click', function(e){
-      if(e.target === fondo){ fondo.remove(); resolve(false); }
-    });
-  });
-}
-var cortModalId = 0; // P2-02 contador para aria-labelledby
-function modalAlert(titulo, mensaje){ return abrirModal({titulo: titulo, mensaje: mensaje, botones: [{texto:'Aceptar', clase:'btn-verde', valor:true}]}); }
-function modalConfirm(titulo, mensaje, textoOk, textoCancel){
-  return abrirModal({titulo: titulo, mensaje: mensaje, botones: [
-    {texto: textoCancel || 'Cancelar', clase:'btn-gris', valor:false},
-    {texto: textoOk || 'Aceptar', clase:'btn-verde', valor:true}
-  ]});
-}
+// P2-02: modalAlert/modalConfirm vienen de js/ui-modals.js (cargado antes que este archivo).
 
 async function copiarTexto(txt, btn){
   const original = btn ? btn.textContent : '';
@@ -217,7 +174,7 @@ async function crearCortesia(){
 
   if (modo === 'premiacion'){
     if (eventoCompletoCerrado()){
-      await modalAlert('Evento ya pasó', 'El evento ya terminó (ambos días cerrados). El módulo de premiación es de solo lectura.');
+      await modalAlert('El evento ya terminó (ambos días cerrados). El módulo de premiación es de solo lectura.', 'Evento ya pasó');
       return;
     }
     var pnom = $('kPNom').value.trim();
@@ -226,17 +183,12 @@ async function crearCortesia(){
     var pcon = $('kPCon').value.trim();
     var pali = $('kPAli').value.trim();
     var pcup = parseInt($('kPCup').value, 10);
-    if (!pnom || !pape || !pced) { await modalAlert('Faltan datos', 'Nombre, apellido y cédula del ganador son obligatorios.'); return; }
-    if (!pcon) { await modalAlert('Falta el concurso', 'Escriba el nombre del concurso en el que ganó.'); return; }
-    if (!pali) { await modalAlert('Falta el aliado', 'Escriba el nombre del aliado u organización que realiza el concurso.'); return; }
-    if (!pcup || pcup < 1) { await modalAlert('Falta la cantidad', 'Indique cuántos cupones (entradas) ganó. Debe ser 1 o más.'); return; }
+    if (!pnom || !pape || !pced) { await modalAlert('Nombre, apellido y cédula del ganador son obligatorios.', 'Faltan datos'); return; }
+    if (!pcon) { await modalAlert('Escriba el nombre del concurso en el que ganó.', 'Falta el concurso'); return; }
+    if (!pali) { await modalAlert('Escriba el nombre del aliado u organización que realiza el concurso.', 'Falta el aliado'); return; }
+    if (!pcup || pcup < 1) { await modalAlert('Indique cuántos cupones (entradas) ganó. Debe ser 1 o más.', 'Falta la cantidad'); return; }
 
-    var soloDia1 = await modalConfirm(
-      'Premiación',
-      'Se creará la premiación de <strong>' + escaparHtml(pnom + ' ' + pape) + '</strong> (' + pcup + ' cupones).<br><br>¿Es <strong>solo para el Día 1</strong> (por defecto) o también para el <strong>Día 2</strong>?',
-      'Solo Día 1',
-      'Día 1 y Día 2'
-    );
+    var soloDia1 = await modalConfirm('Se creará la premiación de ' + (pnom + ' ' + pape) + ' (' + pcup + ' cupones).\n\n¿Es solo para el Día 1 (por defecto) o también para el Día 2?', 'Premiación', { btnTexto: 'Solo Día 1', cancelTexto: 'Día 1 y Día 2' });
     if (!soloDia1) d2 = true;
 
     var codigoP;
@@ -245,28 +197,23 @@ async function crearCortesia(){
         p_token: ses.token, p_nombre: pnom, p_apellido: pape, p_cedula: pced,
         p_concurso: pcon, p_cupones_total: pcup, p_aliado: pali, p_dia1: d1, p_dia2: d2
       });
-      if (!codigoP) { await modalAlert('Sesión expirada', 'Entra de nuevo con tu PIN.'); return; }
-      if (String(codigoP).indexOf('ERR_') === 0) { await modalAlert('Error', escaparHtml(msgErrorCortesia(codigoP))); return; }
+      if (!codigoP) { await modalAlert('Entra de nuevo con tu PIN.', 'Sesión expirada'); return; }
+      if (String(codigoP).indexOf('ERR_') === 0) { await modalAlert((msgErrorCortesia(codigoP)), 'Error'); return; }
       aviso('msgCortesia', 'Premiación creada (' + diasTexto(d1, d2) + '). La verás en "⭐ Última cortesía creada".', true);
       $('kPNom').value = ''; $('kPApe').value = ''; $('kPCed').value = ''; $('kPCon').value = ''; $('kPAli').value = ''; $('kPCup').value = '';
       flashCodigo = codigoP;
       await cargarCortesias();
     } catch (e) {
-      await modalAlert('Error al crear', escaparHtml('Fallo: ' + e.message));
+      await modalAlert(('Fallo: ' + e.message), 'Error al crear');
     }
     return;
   }
 
-  if (razon === 'otros' && !causa) { await modalAlert('Falta la causa', 'Debe indicar la causa de la cortesía.'); return; }
+  if (razon === 'otros' && !causa) { await modalAlert('Debe indicar la causa de la cortesía.', 'Falta la causa'); return; }
 
   if (razon === 'prensa' || razon === 'autoridad') {
     var etiqueta = (razon === 'prensa') ? 'Prensa' : 'Autoridad';
-    var soloDia1b = await modalConfirm(
-      'Cortesía de ' + etiqueta,
-      'Esta cortesía es de <strong>' + etiqueta + '</strong>.<br><br>¿La quiere <strong>solo para el Día 1</strong> (por defecto) o también para el <strong>Día 2</strong> (excepción)?',
-      'Solo Día 1',
-      'Día 1 y Día 2'
-    );
+    var soloDia1b = await modalConfirm('Esta cortesía es de ' + etiqueta + '.\n\n¿La quiere solo para el Día 1 (por defecto) o también para el Día 2 (excepción)?', 'Cortesía de ' + etiqueta, { btnTexto: 'Solo Día 1', cancelTexto: 'Día 1 y Día 2' });
     if (!soloDia1b) d2 = true;
   }
 
@@ -276,21 +223,21 @@ async function crearCortesia(){
       var nom = $('kNom').value.trim();
       var ape = $('kApe').value.trim();
       var ced = $('kCed').value.trim();
-      if (!nom || !ape || !ced) { await modalAlert('Faltan datos', 'Nombre, apellido y cédula son obligatorios.'); return; }
+      if (!nom || !ape || !ced) { await modalAlert('Nombre, apellido y cédula son obligatorios.', 'Faltan datos'); return; }
       codigo = await llamar('f_admin_crear_cortesia_individual', {
         p_token: ses.token, p_nombre: nom, p_apellido: ape, p_cedula: ced,
         p_razon: razon, p_causa: causa || null, p_dia1: d1, p_dia2: d2
       });
     } else {
       var org = $('kOrg').value.trim();
-      if (!org) { await modalAlert('Falta la organización', 'Escriba el nombre de la organización.'); return; }
+      if (!org) { await modalAlert('Escriba el nombre de la organización.', 'Falta la organización'); return; }
       var r1 = leerFilas('rowsDia1');
-      if (r1.error) { await modalAlert('Datos incompletos', escaparHtml(r1.error)); return; }
-      if (r1.personas.length === 0) { await modalAlert('Lista vacía', 'Agregue al menos una persona a la lista del Día 1.'); return; }
+      if (r1.error) { await modalAlert((r1.error), 'Datos incompletos'); return; }
+      if (r1.personas.length === 0) { await modalAlert('Agregue al menos una persona a la lista del Día 1.', 'Lista vacía'); return; }
       var personas2 = [];
       if (d2) {
         var r2 = leerFilas('rowsDia2');
-        if (r2.error) { await modalAlert('Datos incompletos', escaparHtml(r2.error)); return; }
+        if (r2.error) { await modalAlert((r2.error), 'Datos incompletos'); return; }
         personas2 = (r2.personas.length > 0) ? r2.personas : r1.personas.slice();
       }
       codigo = await llamar('f_admin_crear_cortesia_lista', {
@@ -298,15 +245,15 @@ async function crearCortesia(){
         p_dia1: d1, p_dia2: d2, p_personas_dia1: r1.personas, p_personas_dia2: d2 ? personas2 : []
       });
     }
-    if (!codigo) { await modalAlert('Sesión expirada', 'Entra de nuevo con tu PIN.'); return; }
-    if (String(codigo).indexOf('ERR_') === 0) { await modalAlert('Error', escaparHtml(msgErrorCortesia(codigo))); return; }
+    if (!codigo) { await modalAlert('Entra de nuevo con tu PIN.', 'Sesión expirada'); return; }
+    if (String(codigo).indexOf('ERR_') === 0) { await modalAlert((msgErrorCortesia(codigo)), 'Error'); return; }
     aviso('msgCortesia', 'Cortesía creada (' + diasTexto(d1, d2) + '). La verás abajo en "⭐ Última cortesía creada".', true);
     $('rowsDia1').innerHTML = ''; $('rowsDia2').innerHTML = '';
     $('kOrg').value = ''; $('kNom').value = ''; $('kApe').value = ''; $('kCed').value = '';
     flashCodigo = codigo;
     await cargarCortesias();
   } catch (e) {
-    await modalAlert('Error al crear', escaparHtml('Fallo al crear: ' + e.message));
+    await modalAlert(('Fallo al crear: ' + e.message), 'Error al crear');
   }
 }
 
@@ -504,7 +451,7 @@ async function abrirModalEdicion(c){
 
   var d = null;
   try { d = await llamar('f_admin_ver_cortesia', { p_token: ses.token, p_codigo_link: c.codigo_link }); } catch(e){}
-  if (!d){ await modalAlert('Error', 'No se pudieron cargar los datos. Intenta de nuevo.'); return; }
+  if (!d){ await modalAlert('No se pudieron cargar los datos. Intenta de nuevo.', 'Error'); return; }
 
   var fondo = document.createElement('div');
   fondo.className = 'modal-fondo';
@@ -650,9 +597,9 @@ async function abrirModalEdicion(c){
       var dia = parseInt(b.getAttribute('data-agregar-p'), 10);
       var fila = caja.querySelector('.fila-persona[data-dia="' + dia + '"]');
       var nom = fila.querySelector('.aNom').value.trim(); var ape = fila.querySelector('.aApe').value.trim(); var ced = fila.querySelector('.aCed').value.trim();
-      if (!nom || !ape || !ced){ await modalAlert('Faltan datos', 'Nombre, apellido y cédula son obligatorios.'); return; }
+      if (!nom || !ape || !ced){ await modalAlert('Nombre, apellido y cédula son obligatorios.', 'Faltan datos'); return; }
       var r = await llamar('f_admin_cortesia_agregar_persona', { p_token: ses.token, p_codigo_link: c.codigo_link, p_dia: dia, p_nombre: nom, p_apellido: ape, p_cedula: ced });
-      if (r !== 'ok'){ await modalAlert('Error', escaparHtml(msgErrorCortesia(r))); return; }
+      if (r !== 'ok'){ await modalAlert((msgErrorCortesia(r)), 'Error'); return; }
       flashCodigo = c.codigo_link; await cargarCortesias(); abrirModalEdicion(c);
     };
   });
@@ -660,10 +607,8 @@ async function abrirModalEdicion(c){
     b.onclick = async function(){
       var desde = parseInt(b.getAttribute('data-copiar-desde'), 10); var hacia = parseInt(b.getAttribute('data-copiar-a'), 10);
       var origen = (d.listas || []).filter(function(l){ return l.dia === desde; })[0];
-      if (!origen || !origen.personas || !origen.personas.length){ await modalAlert('Sin personas', 'El Día ' + desde + ' no tiene personas para copiar.'); return; }
-      var ok = await modalConfirm('Copiar personas del Día ' + desde + ' al Día ' + hacia,
-        'Se copiarán <strong>' + origen.personas.length + ' persona(s)</strong>. Si alguna cédula ya existe, se omite.',
-        'Sí, copiar', 'Cancelar');
+      if (!origen || !origen.personas || !origen.personas.length){ await modalAlert('El Día ' + desde + ' no tiene personas para copiar.', 'Sin personas'); return; }
+      var ok = await modalConfirm('Se copiarán ' + origen.personas.length + ' persona(s). Si alguna cédula ya existe, se omite.', 'Copiar personas del Día ' + desde + ' al Día ' + hacia, { btnTexto: 'Sí, copiar', cancelTexto: 'Cancelar' });
       if (!ok) return;
       var okCount = 0, errCount = 0, lastErr = '';
       for (var i = 0; i < origen.personas.length; i++){
@@ -674,7 +619,7 @@ async function abrirModalEdicion(c){
         } catch(e){ errCount++; lastErr = e.message; }
       }
       flashCodigo = c.codigo_link; await cargarCortesias();
-      if (errCount > 0){ await modalAlert('Copia parcial', 'Se copiaron ' + okCount + '. ' + errCount + ' no. Último: ' + escaparHtml(msgErrorCortesia(lastErr))); }
+      if (errCount > 0){ await modalAlert('Se copiaron ' + okCount + '. ' + errCount + ' no. Último: ' + (msgErrorCortesia(lastErr)), 'Copia parcial'); }
       abrirModalEdicion(c);
     };
   });
@@ -693,41 +638,41 @@ async function abrirModalEdicion(c){
     bGuardar.onclick = async function(){
       try {
         if (esPremiacion){
-          if (yaCanjeada){ await modalAlert('Ya canjeada', 'Esta premiación ya fue canjeada en puerta. No se puede editar.'); return; }
+          if (yaCanjeada){ await modalAlert('Esta premiación ya fue canjeada en puerta. No se puede editar.', 'Ya canjeada'); return; }
           var pnom = caja.querySelector('#pNom').value.trim();
           var pape = caja.querySelector('#pApe').value.trim();
           var pced = caja.querySelector('#pCed').value.trim();
           var pcon = caja.querySelector('#pCon').value.trim();
           var pali = caja.querySelector('#pAli').value.trim();
           var pcup = parseInt(caja.querySelector('#pCup').value, 10);
-          if (!pnom || !pape || !pced){ await modalAlert('Faltan datos', 'Nombre, apellido y cédula son obligatorios.'); return; }
-          if (!pcon){ await modalAlert('Falta el concurso', 'Escriba el nombre del concurso.'); return; }
-          if (!pali){ await modalAlert('Falta el aliado', 'Escriba el nombre del aliado u organización.'); return; }
-          if (!pcup || pcup < 1){ await modalAlert('Falta la cantidad', 'Cupones debe ser 1 o más.'); return; }
+          if (!pnom || !pape || !pced){ await modalAlert('Nombre, apellido y cédula son obligatorios.', 'Faltan datos'); return; }
+          if (!pcon){ await modalAlert('Escriba el nombre del concurso.', 'Falta el concurso'); return; }
+          if (!pali){ await modalAlert('Escriba el nombre del aliado u organización.', 'Falta el aliado'); return; }
+          if (!pcup || pcup < 1){ await modalAlert('Cupones debe ser 1 o más.', 'Falta la cantidad'); return; }
           var rP = await llamar('f_admin_editar_cortesia_premiacion', {
             p_token: ses.token, p_codigo_link: c.codigo_link,
             p_nombre: pnom, p_apellido: pape, p_cedula: pced, p_concurso: pcon, p_cupones_total: pcup, p_aliado: pali
           });
-          if (rP !== 'ok'){ await modalAlert('Error', escaparHtml(msgErrorCortesia(rP))); return; }
+          if (rP !== 'ok'){ await modalAlert((msgErrorCortesia(rP)), 'Error'); return; }
         } else {
           var razon = selR.value;
           var causa = eCausa.value.trim();
-          if (razon === 'otros' && !causa){ await modalAlert('Falta la causa', 'Debe indicar la causa.'); return; }
+          if (razon === 'otros' && !causa){ await modalAlert('Debe indicar la causa.', 'Falta la causa'); return; }
           var r1 = await llamar('f_admin_editar_cortesia', { p_token: ses.token, p_codigo_link: c.codigo_link, p_razon: razon, p_causa: causa || null });
-          if (r1 !== 'ok'){ await modalAlert('Error', escaparHtml(msgErrorCortesia(r1))); return; }
+          if (r1 !== 'ok'){ await modalAlert((msgErrorCortesia(r1)), 'Error'); return; }
           if (d.tipo === 'lista'){
             var r2 = await llamar('f_admin_editar_cortesia_datos', { p_token: ses.token, p_codigo_link: c.codigo_link, p_nombre_organizacion: eOrg.value.trim() });
-            if (r2 !== 'ok'){ await modalAlert('Error', escaparHtml(msgErrorCortesia(r2))); return; }
+            if (r2 !== 'ok'){ await modalAlert((msgErrorCortesia(r2)), 'Error'); return; }
           } else {
             var r3 = await llamar('f_admin_editar_cortesia_datos', { p_token: ses.token, p_codigo_link: c.codigo_link, p_nombre: eNom.value.trim(), p_apellido: eApe.value.trim(), p_cedula: eCed.value.trim() });
-            if (r3 !== 'ok'){ await modalAlert('Error', escaparHtml(msgErrorCortesia(r3))); return; }
+            if (r3 !== 'ok'){ await modalAlert((msgErrorCortesia(r3)), 'Error'); return; }
           }
         }
         if (fondo.parentNode) fondo.parentNode.removeChild(fondo);
         modalEdicionAbierto = null;
         flashCodigo = c.codigo_link;
         await cargarCortesias();
-      } catch (e) { await modalAlert('Error al guardar', escaparHtml('Fallo: ' + e.message)); }
+      } catch (e) { await modalAlert(('Fallo: ' + e.message), 'Error al guardar'); }
     };
     contB.appendChild(bGuardar);
   }
@@ -738,41 +683,35 @@ async function abrirModalEdicion(c){
 }
 
 async function extenderDia(c, dia){
-  var ok = await modalConfirm('Extender al Día ' + dia,
-    'Se creará el Día ' + dia + ' para esta cortesía.<br><br>¿Continuar?',
-    'Sí, extender', 'Cancelar');
+  var ok = await modalConfirm('Se creará el Día ' + dia + ' para esta cortesía.\n\n¿Continuar?', 'Extender al Día ' + dia, { btnTexto: 'Sí, extender', cancelTexto: 'Cancelar' });
   if (!ok) return;
   var r = await llamar('f_admin_cortesia_agregar_dia', { p_token: ses.token, p_codigo_link: c.codigo_link, p_dia: dia });
-  if (r !== 'ok'){ await modalAlert('Error', escaparHtml(msgErrorCortesia(r))); return; }
+  if (r !== 'ok'){ await modalAlert((msgErrorCortesia(r)), 'Error'); return; }
   flashCodigo = c.codigo_link; await cargarCortesias(); abrirModalEdicion(c);
 }
 async function quitarDia(c, dia){
-  var ok = await modalConfirm('Quitar Día ' + dia,
-    'Se borrará la lista y el QR del <strong>Día ' + dia + '</strong>.<br><br>Solo funciona si nadie entró todavía por esa lista.',
-    'Sí, quitar', 'Cancelar');
+  var ok = await modalConfirm('Se borrará la lista y el QR del Día ' + dia + '.\n\nSolo funciona si nadie entró todavía por esa lista.', 'Quitar Día ' + dia, { btnTexto: 'Sí, quitar', cancelTexto: 'Cancelar' });
   if (!ok) return;
   var r = await llamar('f_admin_cortesia_quitar_dia', { p_token: ses.token, p_codigo_link: c.codigo_link, p_dia: dia });
-  if (r !== 'ok'){ await modalAlert('Error', escaparHtml(msgErrorCortesia(r))); return; }
+  if (r !== 'ok'){ await modalAlert((msgErrorCortesia(r)), 'Error'); return; }
   flashCodigo = c.codigo_link; await cargarCortesias(); abrirModalEdicion(c);
 }
 async function anularCortesia(c){
   if (c.tipo === 'premiacion' && eventoCompletoCerrado()){
-    await modalAlert('Evento ya pasó', 'El evento ya terminó. No se pueden anular premiaciones.');
+    await modalAlert('El evento ya terminó. No se pueden anular premiaciones.', 'Evento ya pasó');
     return;
   }
   if (c.tipo === 'premiacion' && c.canjeado_at){
-    await modalAlert('Ya canjeada', 'Esta premiación ya fue canjeada en puerta. No se puede anular.');
+    await modalAlert('Esta premiación ya fue canjeada en puerta. No se puede anular.', 'Ya canjeada');
     return;
   }
-  var ok = await modalConfirm('Anular cortesía',
-    '¿Anular esta ' + (c.tipo === 'premiacion' ? 'premiación' : 'cortesía') + '?<br><br>Todos sus QR dejarán de funcionar de inmediato en la puerta.<br><br><strong>Esta acción no se puede deshacer.</strong>',
-    'Sí, anular', 'Cancelar');
+  var ok = await modalConfirm('¿Anular esta ' + (c.tipo === 'premiacion' ? 'premiación' : 'cortesía') + '?\n\nTodos sus QR dejarán de funcionar de inmediato en la puerta.\n\nEsta acción no se puede deshacer.', 'Anular cortesía', { btnTexto: 'Sí, anular', cancelTexto: 'Cancelar' });
   if (!ok) return;
   try {
     var r = await llamar('f_admin_anular_cortesia', { p_token: ses.token, p_codigo_link: c.codigo_link });
-    if (r !== 'ok'){ await modalAlert('Error', escaparHtml(msgErrorCortesia(r))); return; }
+    if (r !== 'ok'){ await modalAlert((msgErrorCortesia(r)), 'Error'); return; }
     flashCodigo = c.codigo_link; await cargarCortesias();
-  } catch (e) { await modalAlert('Error al anular', escaparHtml('Fallo: ' + e.message)); }
+  } catch (e) { await modalAlert(('Fallo: ' + e.message), 'Error al anular'); }
 }
 
 if (!ses || ses.rol !== 'admin') {
