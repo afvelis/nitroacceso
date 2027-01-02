@@ -518,9 +518,9 @@ function abrirModalAmpliar(a, asi){
         if (fondo.parentNode) fondo.parentNode.removeChild(fondo);
         resolve(r);
         
-        await modalAlert('Se agregaron cupones correctamente.<br><br>' +
-          'Antes: <b>' + r.cupones_antes + '</b><br>' +
-          'Ahora: <b>' + r.cupones_despues + '</b>', '✅ Cupones ampliados');
+        await modalAlert('Se agregaron cupones correctamente.\n\n' +
+          'Antes: ' + r.cupones_antes + '\n' +
+          'Ahora: ' + r.cupones_despues, '✅ Cupones ampliados');
         await cargarAliados();
         
       } catch (e) {
@@ -614,8 +614,8 @@ function abrirModalAnularAsignacion(a, asi){
         if (fondo.parentNode) fondo.parentNode.removeChild(fondo);
         resolve(r);
 
-        await modalAlert('La asignación <b>' + escaparHtml(asi.codigo_link || '') + '</b> quedó anulada.<br><br>' +
-          'Premios anulados: <b>' + paTxt + '</b>', '✅ Asignación anulada');
+        await modalAlert('La asignación ' + (asi.codigo_link || '') + ' quedó anulada.\n\n' +
+          'Premios anulados: ' + paTxt, '✅ Asignación anulada');
         await cargarAliados();
 
       } catch (e){
@@ -717,9 +717,9 @@ function abrirModalAnularAliado(a){
         if (fondo.parentNode) fondo.parentNode.removeChild(fondo);
         resolve(r);
 
-        await modalAlert('El aliado <b>' + escaparHtml(a.nombre_organizacion || '') + '</b> quedó dado de baja.<br><br>' +
-          'Asignaciones anuladas: <b>' + cnt(r.asignaciones_anuladas) + '</b><br>' +
-          'Premios anulados: <b>' + cnt(r.premios_anulados) + '</b>', '✅ Aliado dado de baja');
+        await modalAlert('El aliado ' + (a.nombre_organizacion || '') + ' quedó dado de baja.\n\n' +
+          'Asignaciones anuladas: ' + cnt(r.asignaciones_anuladas) + '\n' +
+          'Premios anulados: ' + cnt(r.premios_anulados), '✅ Aliado dado de baja');
         await cargarAliados();
 
       } catch (e){
@@ -769,7 +769,7 @@ function abrirModalAgregarAsignacion(a){
     var selPool = caja.querySelector('#gPool');
     selPool.onchange = async function(){
       if (selPool.value === 'por_dia'){
-        await modalAlert('El pool <b>por día</b> se habilitará en una próxima etapa.<br><br>Por ahora se trabaja solo con pool <b>Único</b>.', 'Disponible próximamente');
+        await modalAlert('El pool por día se habilitará en una próxima etapa.\n\nPor ahora se trabaja solo con pool Único.', 'Disponible próximamente');
         selPool.value = 'unico';
       }
     };
@@ -894,7 +894,7 @@ function abrirModalNuevoAliado(){
     var selPool = caja.querySelector('#nPool');
     selPool.onchange = async function(){
       if (selPool.value === 'por_dia'){
-        await modalAlert('El pool <b>por día</b> se habilitará en una próxima etapa.<br><br>Por ahora se trabaja solo con pool <b>Único</b>.', 'Disponible próximamente');
+        await modalAlert('El pool por día se habilitará en una próxima etapa.\n\nPor ahora se trabaja solo con pool Único.', 'Disponible próximamente');
         selPool.value = 'unico';
       }
     };

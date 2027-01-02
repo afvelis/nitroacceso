@@ -245,3 +245,11 @@ Buscador visible en admin.html (admin) y puerta.html (solo supervisor). RPC `f_b
 - **Tamaño total** (HTML + JS): 13.230 líneas; `js/` ~10.500 y HTML ~2.700. Los archivos más grandes: `js/puerta.js` (1980), `js/aliados.js` (1043), `js/aliado.js` (1004), `js/admin.js` (817), `js/cortesias.js` (805), `js/talento.js` (770), `js/coord-invitas.js` (693), `js/estadisticas.js` (588), `js/stand.js` (459), `js/coord.js` (453), `config.js` (471). CSS compartido: `base.css` 173 + `componentes.css` 151.
 - **Eliminado (0 referencias en todo el repo, solo la definición):** `NOMBRE_EVENTO`, `linkWA`, `linkCorreo` en `config.js`; `leerCoordGuardado` en `js/coord.js` (el arranque lee `na_coord` directamente); `tituloRegistrados` en `js/stand.js`; `engancharClick` en `js/ui-modals.js` (los tres modales tienen su propio click).
 - `node --check` OK en todos los JS; sin cambios en `<style>` → CSP 19/5 intacto; verificador 0 FALLAS.
+
+### 01/01/2027 — Auditoría de modales tras el fix de stand.html
+
+- **`js/aliados.js`**: 5 llamadas a `modalAlert` pasaban HTML (`<br>`, `<b>`) y `ui-modals.js` lo escapa con `escaparHtml` → se habrían visto las etiquetas literales. Convertidas a texto plano con `\n` (y sin `escaparHtml` interno, que se habría escapado dos veces).
+- **`aliados.html`**: faltaba `.modal-acciones` y `.modal-mensaje` no tenía `white-space:pre-wrap`; añadidas (y `.modal-acciones .btn`). Hash CSP `style-src` y `script-src` recalculados.
+- **`aliados-concursos.html`**: `ui-modals.js` está cargado aunque hoy no se llame; se añadieron `.modal-mensaje` (pre-wrap) y `.modal-acciones` por completitud. Hash CSP recalculado.
+- Verificado: `hashes CSP` 19 páginas style / 5 script OK; verificador 0 FALLAS; `node --check js/aliados.js` OK.
+- Nota: `aliado.js`, `puerta.js` y `cortesias.js` definen su propio `modalAlert` local que sobreescribe al de ui-modals (sus modales propios funcionan con el CSS de su página). Queda como deuda de la extracción de módulos.
