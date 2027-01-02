@@ -1929,7 +1929,7 @@ async function buscarCedulaPuerta(){
         r.resultados.forEach(function(f){
           var tipo = f.origen === 'vendedor' ? 'Stand' : f.origen === 'talento' ? 'Talento' : 'Cortesía';
           var estado = f.estado_dia1 || f.estado || 'pendiente';
-          html += '<div style="margin:6px 0"><strong>' + escaparHtml(f.nombre || '') + ' ' + escaparHtml(f.apellido || '') + '</strong> <span class="badge badge-tipo">' + escaparHtml(tipo) + '</span> <span class="badge ' + (estado === 'autorizado' ? 'badge-ok' : 'badge-tipo') + '">' + escaparHtml(estado) + '</span><br>';
+          html += '<div class="buscar-item"><strong>' + escaparHtml(f.nombre || '') + ' ' + escaparHtml(f.apellido || '') + '</strong> <span class="badge badge-tipo">' + escaparHtml(tipo) + '</span> <span class="badge ' + (estado === 'autorizado' ? 'badge-ok' : 'badge-tipo') + '">' + escaparHtml(estado) + '</span><br>';
           if(f.origen === 'vendedor') html += '<span class="suave">Stand #' + (f.stand_numero || '?') + ' · ' + escaparHtml(f.empresa || '—') + '</span>';
           if(f.marcado_dia1_at) html += ' · Entró D1: ' + f.marcado_dia1_at;
           if(f.marcado_dia2_at) html += ' · Entró D2: ' + f.marcado_dia2_at;

@@ -383,7 +383,7 @@ function modalAceptar(inv, avisoCard){
       '<input type="text" id="mAceptNombre" class="campo-modal" aria-label="Nombre y apellido">' +
       '<input type="email" id="mAceptCorreo" class="campo-modal" aria-label="Correo (opcional)" placeholder="Correo (opcional)">' +
       '<input type="tel" id="mAceptTelefono" class="campo-modal" aria-label="Teléfono (opcional)" placeholder="Teléfono (opcional)">' +
-      '<div class="modal-mensaje" id="mAceptError" style="color:var(--aviso)"></div>' +
+      '<div class="modal-mensaje texto-aviso" id="mAceptError"></div>' +
       '<div class="modal-acciones">' +
         '<button type="button" class="btn btn-gris" id="mAceptCancelar">Cancelar</button>' +
         '<button type="button" class="btn" id="mAceptOk">Aceptar y generar código</button>' +
@@ -492,7 +492,7 @@ function modalRechazar(inv, avisoCard){
       '<div class="modal-titulo">Rechazar invitación de ' + escaparHtml(inv.nombre) + '</div>' +
       '<div class="modal-mensaje">El link deja de servir y el motivo queda registrado. Escribe el motivo (mínimo 10 letras):</div>' +
       '<input type="text" id="mRechMotivo" class="campo-modal" aria-label="Motivo del rechazo">' +
-      '<div class="modal-mensaje" id="mRechError" style="color:var(--aviso)"></div>' +
+      '<div class="modal-mensaje texto-aviso" id="mRechError"></div>' +
       '<div class="modal-acciones">' +
         '<button type="button" class="btn btn-gris" id="mRechCancelar">Cancelar</button>' +
         '<button type="button" class="btn btn-rojo" id="mRechOk">Rechazar</button>' +

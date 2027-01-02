@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://exrbwctegkzxurzwihvh.supabase.co; font-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; style-src 'self' 'sha256-g6x4Bmb+NY8hs3Or22KWasrOktytcCMkUHS5nHzWjmQ='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://exrbwctegkzxurzwihvh.supabase.co; font-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; style-src 'self' 'sha256-mhmzKWeyPBp5xXkyq2taMSre+MAwOBlleFi014CAa9o='">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 
@@ -38,6 +38,8 @@ input[type=checkbox]{width:auto;margin-right:8px;}
 .btn:disabled{opacity:.45;cursor:not-allowed;}
 .fila{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;}
 .fila-mt0{margin-top:0;}
+.mt-10{margin-top:10px;}
+.mt-8{margin-top:8px;}
 .suave{color:var(--suave);}
 .codigo{background:#0d1526;border:1px solid var(--borde);border-radius:10px;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;letter-spacing:2px;margin-top:8px;word-break:break-all;}
 .item{border:1px solid var(--borde);border-radius:12px;padding:14px;margin-top:12px;background:#0e1728;}
@@ -81,7 +83,7 @@ li{margin:4px 0;}
       <input type="text" id="inputBuscarCedula" placeholder="Escribe la cédula..." autocomplete="off">
       <button class="btn" id="btnBuscarCedula">Buscar</button>
     </div>
-    <div id="resultadoBusqueda" class="suave" style="margin-top:10px" role="status" aria-live="polite"></div>
+    <div id="resultadoBusqueda" class="suave mt-10" role="status" aria-live="polite"></div>
   </section>
 
   <section class="tarjeta" id="edicion">
@@ -123,7 +125,7 @@ li{margin:4px 0;}
     <div class="fila">
       <button class="btn btn-rojo" id="btnReabrirPuerta">Reabrir puerta</button>
     </div>
-    <div id="resultadoReabrir" class="suave" role="status" aria-live="polite" style="margin-top:8px"></div>
+    <div id="resultadoReabrir" class="suave mt-8" role="status" aria-live="polite"></div>
     <div id="listaSesiones"></div>
   </section>
  

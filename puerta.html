@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-D1/sD5pFPMsf16P8puy+Ct8PheW7BWXCa21++cd/oDI='; img-src 'self' data: blob:; connect-src 'self' https://exrbwctegkzxurzwihvh.supabase.co; font-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; style-src 'self' 'sha256-tB2u9tVpyNdDgK6RtDTI29Uja3KkL5SmKviOI0+kHqo='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-D1/sD5pFPMsf16P8puy+Ct8PheW7BWXCa21++cd/oDI='; img-src 'self' data: blob:; connect-src 'self' https://exrbwctegkzxurzwihvh.supabase.co; font-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; style-src 'self' 'sha256-d3UsZ6Ol/4rNhcpttjEDErhIEJQiA5eLXEWUuEyXzoY='">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -98,6 +98,11 @@ label{display:block;margin-bottom:6px;color:var(--suave);font-size:15px}
 .nota-camara{text-align:center;color:var(--suave);font-size:14px}
 .centro-margen{margin:10px auto;display:block}
 .campo-cupones{max-width:140px;margin-bottom:14px}
+.buscar-titulo{font-size:17px;margin-bottom:8px}
+.buscar-input{font-size:15px;padding:10px 12px}
+.buscar-btn{padding:10px 16px;font-size:15px}
+.buscar-resultado{margin-top:8px;font-size:15px}
+.buscar-item{margin:6px 0}
 </style>
 </head>
 <body>
@@ -185,12 +190,12 @@ label{display:block;margin-bottom:6px;color:var(--suave);font-size:15px}
 
     <!-- P2-02.c: Buscador por cédula (solo supervisor). Oculto por defecto, visible solo si rol === 'supervisor'. -->
     <div class="mt-20 oculto" id="panelBusquedaCedula">
-      <h2 style="font-size:17px;margin-bottom:8px">🔍 Buscar por cédula</h2>
+      <h2 class="buscar-titulo">🔍 Buscar por cédula</h2>
       <div class="fila fila-mt0">
-        <input type="text" id="inputBuscarCedulaPuerta" placeholder="Cédula..." autocomplete="off" style="font-size:15px;padding:10px 12px">
-        <button class="btn" id="btnBuscarCedulaPuerta" style="padding:10px 16px;font-size:15px">Buscar</button>
+        <input type="text" id="inputBuscarCedulaPuerta" class="buscar-input" placeholder="Cédula..." autocomplete="off">
+        <button class="btn buscar-btn" id="btnBuscarCedulaPuerta">Buscar</button>
       </div>
-      <div id="resultadoBusquedaPuerta" class="suave" style="margin-top:8px;font-size:15px" role="status" aria-live="polite"></div>
+      <div id="resultadoBusquedaPuerta" class="suave buscar-resultado" role="status" aria-live="polite"></div>
     </div>
 
     <div class="mt-20">
