@@ -113,28 +113,52 @@
     }
   }
 
-  function consultarDelCampo(){
-    const codigo = el('reclamoCodigo').value.trim();
-    if(!codigo){
-      const zona = el('reclamoPanel');
-      zona.textContent = '';
-      const p = document.createElement('p');
-      p.className = 'suave-14';
-      p.textContent = 'Escribe el código del reclamo que te dieron.';
-      zona.appendChild(p);
-      return;
+  // P2-05: validación guiada del código (error por campo + botón deshabilitado).
+  const RE_CODIGO = /^REC-[A-Z0-9]{6}$/;
+  function validarCodigo(marcar){
+    const input = el('reclamoCodigo');
+    const err = el('errorReclamoCodigo');
+    const codigo = input.value.trim().toUpperCase();
+    let msg = '';
+    if(!codigo) msg = 'Escribí el código del reclamo que te dieron.';
+    else if(!RE_CODIGO.test(codigo)) msg = 'El código debe tener el formato REC-XXXXXX (REC- y 6 letras o números).';
+    el('btnConsultarReclamo').disabled = !!msg;
+    if(msg){
+      if(marcar){
+        input.classList.add('campo-invalido');
+        input.setAttribute('aria-invalid', 'true');
+        err.textContent = msg;
+        err.classList.remove('oculto');
+      } else {
+        err.textContent = '';
+        err.classList.add('oculto');
+      }
+    } else {
+      input.classList.remove('campo-invalido');
+      input.removeAttribute('aria-invalid');
+      err.textContent = '';
+      err.classList.add('oculto');
     }
+    return codigo;
+  }
+
+  function consultarDelCampo(){
+    const codigo = validarCodigo(true);
+    if(el('btnConsultarReclamo').disabled){ el('reclamoCodigo').focus(); return; }
     consultar(codigo);
   }
 
   el('btnConsultarReclamo').addEventListener('click', consultarDelCampo);
+  el('reclamoCodigo').addEventListener('input', () => validarCodigo(true));
   el('reclamoCodigo').addEventListener('keydown', ev => {
     if(ev.key === 'Enter'){ ev.preventDefault(); consultarDelCampo(); }
   });
+  validarCodigo(false);
 
-  // Si el link llegó con ?r=, el campo nace lleno y se consulta automáticamente.
+  // Si el link llegó con ?r=, el campo nace lleno y se consulta automáticamente si el formato es valido.
   if(CODIGO_URL){
     el('reclamoCodigo').value = CODIGO_URL;
-    consultar(CODIGO_URL);
+    const cod = validarCodigo(true);
+    if(!el('btnConsultarReclamo').disabled) consultar(cod);
   }
 })();
