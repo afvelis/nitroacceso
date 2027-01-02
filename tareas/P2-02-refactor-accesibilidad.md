@@ -54,12 +54,12 @@ Reducir la duplicación, tener una sola implementación de las funciones crític
 
 ## Criterios de aceptación
 
-- [x] Existe una sola implementación de `esc`, API, sesión, QR y modales.
-- [x] Ninguna página redefine `esc()` ni copia el modal.
+- [ ] Existe una sola implementación de `esc`, API, sesión, QR y modales. (`esc`, API, sesión y QR sí están en `config.js`; `ui-modals.js` es el único módulo de modales, pero `js/aliado.js`, `js/puerta.js` y `js/cortesias.js` conservan `modalAlert`/`modalConfirm` locales que lo sobreescriben → parte del paso pendiente «extraer módulos compartidos».)
+- [ ] Ninguna página redefine `esc()` ni copia el modal. (`esc()` sí, unificado; las 3 páginas con modales locales citadas arriba siguen siendo copias.)
 - [x] Los modales atrapan el foco, cierran con Escape y tienen `aria-modal`.
 - [x] Los resultados de escaneo se anuncian con `aria-live`.
 - [x] La puerta se puede operar con teclado (Enter en pin/búsqueda) y en un teléfono (focus trapping, touch targets). Sin zoom: `font-size:17px` ya es legible sin zoom (400% = 68px). Pendiente: verificación en vivo con lector de pantalla.
-- [ ] El modo prueba es visible y no escribe en producción.
+- [x] El modo prueba es visible y no escribe en producción. (01/01/2027: banner superior visible en staging; staging es otro proyecto Supabase y el blindaje `*.github.io` de `resolverEntorno` impide apuntar el sitio público a staging; las escrituras en staging se permiten a propósito para poder probar, ver nota del 01/01/2027.)
 - [ ] No hay errores de consola en los flujos principales.
 
 ## Verificación
