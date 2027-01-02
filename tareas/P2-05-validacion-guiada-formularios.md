@@ -2,7 +2,7 @@
 id: "P2-05"
 titulo: "Validación guiada en todos los formularios: botón deshabilitado y error por campo"
 prioridad: "P2"
-estado: "pendiente"
+estado: "en_progreso"
 area: "frontend"
 depende_de: ["P2-02"]
 archivos:
@@ -52,4 +52,5 @@ Prueba manual por pantalla en staging con dev-server (`python3 scripts/dev-serve
 
 ## Notas de implementación
 
-> (Piloto en `cortesias` 01/01/2027 — ver `tareas/P2-02-refactor-accesibilidad.md`.)
+- **01/01/2027 — piloto cortesias (hecho, aprobado en pantalla):** `cortesias.html` + `js/cortesias.js`: `validarCortesiaFormulario(marcar)` con error por campo (`aria-invalid`, `.campo-invalido`, `.error-campo`), resumen en `#msgCortesia`, botón `#btnCrearCortesia` deshabilitado hasta completar; valida al escribir/cambiar; `crearCortesia()` valida antes de cualquier confirmación. Detalle en `P2-02` (sección 01/01/2027).
+- Pendiente: aplicar el mismo patrón al resto de pantallas (stand, talento, aliado, aliados, coord, reclamos, reclamo, coord-invitas, admin).
