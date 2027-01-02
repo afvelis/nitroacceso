@@ -79,7 +79,7 @@
       caja.focus();
       engancharFocusTrap(b.fondo, caja);
       b.fondo.addEventListener('click', function(e) {
-        if (e.target === b.fondo) { b.fondo.remove(); resolve(true); }
+        if (e.target === b.fondo || e.target.dataset.modalAction === 'ok') { b.fondo.remove(); resolve(true); }
       });
       engancharEscape(b.fondo, resolve, false);
     });

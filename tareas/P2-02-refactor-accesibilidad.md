@@ -266,3 +266,9 @@ Buscador visible en admin.html (admin) y puerta.html (solo supervisor). RPC `f_b
 - `docs/dev-local.md` §9 actualizado (líneas de `js/puerta.js`: extraerCodigo 969-972, aplicarParametrosURL 1821).
 - Pendiente de prueba en pantalla: en staging (dev-server) login de puerta y abrir un modal (p. ej. «Cerrar sesión»).
 - Quedan copias locales de modales solo en `js/aliado.js` (opciones propias) y `js/cortesias.js` (orden de args invertido), pendientes del paso «extraer módulos compartidos».
+
+### 01/01/2027 — Bug en ui-modals.js: el botón Aceptar de modalAlert no cerraba
+
+- Detectado en la prueba en pantalla de la puerta (staging): el modal de aviso «Cola de escaneos pendientes» quedaba abierto al pulsar Aceptar.
+- Causa: en `js/ui-modals.js`, `modalAlert` solo cerraba con clic en el fondo (`e.target === fondo`) o Escape; no comprobaba `data-modal-action === 'ok'` (sí lo hacían `modalConfirm` y `modalPrompt`). Bug introducido al migrar los modales de F-7 a ui-modals (P2-02 fase 2).
+- Fix: `if (e.target === b.fondo || e.target.dataset.modalAction === 'ok') { b.fondo.remove(); resolve(true); }`. Verificado `node --check`; pendiente re-probar en pantalla tras desplegar.
