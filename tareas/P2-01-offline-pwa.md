@@ -98,3 +98,5 @@ Que la puerta pueda seguir operando con red intermitente, sin perder escaneos ni
 - Fix en `pwa-sw.js`: `NA_VERSION_CACHE = 'v2'`; `NA_PRECACHE` incluye ahora `js/ui-modals.js` (puerta.html lo carga desde P2-02 y sin él offline se quedaba sin modales); el handler `fetch` solo intercepta las rutas del shell (`NA_PRECACHE` + `config.js`) y deja pasar el resto por la red.
 - Además: `<link rel="icon" href="data:,">` en todas las páginas (y `img-src 'self' data:` en privacidad.html) para eliminar el 404 de `/favicon.ico` en consola.
 - Pendiente: probar en pantalla offline real de la puerta y que otras páginas no reciban 504 con el SW activo.
+
+**Prueba en pantalla 01/01/2027 (dev-server, navegador con SW v1→v2):** Service Worker #3 activo; Cache Storage `nitroacceso-puerta-v2` con 8 entradas: `/puerta.html`, `/js/puerta.js`, `/js/ui-modals.js`, `/js/offline-db.js`, `/config.js` y los 3 `vendor/` (la `v1` desapareció). Con el SW activo, `reclamo.html` carga sin el 504 «offline (sin caché)» y con Console en **«No issues»** (también sin el 404 de favicon.ico). Aprobado por el usuario.
