@@ -283,3 +283,10 @@ Buscador visible en admin.html (admin) y puerta.html (solo supervisor). RPC `f_b
 - `js/cortesias.js`: eliminados `abrirModal` genérico y las copias `modalAlert(titulo,mensaje)`/`modalConfirm(titulo,mensaje,ok,cancel)`; 39 alertas y 6 confirmaciones convertidas a ui-modals con mensajes en texto plano (`\n`, sin `<br>`/`<strong>`/`escaparHtml` doble) y args reordenados; los 2 confirm de dos opciones usan `cancelTexto` («Día 1 y Día 2»). `cortesias.html` recupera `.modal-acciones` (hash CSP recalculado).
 - Queda solo el diálogo especializado `modalConfirmarLimpieza` de `admin.js` (checkboxes propios) y los constructores de formularios modales de cada página (no son el alert/confirm genérico).
 - Verificado: `node --check` OK; `grep function modalAlert|modalConfirm|modalPrompt` solo aparece en ui-modals.js; hashes CSP 19/5 OK; verificador 0 FALLAS. Pendiente prueba en pantalla en staging de cortesías/aliado/talento.
+
+### 01/01/2027 — Validación guiada en el formulario de cortesías (piloto de P2-05)
+
+- Problema real visto en pantalla: «Crear cortesía» estaba activo con el formulario vacío; al pulsarlo aparecía primero la confirmación «Cortesía de Prensa… ¿Solo Día 1 o Día 2?» y **después** «Falta la organización».
+- Solución en `js/cortesias.js` + `cortesias.html`: `validarCortesiaFormulario(marcar)` valida modo a modo (lista/individual/premiación), razón «otros» (causa), organización, filas de personas (completas y cédula válida), cupones y evento cerrado en premiación; pinta error por campo (`.campo-invalido` + `.error-campo` + `aria-invalid`) y resumen «Falta completar: …» en `#msgCortesia`; **deshabilita `#btnCrearCortesia`** mientras falte algo; valida al escribir/cambiar; `crearCortesia()` valida antes de cualquier `modalAlert`/`modalConfirm` (si algo falla abre modal con la lista y enfoca el primer campo marcado).
+- Tarea nueva **P2-05** para aplicar el mismo principio al resto de formularios de la app.
+- CSS nuevo en `cortesias.html` (`.error-campo`, `.campo-invalido`) con hash CSP recalculado; verificador 0 FALLAS.

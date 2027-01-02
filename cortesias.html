@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://exrbwctegkzxurzwihvh.supabase.co; font-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; style-src 'self' 'sha256-cBfDSW1sApDWva2di19coOu/+P5ilujSHUgMqVN/fsA='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://exrbwctegkzxurzwihvh.supabase.co; font-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; style-src 'self' 'sha256-v02BzDXopAF/P4H+RWyvSnYRdhV50+Ch6yl/h9nzoJE='">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -108,6 +108,10 @@ select,input{width:100%;margin-top:6px;padding:12px;border-radius:10px;border:1p
 .mt-6{margin-top:6px}
 .mt-8{margin-top:8px}
 .mt-10{margin-top:10px}
+
+/* P2-02: validación guiada (errores por campo del formulario de creación) */
+.error-campo{display:block;color:#ff7b7b;font-size:13px;margin-top:4px}
+.campo-invalido{border-color:#ff7b7b !important;outline-color:#ff7b7b}
 </style>
 </head>
 <body>
