@@ -1,5 +1,4 @@
 /* config.js - ajustes generales de nitroacceso */
-const NOMBRE_EVENTO = "NITROSYSTEM";
 
 // ===== P1-04 · Fase B: entornos staging/producción =====
 // Cómo probar contra staging (Fase B):
@@ -470,9 +469,3 @@ function ponerQR(contenedor, data, textoCodigo) {
   });
 }
 
-function linkWA(texto) {
-  return "https://wa.me/?text=" + encodeURIComponent(texto);
-}
-function linkCorreo(asunto, texto) {
-  return "mailto:?subject=" + encodeURIComponent(asunto) + "&body=" + encodeURIComponent(texto);
-}

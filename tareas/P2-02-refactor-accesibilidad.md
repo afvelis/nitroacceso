@@ -50,16 +50,16 @@ Reducir la duplicación, tener una sola implementación de las funciones crític
 - [x] Añadir un "modo prueba" visible que use datos de staging y no permita acciones reales. (2026-11-30)
 - [ ] Añadir exportación CSV/JSON desde el dashboard. (2026-11-30)
 - [x] Buscador global por cédula — admin.html + puerta.html (supervisor solo). (2026-11-30)
-- [ ] Medir el tamaño de las páginas y eliminar código muerto (`NOMBRE_EVENTO`, helpers sin uso).
+- [x] Medir el tamaño de las páginas y eliminar código muerto (`NOMBRE_EVENTO`, helpers sin uso). (01/01/2027)
 
 ## Criterios de aceptación
 
-- [x] Existe una sola implementación de `esc`, API, sesión, QR y modales.
-- [x] Ninguna página redefine `esc()` ni copia el modal.
+- [ ] Existe una sola implementación de `esc`, API, sesión, QR y modales. (`esc`, API, sesión y QR sí están en `config.js`; `ui-modals.js` es el único módulo de modales, pero `js/aliado.js`, `js/puerta.js` y `js/cortesias.js` conservan `modalAlert`/`modalConfirm` locales que lo sobreescriben → parte del paso pendiente «extraer módulos compartidos».)
+- [ ] Ninguna página redefine `esc()` ni copia el modal. (`esc()` sí, unificado; las 3 páginas con modales locales citadas arriba siguen siendo copias.)
 - [x] Los modales atrapan el foco, cierran con Escape y tienen `aria-modal`.
 - [x] Los resultados de escaneo se anuncian con `aria-live`.
 - [x] La puerta se puede operar con teclado (Enter en pin/búsqueda) y en un teléfono (focus trapping, touch targets). Sin zoom: `font-size:17px` ya es legible sin zoom (400% = 68px). Pendiente: verificación en vivo con lector de pantalla.
-- [ ] El modo prueba es visible y no escribe en producción.
+- [x] El modo prueba es visible y no escribe en producción. (01/01/2027: banner superior visible en staging; staging es otro proyecto Supabase y el blindaje `*.github.io` de `resolverEntorno` impide apuntar el sitio público a staging; las escrituras en staging se permiten a propósito para poder probar, ver nota del 01/01/2027.)
 - [ ] No hay errores de consola en los flujos principales.
 
 ## Verificación
@@ -239,3 +239,17 @@ Buscador visible en admin.html (admin) y puerta.html (solo supervisor). RPC `f_b
 ### 01/01/2027 — Fix CSS de modales en stand.html (detectado en prueba en pantalla)
 
 - `stand.html` era la única página con `ui-modals.js` **sin reglas `.modal-*`**: el antiguo `js/modales.js` aplicaba estilos por CSSOM y al migrar a clases se quedó sin estilos (el modal salía al pie de la página). Se añadió al `<style>` de `stand.html` el bloque `.modal-fondo/.modal-caja/.modal-titulo/.modal-mensaje/.modal-acciones` (con `.modal-acciones .btn` en `display:inline-block;width:auto;margin-top:0` porque en esta página `.btn` es block 100%) y se recalculó el hash CSP (`sha256-qGnzKC5zPdL2ExgkwK3Txb/uMvMF0aObrOUdGEpvKUw=`). Verificador: CSP OK.
+
+### 01/01/2027 — Medición de tamaño y limpieza de código muerto
+
+- **Tamaño total** (HTML + JS): 13.230 líneas; `js/` ~10.500 y HTML ~2.700. Los archivos más grandes: `js/puerta.js` (1980), `js/aliados.js` (1043), `js/aliado.js` (1004), `js/admin.js` (817), `js/cortesias.js` (805), `js/talento.js` (770), `js/coord-invitas.js` (693), `js/estadisticas.js` (588), `js/stand.js` (459), `js/coord.js` (453), `config.js` (471). CSS compartido: `base.css` 173 + `componentes.css` 151.
+- **Eliminado (0 referencias en todo el repo, solo la definición):** `NOMBRE_EVENTO`, `linkWA`, `linkCorreo` en `config.js`; `leerCoordGuardado` en `js/coord.js` (el arranque lee `na_coord` directamente); `tituloRegistrados` en `js/stand.js`; `engancharClick` en `js/ui-modals.js` (los tres modales tienen su propio click).
+- `node --check` OK en todos los JS; sin cambios en `<style>` → CSP 19/5 intacto; verificador 0 FALLAS.
+
+### 01/01/2027 — Auditoría de modales tras el fix de stand.html
+
+- **`js/aliados.js`**: 5 llamadas a `modalAlert` pasaban HTML (`<br>`, `<b>`) y `ui-modals.js` lo escapa con `escaparHtml` → se habrían visto las etiquetas literales. Convertidas a texto plano con `\n` (y sin `escaparHtml` interno, que se habría escapado dos veces).
+- **`aliados.html`**: faltaba `.modal-acciones` y `.modal-mensaje` no tenía `white-space:pre-wrap`; añadidas (y `.modal-acciones .btn`). Hash CSP `style-src` y `script-src` recalculados.
+- **`aliados-concursos.html`**: `ui-modals.js` está cargado aunque hoy no se llame; se añadieron `.modal-mensaje` (pre-wrap) y `.modal-acciones` por completitud. Hash CSP recalculado.
+- Verificado: `hashes CSP` 19 páginas style / 5 script OK; verificador 0 FALLAS; `node --check js/aliados.js` OK.
+- Nota: `aliado.js`, `puerta.js` y `cortesias.js` definen su propio `modalAlert` local que sobreescribe al de ui-modals (sus modales propios funcionan con el CSS de su página). Queda como deuda de la extracción de módulos.

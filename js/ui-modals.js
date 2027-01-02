@@ -31,14 +31,6 @@
     return { fondo: fondo, input: tieneInput ? fondo.querySelector('#modal-prompt-input') : null };
   }
 
-  function engancharClick(fondo, onOk, onCancel) {
-    fondo.addEventListener('click', function(e) {
-      if (e.target === fondo) { if (onCancel) onCancel(); return; }
-      if (e.target.dataset.modalAction === 'ok' && onOk) { onOk(); }
-      if (e.target.dataset.modalAction === 'cancel' && onCancel) { onCancel(); }
-    });
-  }
-
   function engancharEscape(fondo, resolver, modoCancel) {
     function onKey(e) {
       if (e.key === 'Escape') {

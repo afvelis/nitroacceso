@@ -18,11 +18,6 @@ function personasDelStand() {
     return { nombre: v.nombre, apellido: v.apellido, cedula: v.cedula, codigo_qr: v.codigo_qr, empresa: v.empresa || datosStand.empresa || '', vende: v.vende || datosStand.vende || '' };
   });
 }
-function tituloRegistrados() {
-  return (datosStand.tipo === 'patrocinante')
-    ? 'Patrocinantes con QR asignado'
-    : 'Comerciantes con QR asignado';
-}
 function precargarNegocio() {
   const v0 = datosStand.vendedores.length ? datosStand.vendedores[0] : null;
   const emp = datosStand.empresa || (v0 ? v0.empresa : '') || datosStand.nombre || '';
