@@ -120,12 +120,117 @@ function textoReclamadas(c){
   return partes.join('<br>');
 }
 
+// P2-02: validación guiada del formulario de creación (norma v2.2).
+// Devuelve { ok, faltas }; con marcar=true pinta el error en cada campo.
+function _limpiarErroresCortesia(){
+  var form = $('cortesias');
+  form.querySelectorAll('.error-campo').forEach(function(s){ s.remove(); });
+  form.querySelectorAll('.campo-invalido').forEach(function(el){
+    el.classList.remove('campo-invalido');
+    el.removeAttribute('aria-invalid');
+  });
+}
+function _marcarCampo(el, msg){
+  el.classList.add('campo-invalido');
+  el.setAttribute('aria-invalid', 'true');
+  var span = document.createElement('span');
+  span.className = 'error-campo';
+  span.textContent = msg;
+  el.parentNode.insertBefore(span, el.nextSibling);
+}
+function validarCortesiaFormulario(marcar){
+  var modo = $('kModo').value;
+  var razon = $('kRazon').value;
+  var esPrem = (modo === 'premiacion');
+  var faltas = [];
+  var marcas = [];
+  _limpiarErroresCortesia();
+  function req(id, msg){
+    var el = $(id);
+    var v = (el.value || '').trim();
+    if (!v){ faltas.push(msg); marcas.push([el, msg]); return ''; }
+    return v;
+  }
+  function cedula(id, msg){
+    var el = $(id);
+    var v = (el.value || '').trim();
+    if (!v){ faltas.push(msg); marcas.push([el, msg]); return; }
+    if (!cedulaValida(v)){ var m = 'Cédula no válida: solo números, 4 a 20 caracteres.'; faltas.push(m); marcas.push([el, m]); }
+  }
+  function filas(contId, etiqueta, exigir){
+    var cont = $(contId);
+    var fs = cont.querySelectorAll('.fila-persona');
+    var completas = 0;
+    var conDatos = 0;
+    for (var i = 0; i < fs.length; i++){
+      var f = fs[i];
+      var nom = f.querySelector('.pNom'), ape = f.querySelector('.pApe'), ced = f.querySelector('.pCed');
+      var vn = nom.value.trim(), va = ape.value.trim(), vc = ced.value.trim();
+      if (!vn && !va && !vc) continue;
+      conDatos++;
+      var ok = true;
+      if (!vn){ marcas.push([nom, 'Falta el nombre.']); ok = false; }
+      if (!va){ marcas.push([ape, 'Falta el apellido.']); ok = false; }
+      if (!vc){ marcas.push([ced, 'Falta la cédula.']); ok = false; }
+      else if (!cedulaValida(vc)){ marcas.push([ced, 'Cédula no válida: solo números, 4 a 20 caracteres.']); ok = false; }
+      if (ok) completas++;
+    }
+    if (conDatos && completas < conDatos) faltas.push('Hay una fila de ' + etiqueta + ' incompleta.');
+    if (exigir && conDatos === 0) faltas.push('Agregá al menos una persona en Personas del Día 1.');
+    return completas;
+  }
+  if (esPrem){
+    if (eventoCompletoCerrado()) faltas.push('El evento ya terminó: el módulo de premiación es de solo lectura.');
+    req('kPNom', 'Escribí el nombre del ganador.');
+    req('kPApe', 'Escribí el apellido del ganador.');
+    cedula('kPCed', 'Escribí la cédula del ganador.');
+    req('kPCon', 'Escribí el nombre del concurso.');
+    req('kPAli', 'Escribí el aliado u organización que realiza el concurso.');
+    var cup = $('kPCup');
+    var vcup = cup.value.trim();
+    if (!/^[0-9]+$/.test(vcup) || parseInt(vcup, 10) < 1){
+      faltas.push('Indicá cuántos cupones ganó (1 o más).');
+      marcas.push([cup, 'Cantidad de cupones: número entero 1 o más.']);
+    }
+  } else {
+    if (razon === 'otros') req('kCausa', 'Indicá la causa de la cortesía.');
+    if (modo === 'individual'){
+      req('kNom', 'Escribí el nombre.');
+      req('kApe', 'Escribí el apellido.');
+      cedula('kCed', 'Escribí la cédula.');
+    } else {
+      req('kOrg', 'Escribí el nombre de la organización.');
+      filas('rowsDia1', 'Personas del Día 1', true);
+      if ($('bloqueDia2').style.display !== 'none') filas('rowsDia2', 'Personas del Día 2', false);
+    }
+  }
+  faltas = faltas.filter(function(m, i){ return faltas.indexOf(m) === i; });
+  if (marcar){
+    var porCampo = new Map();
+    marcas.forEach(function(pair){
+      if (porCampo.has(pair[0])) porCampo.get(pair[0]).push(pair[1]);
+      else porCampo.set(pair[0], [pair[1]]);
+    });
+    porCampo.forEach(function(msgs, el){ _marcarCampo(el, msgs.join(' ')); });
+  }
+  var ok = faltas.length === 0;
+  $('btnCrearCortesia').disabled = !ok;
+  if (!ok){
+    aviso('msgCortesia', 'Falta completar: ' + faltas.join(' · '), false);
+  } else if (marcar) {
+    aviso('msgCortesia', '✓ Datos completos. Ya podés crear la cortesía.', true);
+  } else {
+    aviso('msgCortesia', '', true);
+  }
+  return { ok: ok, faltas: faltas };
+}
+
 function agregarFilaPersona(contId){
   var cont = $(contId);
   var fila = document.createElement('div');
   fila.className = 'fila-persona';
   fila.innerHTML = '<input placeholder="Nombre" class="pNom">' + '<input placeholder="Apellido" class="pApe">' + '<input placeholder="Cedula" class="pCed">';
-  var q = boton('Quitar', 'btn-rojo', function(){ fila.remove(); });
+  var q = boton('Quitar', 'btn-rojo', function(){ fila.remove(); validarCortesiaFormulario(true); });
   fila.appendChild(q);
   cont.appendChild(fila);
 }
@@ -158,14 +263,17 @@ function actualizarVisibilidadCortesia(){
   $('notaNormal').style.display = esPremiacion ? 'none' : 'block';
   var bloqueo = eventoCompletoCerrado();
   $('avisoEventoCerrado').style.display = bloqueo ? 'block' : 'none';
-  if (esPremiacion && bloqueo){
-    $('btnCrearCortesia').disabled = true;
-  } else {
-    $('btnCrearCortesia').disabled = false;
-  }
+  validarCortesiaFormulario(false);
 }
 
 async function crearCortesia(){
+  var val = validarCortesiaFormulario(true);
+  if (!val.ok){
+    await modalAlert('Falta completar:\n\n• ' + val.faltas.join('\n• '), 'Faltan datos');
+    var primero = document.querySelector('#cortesias .campo-invalido');
+    if (primero) primero.focus();
+    return;
+  }
   var modo = $('kModo').value;
   var razon = $('kRazon').value;
   var causa = $('kCausa').value.trim();
@@ -202,6 +310,7 @@ async function crearCortesia(){
       aviso('msgCortesia', 'Premiación creada (' + diasTexto(d1, d2) + '). La verás en "⭐ Última cortesía creada".', true);
       $('kPNom').value = ''; $('kPApe').value = ''; $('kPCed').value = ''; $('kPCon').value = ''; $('kPAli').value = ''; $('kPCup').value = '';
       flashCodigo = codigoP;
+      validarCortesiaFormulario(false);
       await cargarCortesias();
     } catch (e) {
       await modalAlert(('Fallo: ' + e.message), 'Error al crear');
@@ -251,6 +360,7 @@ async function crearCortesia(){
     $('rowsDia1').innerHTML = ''; $('rowsDia2').innerHTML = '';
     $('kOrg').value = ''; $('kNom').value = ''; $('kApe').value = ''; $('kCed').value = '';
     flashCodigo = codigo;
+    validarCortesiaFormulario(false);
     await cargarCortesias();
   } catch (e) {
     await modalAlert(('Fallo al crear: ' + e.message), 'Error al crear');
@@ -734,7 +844,10 @@ if (!ses || ses.rol !== 'admin') {
       ultima.querySelector('.pNom').value = p.nombre; ultima.querySelector('.pApe').value = p.apellido; ultima.querySelector('.pCed').value = p.cedula;
     });
     aviso('msgCortesia', 'Lista del Día 1 copiada al Día 2.', true);
+    validarCortesiaFormulario(true);
   };
+  $('cortesias').addEventListener('input', function(){ validarCortesiaFormulario(true); });
+  $('cortesias').addEventListener('change', function(){ validarCortesiaFormulario(true); });
   $('btnCrearCortesia').onclick = crearCortesia;
   $('buscarInput').addEventListener('input', renderHistorico);
   agregarFilaPersona('rowsDia1');
