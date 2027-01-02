@@ -67,55 +67,7 @@ async function copiarImagen(url){
   await navigator.clipboard.write([new ClipboardItem({ [blob.type || 'image/png']: blob })]);
 }
 
-// ===== Modales propios (regla v2.1: prohibido alert/confirm/prompt nativos) =====
-// Motivo P0-03: los dialogos nativos se pueden suprimir y la respuesta nunca
-// llega. Este modal propio es HTML y siempre se ve. Mismo patron visual que el
-// resto de la app: fondo oscuro, tarjeta y botones.
-function modalAviso(mensaje, titulo){
-  titulo = titulo || 'Aviso';
-  return new Promise(function(resolve){
-    var fondo = document.createElement('div');
-    fondo.className = 'modal-fondo';
-    fondo.setAttribute('role', 'dialog');
-    fondo.setAttribute('aria-modal', 'true');
-    fondo.innerHTML =
-      '<div class="modal-caja">' +
-        '<div class="modal-titulo">' + escaparHtml(titulo) + '</div>' +
-        '<div class="modal-mensaje">' + escaparHtml(mensaje) + '</div>' +
-        '<div class="modal-acciones"><button class="btn" data-modal-ok>Aceptar</button></div>' +
-      '</div>';
-    document.body.appendChild(fondo);
-    var cerrar = function(){ fondo.remove(); resolve(true); };
-    fondo.querySelector('[data-modal-ok]').addEventListener('click', cerrar);
-    fondo.addEventListener('click', function(e){ if (e.target === fondo) cerrar(); });
-    fondo.querySelector('[data-modal-ok]').focus();
-  });
-}
-
-function modalConfirmar(mensaje, titulo){
-  titulo = titulo || 'Confirmar';
-  return new Promise(function(resolve){
-    var fondo = document.createElement('div');
-    fondo.className = 'modal-fondo';
-    fondo.setAttribute('role', 'dialog');
-    fondo.setAttribute('aria-modal', 'true');
-    fondo.innerHTML =
-      '<div class="modal-caja">' +
-        '<div class="modal-titulo">' + escaparHtml(titulo) + '</div>' +
-        '<div class="modal-mensaje">' + escaparHtml(mensaje) + '</div>' +
-        '<div class="modal-acciones">' +
-          '<button class="btn btn-gris" data-modal-cancelar>Cancelar</button>' +
-          '<button class="btn" data-modal-aceptar>Aceptar</button>' +
-        '</div>' +
-      '</div>';
-    document.body.appendChild(fondo);
-    var cerrar = function(resultado){ fondo.remove(); resolve(resultado); };
-    fondo.querySelector('[data-modal-cancelar]').addEventListener('click', function(){ cerrar(false); });
-    fondo.querySelector('[data-modal-aceptar]').addEventListener('click', function(){ cerrar(true); });
-    fondo.addEventListener('click', function(e){ if (e.target === fondo) cerrar(false); });
-    fondo.querySelector('[data-modal-aceptar]').focus();
-  });
-}
+// P2-02: modalAviso/modalConfirmar se sustituyen por modalAlert/modalConfirm de js/ui-modals.js.
 
 var DATA = null;
 var CODIGO = null;
@@ -265,13 +217,13 @@ function botonVaciarLista(l, rows){
     // N real: personas GUARDADAS en la base (l.personas), no filas visibles.
     var guardadas = (l.personas || []).length;
     if (!guardadas) {
-      await modalAviso('La lista del Dia ' + l.dia + ' ya esta vacia.', 'Nada que vaciar');
+      await modalAlert('La lista del Dia ' + l.dia + ' ya esta vacia.', 'Nada que vaciar');
       return;
     }
     var pregunta = (guardadas === 1
       ? 'Se borrara 1 persona guardada en la lista del Dia ' + l.dia + '. Esta accion no se puede deshacer.'
       : 'Se borraran ' + guardadas + ' personas guardadas en la lista del Dia ' + l.dia + '. Esta accion no se puede deshacer.');
-    if (!(await modalConfirmar(pregunta, 'Vaciar la lista del Dia ' + l.dia))) return;
+    if (!(await modalConfirm(pregunta, 'Vaciar la lista del Dia ' + l.dia))) return;
     btnVaciar.disabled = true;
     rows.innerHTML = ''; // limpieza inmediata en pantalla; si el guardado falla, cargar() repone la base
     var txtFinal = '';
@@ -283,13 +235,13 @@ function botonVaciarLista(l, rows){
       if (okVaciar === true) {
         txtFinal = 'Lista del Dia ' + l.dia + ' vaciada.';
       } else {
-        await modalAviso('No se pudo vaciar la lista del Dia ' + l.dia + '. Se vuelve a mostrar lo que hay guardado en la base.', 'No se pudo vaciar');
+        await modalAlert('No se pudo vaciar la lista del Dia ' + l.dia + '. Se vuelve a mostrar lo que hay guardado en la base.', 'No se pudo vaciar');
         txtFinal = 'No se pudo vaciar la lista del Dia ' + l.dia + '.';
         okFinal = false;
       }
     } catch (e) {
       console.error('[talento] vaciar Dia ' + l.dia + ': error', e);
-      await modalAviso('No se pudo vaciar la lista del Dia ' + l.dia + ': ' + e.message + '. Se vuelve a mostrar lo que hay guardado en la base.', 'Error de conexion');
+      await modalAlert('No se pudo vaciar la lista del Dia ' + l.dia + ': ' + e.message + '. Se vuelve a mostrar lo que hay guardado en la base.', 'Error de conexion');
       txtFinal = 'No se pudo vaciar la lista del Dia ' + l.dia + ': ' + e.message;
       okFinal = false;
     }
@@ -445,7 +397,7 @@ function mostrarPanelCopiar(sec, rows, l){
     if (copiando) return;
     var ids = marcadas().map(function(c){ return c.value; });
     if (!ids.length) {
-      await modalAviso('Selecciona al menos una persona.', 'Falta la seleccion');
+      await modalAlert('Selecciona al menos una persona.', 'Falta la seleccion');
       return;
     }
     copiando = true;
@@ -465,7 +417,7 @@ function mostrarPanelCopiar(sec, rows, l){
         // (idMsgLista, junto a la barra que tiene el boton Copiar), igual que
         // en guardarDia y botonVaciarLista: render() limpia los mensajes
         // durante la recarga, asi que si se pinta antes el usuario no ve nada.
-        await modalAviso(msg, 'Copia al Dia ' + l.dia);
+        await modalAlert(msg, 'Copia al Dia ' + l.dia);
         if (r.copiadas > 0) await cargar();
         avisoLista(l, msg, true);
         return;
@@ -483,12 +435,12 @@ function mostrarPanelCopiar(sec, rows, l){
         txtMotivo = 'No se pudo copiar al Dia ' + l.dia + '. Puedes agregar participantes a mano y guardar.';
       }
       avisoLista(l, txtMotivo, false);
-      await modalAviso(txtMotivo, 'No se pudo copiar');
+      await modalAlert(txtMotivo, 'No se pudo copiar');
     } catch (e) {
       console.error('[talento] copiar selectivo Dia 1 -> Dia ' + l.dia + ': error', e);
       copiando = false;
       btnCopiar.disabled = false;
-      await modalAviso('No se pudo conectar con la base de datos: ' + e.message, 'Error de conexion');
+      await modalAlert('No se pudo conectar con la base de datos: ' + e.message, 'Error de conexion');
     }
   }
   );
@@ -716,11 +668,11 @@ async function guardarDia(l, rows){
       + problemas.length + ((problemas.length === 1) ? ' fila tiene problemas. ' : ' filas tienen problemas. ')
       + detalle + '. Corrigelos aqui mismo y vuelve a Guardar.';
     avisoLista(l, txtProblemas, false);
-    await modalAviso(txtProblemas, 'Corrige los campos marcados');
+    await modalAlert(txtProblemas, 'Corrige los campos marcados');
     return;
   }
   if (!arr.length) {
-    if (!(await modalConfirmar('Esto dejara VACIA la lista del Dia ' + l.dia + '. Continuar?', 'Guardar lista vacia'))) return;
+    if (!(await modalConfirm('Esto dejara VACIA la lista del Dia ' + l.dia + '. Continuar?', 'Guardar lista vacia'))) return;
   }
   // Respeta el patron de botonVaciarLista: los cuatro mensajes de RESULTADO
   // (exito, RPC falsa, duplicado, error de red) se pintan DESPUES de cargar(),

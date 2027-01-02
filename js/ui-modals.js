@@ -85,21 +85,50 @@
     });
   };
 
-  window.modalConfirm = function(mensaje, titulo) {
+  window.modalConfirm = function(mensaje, titulo, opciones) {
     titulo = titulo || 'Confirmar';
+    opciones = opciones || {};
+    var requiereCheck = !!opciones.requiereCheck;
+    var checkTexto = opciones.checkTexto || 'Confirmo que revisé la información.';
+    var btnTexto = opciones.btnTexto || 'Aceptar';
+    var cancelTexto = opciones.cancelTexto || 'Cancelar';
+    var claseColor = (opciones.colorBoton && /^btn-[a-z0-9-]+$/.test(opciones.colorBoton))
+      ? ' ' + opciones.colorBoton : '';
     return new Promise(function(resolve) {
       var b = crearBase(titulo, mensaje,
-        '<button class="btn btn-gris" data-modal-action="cancel">Cancelar</button>' +
-        '<button class="btn" data-modal-action="ok">Aceptar</button>', false);
+        '<button class="btn btn-gris" data-modal-action="cancel">' + escaparHtml(cancelTexto) + '</button>' +
+        '<button class="btn' + claseColor + '" data-modal-action="ok"' + (requiereCheck ? ' disabled' : '') + '>' +
+          escaparHtml(btnTexto) + '</button>', false);
+      var chk = null;
+      if (requiereCheck) {
+        var extra = document.createElement('label');
+        extra.className = 'check-linea';
+        chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.className = 'modal-check';
+        var span = document.createElement('span');
+        span.textContent = checkTexto;
+        extra.appendChild(chk);
+        extra.appendChild(span);
+        var acciones = b.fondo.querySelector('.modal-acciones');
+        acciones.parentNode.insertBefore(extra, acciones);
+      }
       document.body.appendChild(b.fondo);
       var caja = b.fondo.querySelector('.modal-caja');
       caja.focus();
+      if (chk) {
+        var btnOk = b.fondo.querySelector('[data-modal-action="ok"]');
+        chk.addEventListener('change', function() { btnOk.disabled = !chk.checked; });
+      }
       engancharFocusTrap(b.fondo, caja);
       b.fondo.addEventListener('click', function(e) {
         if (e.target === b.fondo || e.target.dataset.modalAction === 'cancel') {
           b.fondo.remove(); resolve(false); return;
         }
-        if (e.target.dataset.modalAction === 'ok') { b.fondo.remove(); resolve(true); }
+        if (e.target.dataset.modalAction === 'ok') {
+          if (chk && !chk.checked) return;
+          b.fondo.remove(); resolve(true);
+        }
       });
       engancharEscape(b.fondo, resolve, true);
     });
@@ -110,7 +139,7 @@
     esClave = esClave || false;
     return new Promise(function(resolve) {
       var b = crearBase(titulo, mensaje,
-        '<button class="btn btn-gris" data-modal-action="cancel">Cancelar</button>' +
+        '<button class="btn btn-gris" data-modal-action="cancel">' + escaparHtml(cancelTexto) + '</button>' +
         '<button class="btn" data-modal-action="ok">Aceptar</button>', true);
       document.body.appendChild(b.fondo);
       var caja = b.fondo.querySelector('.modal-caja');

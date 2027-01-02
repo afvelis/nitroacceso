@@ -54,8 +54,8 @@ Reducir la duplicación, tener una sola implementación de las funciones crític
 
 ## Criterios de aceptación
 
-- [ ] Existe una sola implementación de `esc`, API, sesión, QR y modales. (`esc`, API, sesión y QR sí están en `config.js`; `ui-modals.js` es el único módulo de modales, pero `js/aliado.js`, `js/puerta.js` y `js/cortesias.js` conservan `modalAlert`/`modalConfirm` locales que lo sobreescriben → parte del paso pendiente «extraer módulos compartidos».)
-- [ ] Ninguna página redefine `esc()` ni copia el modal. (`esc()` sí, unificado; las 3 páginas con modales locales citadas arriba siguen siendo copias.)
+- [x] Existe una sola implementación de `esc`, API, sesión, QR y modales. (01/01/2027: `esc`, API, sesión y QR en `config.js`; modales genéricos `modalAlert`/`modalConfirm`/`modalPrompt` solo en `js/ui-modals.js` — sin definiciones locales en ningún JS; quedan diálogos especializados propios en páginas, que no son copias del alert/confirm.)
+- [x] Ninguna página redefine `esc()` ni copia el modal. (`esc()` unificado en config.js; modales genéricos unificados en ui-modals.js; `aliado.js`, `puerta.js`, `cortesias.js` y `talento.js` ya no tienen copias.)
 - [x] Los modales atrapan el foco, cierran con Escape y tienen `aria-modal`.
 - [x] Los resultados de escaneo se anuncian con `aria-live`.
 - [x] La puerta se puede operar con teclado (Enter en pin/búsqueda) y en un teléfono (focus trapping, touch targets). Sin zoom: `font-size:17px` ya es legible sin zoom (400% = 68px). Pendiente: verificación en vivo con lector de pantalla.
@@ -274,3 +274,12 @@ Buscador visible en admin.html (admin) y puerta.html (solo supervisor). RPC `f_b
 - Fix: `if (e.target === b.fondo || e.target.dataset.modalAction === 'ok') { b.fondo.remove(); resolve(true); }`. Verificado `node --check`; pendiente re-probar en pantalla tras desplegar.
 
 **Re-prueba 01/01/2027 (staging, dev-server, `puerta.html`, PIN 200000):** tras el fix de `ui-modals.js` (PR #88, main `7bbaa08`), el modal de aviso «Cola de escaneos pendientes» cierra con **Aceptar**, con **Escape** y con **clic fuera**; consola sin errores. El modal «Cerrar sesión» (confirm) también quedó verificado (Cancelar mantiene la sesión). `puerta.js` ya usa los modales de `ui-modals.js`.
+
+### 01/01/2027 — Modales unificados de verdad: aliado.js, talento.js y cortesias.js
+
+- `js/ui-modals.js`: `modalConfirm` acepta `opciones` (`btnTexto`, `colorBoton`, `requiereCheck`/`checkTexto` ya soportados; añadido `cancelTexto`) usando DOM + `textContent` (sin HTML crudo).
+- `js/aliado.js`: eliminados `modalAlert`/`modalConfirm` locales (36 llamadas) y `aliModalId`; usa `ui-modals.js` (cargado antes). Los 3 `modalConfirm` con opciones siguen funcionando con la extensión del módulo.
+- `js/talento.js`: `modalAviso`/`modalConfirmar` locales sustituidos por `modalAlert`/`modalConfirm` de ui-modals (9 usos).
+- `js/cortesias.js`: eliminados `abrirModal` genérico y las copias `modalAlert(titulo,mensaje)`/`modalConfirm(titulo,mensaje,ok,cancel)`; 39 alertas y 6 confirmaciones convertidas a ui-modals con mensajes en texto plano (`\n`, sin `<br>`/`<strong>`/`escaparHtml` doble) y args reordenados; los 2 confirm de dos opciones usan `cancelTexto` («Día 1 y Día 2»). `cortesias.html` recupera `.modal-acciones` (hash CSP recalculado).
+- Queda solo el diálogo especializado `modalConfirmarLimpieza` de `admin.js` (checkboxes propios) y los constructores de formularios modales de cada página (no son el alert/confirm genérico).
+- Verificado: `node --check` OK; `grep function modalAlert|modalConfirm|modalPrompt` solo aparece en ui-modals.js; hashes CSP 19/5 OK; verificador 0 FALLAS. Pendiente prueba en pantalla en staging de cortesías/aliado/talento.
