@@ -215,8 +215,6 @@ function validarStand(marcar){
   const msgE = document.getElementById('msgError');
   if (!registrarOk) msgE.textContent = 'Falta completar: ' + faltasReg.join(' · ');
   else if (msgE.textContent.indexOf('Falta completar:') === 0) msgE.textContent = '';
-  const msgR = document.getElementById('msgRec');
-  if (marcar) msgR.textContent = errs['inCedulaRec'] || '';
   return { personaOk: personaOk, registrarOk: registrarOk, recOk: recOk };
 }
 
@@ -534,7 +532,11 @@ document.getElementById('btnFinalizar').onclick = function(){
 
 ['inNombre','inApellido','inCedula','inEmpresa','inVende','inCedulaRec'].forEach(function(id){
   const el = document.getElementById(id);
-  if (el) el.addEventListener('input', function(){ validarStand(true); });
+  if (!el) return;
+  el.addEventListener('input', function(){
+    if (id === 'inCedulaRec') document.getElementById('msgRec').textContent = '';
+    validarStand(true);
+  });
 });
 
 cargar();
