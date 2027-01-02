@@ -33,9 +33,6 @@ var coord = null;
 var misLinks = [];
 var linksRenovados = {};
 
-function leerCoordGuardado(){
-  try { return JSON.parse(sessionStorage.getItem('na_coord') || 'null'); } catch (e) { return null; }
-}
 function linkCompleto(item){
   return (coord.tipo === 'talentos')
     ? BASE + 'talento.html?t=' + item.codigo

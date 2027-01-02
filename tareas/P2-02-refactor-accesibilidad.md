@@ -50,7 +50,7 @@ Reducir la duplicación, tener una sola implementación de las funciones crític
 - [x] Añadir un "modo prueba" visible que use datos de staging y no permita acciones reales. (2026-11-30)
 - [ ] Añadir exportación CSV/JSON desde el dashboard. (2026-11-30)
 - [x] Buscador global por cédula — admin.html + puerta.html (supervisor solo). (2026-11-30)
-- [ ] Medir el tamaño de las páginas y eliminar código muerto (`NOMBRE_EVENTO`, helpers sin uso).
+- [x] Medir el tamaño de las páginas y eliminar código muerto (`NOMBRE_EVENTO`, helpers sin uso). (01/01/2027)
 
 ## Criterios de aceptación
 
@@ -239,3 +239,9 @@ Buscador visible en admin.html (admin) y puerta.html (solo supervisor). RPC `f_b
 ### 01/01/2027 — Fix CSS de modales en stand.html (detectado en prueba en pantalla)
 
 - `stand.html` era la única página con `ui-modals.js` **sin reglas `.modal-*`**: el antiguo `js/modales.js` aplicaba estilos por CSSOM y al migrar a clases se quedó sin estilos (el modal salía al pie de la página). Se añadió al `<style>` de `stand.html` el bloque `.modal-fondo/.modal-caja/.modal-titulo/.modal-mensaje/.modal-acciones` (con `.modal-acciones .btn` en `display:inline-block;width:auto;margin-top:0` porque en esta página `.btn` es block 100%) y se recalculó el hash CSP (`sha256-qGnzKC5zPdL2ExgkwK3Txb/uMvMF0aObrOUdGEpvKUw=`). Verificador: CSP OK.
+
+### 01/01/2027 — Medición de tamaño y limpieza de código muerto
+
+- **Tamaño total** (HTML + JS): 13.230 líneas; `js/` ~10.500 y HTML ~2.700. Los archivos más grandes: `js/puerta.js` (1980), `js/aliados.js` (1043), `js/aliado.js` (1004), `js/admin.js` (817), `js/cortesias.js` (805), `js/talento.js` (770), `js/coord-invitas.js` (693), `js/estadisticas.js` (588), `js/stand.js` (459), `js/coord.js` (453), `config.js` (471). CSS compartido: `base.css` 173 + `componentes.css` 151.
+- **Eliminado (0 referencias en todo el repo, solo la definición):** `NOMBRE_EVENTO`, `linkWA`, `linkCorreo` en `config.js`; `leerCoordGuardado` en `js/coord.js` (el arranque lee `na_coord` directamente); `tituloRegistrados` en `js/stand.js`; `engancharClick` en `js/ui-modals.js` (los tres modales tienen su propio click).
+- `node --check` OK en todos los JS; sin cambios en `<style>` → CSP 19/5 intacto; verificador 0 FALLAS.
