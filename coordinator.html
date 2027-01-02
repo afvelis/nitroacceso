@@ -53,24 +53,24 @@
     <p class="intro" id="textoInvitacion">Confirma tus datos para activar tu acceso. Solo cambia lo escrito y pulsa el botón de abajo.</p>
     <label for="inNombre">
       <span class="etiqueta">Tu nombre y apellido (obligatorio)</span>
-      <input type="text" id="inNombre" autocomplete="name" placeholder="Ej.: Maria Perez" style="margin-top:0;">
+      <input type="text" id="inNombre" autocomplete="name" placeholder="Ej.: Maria Perez" class="mt-0">
       <span class="error-campo" id="errNombre" aria-live="polite"></span>
     </label>
     <label for="inCorreo">
       <span class="etiqueta">Tu correo (opcional)</span>
-      <input type="email" id="inCorreo" autocomplete="email" placeholder="Ej.: maria@correo.com" style="margin-top:0;">
+      <input type="email" id="inCorreo" autocomplete="email" placeholder="Ej.: maria@correo.com" class="mt-0">
       <span class="error-campo" id="errCorreo" aria-live="polite"></span>
     </label>
     <label for="inTelefono">
       <span class="etiqueta">Tu teléfono (opcional)</span>
-      <input type="tel" id="inTelefono" autocomplete="tel" placeholder="Ej.: 0414 123 4567" style="margin-top:0;">
+      <input type="tel" id="inTelefono" autocomplete="tel" placeholder="Ej.: 0414 123 4567" class="mt-0">
       <span class="error-campo" id="errTelefono" aria-live="polite"></span>
     </label>
     <button class="btn" id="btnConfirmar">Confirmar mi acceso</button>
     <div class="aviso-error" id="msgAviso" hidden></div>
   </section>
 
-  <section class="tarjeta centro-mio" id="cardListo" style="text-align:center" hidden>
+  <section class="tarjeta centrado" id="cardListo" hidden>
     <h2>¡Listo, ya eres coordinador!</h2>
     <p class="intro" id="textoListo">Tu acceso quedó activo. Este es tu código: guárdalo, es tu llave para entrar.</p>
     <div class="codigo-grande" id="codigoCoord"></div>

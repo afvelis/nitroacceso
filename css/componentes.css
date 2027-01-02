@@ -150,3 +150,4 @@ main {
 .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .filtro { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--borde); background: #0d1526; color: var(--suave); font-size: 14px; font-weight: 700; cursor: pointer; }
 .filtro.activa { background: rgba(31, 162, 255, .2); color: var(--acento2); border-color: var(--acento2); }
+.texto-aviso { color: var(--aviso); }

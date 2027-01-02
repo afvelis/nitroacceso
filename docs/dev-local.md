@@ -139,4 +139,4 @@ Los IDs de proyecto se leen de `config.js`; los códigos de demo, de `supabase/s
 | Cualquier página que cargue `config.js` (13 de las 14; todas menos `acceso-denegado.html`) | `?env=` (`staging`, `produccion`, `prod`) | `config.js:41-43` |
 | `acceso-denegado.html` | ninguno | página estática, no carga `config.js` |
 
-**Aviso:** los parámetros `?cl=` y `?ci=` de `puerta.html` existen en el código y no están documentados en ningún capítulo del manual; queda pendiente documentarlos (no se tocan en esta tarea).
+**Nota (01/01/2027):** los parámetros `?cl=` y `?ci=` de `puerta.html` ya están documentados en `docs/manual-usuario/06-puerta.md:127` (nota del 23/11/2026: el link con el código pre-llena el buscador tras el PIN).
