@@ -102,6 +102,7 @@ function renderStand() {
   document.getElementById('pantallaQR').style.display = 'none';
   document.getElementById('cardRegistrados').style.display = 'block';
   renderRegistrados();
+  validarStand(false);
 
   if (lugaresRestantes() === 0) {
     document.getElementById('avisoCerrado').textContent = 'El cupo de este stand está lleno.';
@@ -145,6 +146,80 @@ async function quitarVendedor(v) {
   }
 }
 
+// P2-05: validación guiada del formulario del stand (errores por campo + botones).
+function validarStand(marcar){
+  const ids = ['inNombre','inApellido','inCedula','inEmpresa','inVende','inCedulaRec'];
+  const errs = {};
+  const faltasPersona = [];
+  const faltasReg = [];
+  function setErr(id, msg){ if (!errs[id]) errs[id] = msg; }
+  if (marcar) {
+    ids.forEach(function(id){
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('campo-invalido');
+      el.removeAttribute('aria-invalid');
+      const next = el.nextElementSibling;
+      if (next && next.classList && next.classList.contains('error-campo')) next.remove();
+    });
+  }
+  // Persona para "Agregar a la lista"
+  const nom = document.getElementById('inNombre'), ape = document.getElementById('inApellido'), ced = document.getElementById('inCedula');
+  const vn = nom.value.trim(), va = ape.value.trim(), vc = ced.value.trim();
+  if (!vn) setErr('inNombre','Escribí el nombre.');
+  else if (!textoPersonaValido(vn)) setErr('inNombre','Máximo 60 caracteres y sin < o >.');
+  if (!va) setErr('inApellido','Escribí el apellido.');
+  else if (!textoPersonaValido(va)) setErr('inApellido','Máximo 60 caracteres y sin < o >.');
+  if (!vc) setErr('inCedula','Escribí la cédula.');
+  else if (!cedulaValida(vc)) setErr('inCedula','Solo números, puntos o espacios (4 a 20).');
+  if (vc && cedulaValida(vc)) {
+    const dup = listaPersonas.some(function(x, i){ return x.cedula === vc && (editIndex === -1 || i !== editIndex); });
+    if (dup) setErr('inCedula','Esa cédula ya está en la lista de abajo.');
+  }
+  Object.keys(errs).forEach(function(id){ if (faltasPersona.indexOf(errs[id]) === -1) faltasPersona.push(errs[id]); });
+  const cupoLleno = (editIndex === -1 && listaPersonas.length >= lugaresRestantes());
+  if (cupoLleno) faltasPersona.push('No hay lugares restantes en el stand para agregar más personas.');
+  const personaOk = faltasPersona.length === 0;
+  // Empresa / qué vende + al menos una persona para "Registrar"
+  const emp = document.getElementById('inEmpresa'), ven = document.getElementById('inVende');
+  const ve = emp.value.trim(), vv = ven.value.trim();
+  if (!ve) { setErr('inEmpresa','Escribí la empresa.'); faltasReg.push('Escribí la empresa.'); }
+  else if (!textoPersonaValido(ve, 80)) { setErr('inEmpresa','Máximo 80 caracteres y sin < o >.'); faltasReg.push('Empresa no válida (máx. 80, sin < o >).'); }
+  if (!vv) { setErr('inVende','Escribí qué vende.'); faltasReg.push('Escribí qué vende.'); }
+  else if (!textoPersonaValido(vv, 120)) { setErr('inVende','Máximo 120 caracteres y sin < o >.'); faltasReg.push('Qué vende no válido (máx. 120, sin < o >).'); }
+  if (!listaPersonas.length) faltasReg.push('Agregá al menos una persona a la lista.');
+  const registrarOk = faltasReg.length === 0;
+  // Recuperar mi QR
+  const rec = document.getElementById('inCedulaRec');
+  const vr = rec.value.trim();
+  let recOk = true;
+  if (!vr) recOk = false;
+  else if (!cedulaValida(vr)) { recOk = false; setErr('inCedulaRec','Cédula no válida: solo números, puntos o espacios (4 a 20).'); }
+  if (marcar) {
+    Object.keys(errs).forEach(function(id){
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('campo-invalido');
+      el.setAttribute('aria-invalid','true');
+      const span = document.createElement('span');
+      span.className = 'error-campo';
+      span.textContent = errs[id];
+      el.parentNode.insertBefore(span, el.nextSibling);
+    });
+  }
+  document.getElementById('btnAgregar').disabled = !personaOk;
+  document.getElementById('btnRegistrar').disabled = !registrarOk;
+  document.getElementById('btnRecuperar').disabled = !recOk;
+  const msgP = document.getElementById('msgPersona');
+  msgP.textContent = personaOk ? '' : ('Falta completar: ' + faltasPersona.join(' · '));
+  const msgE = document.getElementById('msgError');
+  if (!registrarOk) msgE.textContent = 'Falta completar: ' + faltasReg.join(' · ');
+  else if (msgE.textContent.indexOf('Falta completar:') === 0) msgE.textContent = '';
+  const msgR = document.getElementById('msgRec');
+  if (marcar) msgR.textContent = errs['inCedulaRec'] || '';
+  return { personaOk: personaOk, registrarOk: registrarOk, recOk: recOk };
+}
+
 function leerInputs() {
   return {
     nombre: document.getElementById('inNombre').value.trim(),
@@ -171,6 +246,7 @@ function iniciarEdicion(i) {
   document.getElementById('btnAgregar').textContent = 'Guardar modificacion';
   document.getElementById('btnCancelarEdit').style.display = 'block';
   document.getElementById('msgPersona').textContent = '';
+  validarStand(false);
   document.getElementById('formLote').scrollIntoView({ behavior: 'smooth' });
 }
 function quitarPersona(i) {
@@ -243,13 +319,12 @@ function actualizarCupo() {
   // (tareas/F-10-contador-disponibles-no-resta-lista.md).
   const disponibles = Math.max(0, quedan - n);
   document.getElementById('msgCupo').textContent = 'Cupo total: ' + datosStand.cupo + ' · Registrados: ' + datosStand.vendedores.length + ' · En lista: ' + n + ' · Disponibles: ' + disponibles + '.';
-  document.getElementById('btnAgregar').disabled = (editIndex === -1 && n >= quedan);
-  document.getElementById('btnRegistrar').disabled = (n === 0);
+  validarStand(false);
 }
 
 document.getElementById('btnAgregar').onclick = function(){
   const msg = document.getElementById('msgPersona');
-  msg.textContent = '';
+  if (!validarStand(true).personaOk) return;
   const p = leerInputs();
   if (!p.nombre || !p.apellido || !p.cedula) { msg.textContent = 'Completa nombre, apellido y cédula.'; return; }
   if (!textoPersonaValido(p.nombre) || !textoPersonaValido(p.apellido)) { msg.textContent = 'Nombre y apellido no válidos: máximo 60 caracteres y sin los caracteres < o >.'; return; }
@@ -274,6 +349,7 @@ document.getElementById('btnCancelarEdit').onclick = function(){
 };
 
 document.getElementById('btnRegistrar').onclick = async function(){
+  if (!validarStand(true).registrarOk) return;
   const empresa = document.getElementById('inEmpresa').value.trim();
   const vende = document.getElementById('inVende').value.trim();
   const errDiv = document.getElementById('msgError');
@@ -327,6 +403,7 @@ document.getElementById('btnRecuperar').onclick = async function(){
   const cedula = document.getElementById('inCedulaRec').value.trim();
   const errDiv = document.getElementById('msgRec');
   errDiv.textContent = '';
+  if (!validarStand(true).recOk) return;
   if (!cedula) { errDiv.textContent = 'Escribe tu cédula.'; return; }
   try {
     const res = await llamar('f_link_stand_mi_qr', { p_codigo_link: codigoLink, p_cedula: cedula });
@@ -455,5 +532,9 @@ document.getElementById('btnFinalizar').onclick = function(){
   try { window.close(); } catch (e) {}
 };
 
-cargar();
+['inNombre','inApellido','inCedula','inEmpresa','inVende','inCedulaRec'].forEach(function(id){
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', function(){ validarStand(true); });
+});
 
+cargar();
