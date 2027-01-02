@@ -259,3 +259,10 @@ Buscador visible en admin.html (admin) y puerta.html (solo supervisor). RPC `f_b
 - La prueba con F12 en producción mostró 2 errores CSP en `admin.html:84` y `:126` por atributos `style="..."` inline (bloqueados por `style-src` sin `'unsafe-inline'`). Auditoría: 13 en total (`admin.html` 2, `coordinator.html` 4, `puerta.html` 4, `js/coord-invitas.js` 2, `js/puerta.js` 1).
 - Pasados todos a clases CSS (`.mt-10/.mt-8` en admin, `.mt-0` y `.centrado` en base.css para coordinator, `.buscar-*` en puerta, `.texto-aviso` en componentes.css). Hashes CSP de admin.html y puerta.html recalculados; 0 `style=` inline y 0 handlers `on*=` en HTML/JS.
 - Re-probado en producción tras el deploy (PR #86, main `4d4e439`): consola sin errores en admin, dashboard y estadísticas; puerta entra con PIN de puerta.
+
+### 01/01/2027 — puerta.js deja de duplicar los modales
+
+- `js/puerta.js` definía sus propios `modalAlert`, `modalConfirm`, `modalPrompt` y `modalFocusTrap` (137 líneas) que sobreescribían a `js/ui-modals.js`, aunque `puerta.html` ya lo carga antes. Firmas idénticas; se eliminaron las copias locales y `var modalIdCounter`; `window.alert` lo sigue sobrescribiendo `ui-modals.js`.
+- `docs/dev-local.md` §9 actualizado (líneas de `js/puerta.js`: extraerCodigo 969-972, aplicarParametrosURL 1821).
+- Pendiente de prueba en pantalla: en staging (dev-server) login de puerta y abrir un modal (p. ej. «Cerrar sesión»).
+- Quedan copias locales de modales solo en `js/aliado.js` (opciones propias) y `js/cortesias.js` (orden de args invertido), pendientes del paso «extraer módulos compartidos».
