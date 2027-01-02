@@ -19,11 +19,12 @@
    IMPORTANTE: al cambiar el contenido de cualquiera de estos archivos, sube
    NA_VERSION_CACHE (v1 → v2 ...) para que el nuevo shell reemplace al viejo.
  */
-const NA_VERSION_CACHE = 'v1';
+const NA_VERSION_CACHE = 'v2';
 const NA_CACHE = 'nitroacceso-puerta-' + NA_VERSION_CACHE;
 
 const NA_PRECACHE = [
   'puerta.html',
+  'js/ui-modals.js',
   'js/puerta.js',
   'js/offline-db.js',
   'vendor/jsqr-1.4.0.js',
@@ -60,6 +61,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (url.origin !== self.location.origin) return; // Supabase y otros: nunca cachear.
+
+  // P2-01: el SW solo gestiona el shell de la PUERTA (+ config.js). El resto de
+  // paginas del mismo origen (admin, reclamo, etc.) pasan de largo por la red;
+  // antes se interceptaban todas y sin red devolvian un 504 en blanco.
+  const rutasShell = new Set(NA_PRECACHE.map(function(p){ return new URL(p, self.location.href).pathname; }));
+  rutasShell.add(new URL('config.js', self.location.href).pathname);
+  if (!rutasShell.has(url.pathname)) return;
 
   event.respondWith((async () => {
     const cache = await caches.open(NA_CACHE);

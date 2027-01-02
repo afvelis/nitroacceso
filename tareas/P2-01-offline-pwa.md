@@ -91,3 +91,10 @@ Que la puerta pueda seguir operando con red intermitente, sin perder escaneos ni
 **CSP corregido por agente:** El worker calculó mal los hashes sha256 de style-src y script-src. El agente recalculó y actualizó:
 - `script-src`: `sha256-9vUtbwVARAjkmP8xMMh71pZYVgyNffrsx0y0dfhpKuk=`
 - `style-src`: `sha256-ZGEqJ4+IW4oxACEI3NJf05mIoTZWxVx9Bh8QaJ9YdvE=`
+
+### 01/01/2027 — Service worker v2: solo shell de puerta, precache con ui-modals.js
+
+- Detectado al probar `reclamo.html` en un navegador que antes había abierto `puerta.html`: el SW (scope raíz) interceptaba TODAS las páginas del origen y devolvía 504 "offline (sin caché)" a las que no estaban en precache.
+- Fix en `pwa-sw.js`: `NA_VERSION_CACHE = 'v2'`; `NA_PRECACHE` incluye ahora `js/ui-modals.js` (puerta.html lo carga desde P2-02 y sin él offline se quedaba sin modales); el handler `fetch` solo intercepta las rutas del shell (`NA_PRECACHE` + `config.js`) y deja pasar el resto por la red.
+- Además: `<link rel="icon" href="data:,">` en todas las páginas (y `img-src 'self' data:` en privacidad.html) para eliminar el 404 de `/favicon.ico` en consola.
+- Pendiente: probar en pantalla offline real de la puerta y que otras páginas no reciban 504 con el SW activo.
