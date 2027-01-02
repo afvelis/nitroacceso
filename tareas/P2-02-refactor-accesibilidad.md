@@ -272,3 +272,5 @@ Buscador visible en admin.html (admin) y puerta.html (solo supervisor). RPC `f_b
 - Detectado en la prueba en pantalla de la puerta (staging): el modal de aviso «Cola de escaneos pendientes» quedaba abierto al pulsar Aceptar.
 - Causa: en `js/ui-modals.js`, `modalAlert` solo cerraba con clic en el fondo (`e.target === fondo`) o Escape; no comprobaba `data-modal-action === 'ok'` (sí lo hacían `modalConfirm` y `modalPrompt`). Bug introducido al migrar los modales de F-7 a ui-modals (P2-02 fase 2).
 - Fix: `if (e.target === b.fondo || e.target.dataset.modalAction === 'ok') { b.fondo.remove(); resolve(true); }`. Verificado `node --check`; pendiente re-probar en pantalla tras desplegar.
+
+**Re-prueba 01/01/2027 (staging, dev-server, `puerta.html`, PIN 200000):** tras el fix de `ui-modals.js` (PR #88, main `7bbaa08`), el modal de aviso «Cola de escaneos pendientes» cierra con **Aceptar**, con **Escape** y con **clic fuera**; consola sin errores. El modal «Cerrar sesión» (confirm) también quedó verificado (Cancelar mantiene la sesión). `puerta.js` ya usa los modales de `ui-modals.js`.
